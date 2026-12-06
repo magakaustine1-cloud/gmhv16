@@ -577,22 +577,6 @@
     flex-shrink: 0;
   }
 
-  /* DETAIL ACTION FEEDBACK */
-  .detail-notice {
-    display: none;
-    background: #141826;
-    border: 1px solid #3b82f6;
-    border-radius: 12px;
-    padding: 12px 14px;
-    margin-top: 14px;
-    font-size: 13px;
-    color: #e2e8f0;
-  }
-
-  .detail-notice:target {
-    display: block;
-  }
-
   /* IN-FLOW BOTTOM NAVIGATION BAR */
   .nav-inline {
     margin-top: 28px;
@@ -628,7 +612,7 @@
 </head>
 <body>
 
-  <!-- 1. HOME SCREEN (FIRST IN DOCUMENT SO IT ALWAYS LOADS FIRST) -->
+  <!-- 1. HOME SCREEN -->
   <div id="home" class="page">
     <div class="brand-header">
       <div class="brand-logo">GMH</div>
@@ -685,6 +669,11 @@
       <a href="#search" class="see-all">See all &gt;</a>
     </div>
     <div class="rail">
+      <a href="#movie-riftgold" class="poster-card">
+        <div class="poster-art" style="background-color:#9a3412">Rift Gold</div>
+        <div class="poster-title">Rift Gold</div>
+        <div class="poster-meta">Action &bull; 2026</div>
+      </a>
       <a href="#movie-shamba" class="poster-card">
         <div class="poster-art" style="background-color:#14532d">Shamba Secrets</div>
         <div class="poster-title">Shamba Secrets</div>
@@ -757,14 +746,19 @@
 
     <div class="sub-label">Popular Searches</div>
     <div class="chip-wrap">
+      <a href="#movie-riftgold" class="pop-chip">Rift Gold</a>
       <a href="#movie-nandi" class="pop-chip">Nandi Hills Hustle</a>
       <a href="#movie-nairobi" class="pop-chip">Nairobi Nights</a>
       <a href="#movie-maasai" class="pop-chip">Maasai Warrior</a>
-      <a href="#movie-wavue" class="pop-chip">Wavue Chronicles</a>
     </div>
 
     <div class="sub-label">Recent Searches</div>
     <div class="search-results">
+      <a href="#movie-riftgold" class="result-row genre-action">
+        <div class="mini-thumb" style="background:linear-gradient(135deg,#78350f,#ea580c)">Rift Gold</div>
+        <div class="row-info"><div class="row-title">Rift Gold</div><div class="row-meta">Action / 2026</div></div>
+        <span class="circle-play">&#9654;</span>
+      </a>
       <a href="#movie-nandi" class="result-row genre-crime">
         <div class="mini-thumb" style="background:linear-gradient(135deg,#1d3557,#7c3618)">Nandi Hills Hustle</div>
         <div class="row-info"><div class="row-title">Nandi Hills Hustle</div><div class="row-meta">Thriller / 2024</div></div>
@@ -783,11 +777,6 @@
       <a href="#movie-safari" class="result-row genre-drama">
         <div class="mini-thumb" style="background:linear-gradient(135deg,#0f766e,#d97706)">The Savannah</div>
         <div class="row-info"><div class="row-title">The Savannah</div><div class="row-meta">Documentary / 2022</div></div>
-        <span class="circle-play">&#9654;</span>
-      </a>
-      <a href="#movie-city" class="result-row genre-action">
-        <div class="mini-thumb" style="background:linear-gradient(135deg,#1e293b,#3b82f6)">Lagos Vice</div>
-        <div class="row-info"><div class="row-title">Lagos Vice</div><div class="row-meta">Action / 2023</div></div>
         <span class="circle-play">&#9654;</span>
       </a>
     </div>
@@ -830,12 +819,12 @@
         <a href="#mylist" class="btn-outline">+ My List</a>
       </div>
       <div class="bubble-user">Give me a good Kenyan action movie.</div>
-      <div class="bubble-ai">Great choice! How about Maasai Warrior?</div>
+      <div class="bubble-ai">Great choice! How about Rift Gold?</div>
       <div class="chat-movie-card">
-        <div class="chat-card-banner" style="background:linear-gradient(135deg,#450a0a,#f97316)">Maasai Warrior</div>
-        <div style="font-weight:800;font-size:15px;">Maasai Warrior</div>
-        <div style="font-size:12px;color:#9da0b0;margin:3px 0 10px;">Action &bull; Adventure &bull; 2h 02m</div>
-        <a href="#movie-maasai" class="btn-grad">&#9654; Play</a>
+        <div class="chat-card-banner" style="background:linear-gradient(135deg,#78350f,#ea580c)">Rift Gold</div>
+        <div style="font-weight:800;font-size:15px;">Rift Gold</div>
+        <div style="font-size:12px;color:#9da0b0;margin:3px 0 10px;">Action &bull; 2026</div>
+        <a href="#movie-riftgold" class="btn-grad">&#9654; Play</a>
         <a href="#mylist" class="btn-outline">+ My List</a>
       </div>
     </div>
@@ -995,6 +984,21 @@
   </div>
 
   <!-- 6. MOVIE DETAIL PAGES -->
+  <div id="movie-riftgold" class="page subpage">
+    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
+    <div class="hero-card" style="background:linear-gradient(135deg,#78350f,#ea580c)">
+      <h1 class="hero-title">Rift Gold</h1>
+      <div class="hero-meta">Action &bull; 2026 &bull; 1h 50m &bull; Kenya</div>
+      <div class="hero-tags"><span class="tag-pill">New Release</span><span class="tag-pill">Trailer First, then Movie</span></div>
+    </div>
+    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">Deep in the Rift Valley, a prospector and a former tracker race to protect a newly discovered gold deposit from armed syndicates.</p>
+    <div class="hero-actions">
+      <a href="#movie-riftgold" class="btn-grad">&#9654; WATCH TRAILER</a>
+      <a href="#mylist" class="btn-outline">+ MY LIST</a>
+      <a href="#home" class="btn-outline">&#8592; Back</a>
+    </div>
+  </div>
+
   <div id="movie-nandi" class="page subpage">
     <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
     <div class="hero-card" style="background:linear-gradient(135deg,#1d3557,#7c3618)">
