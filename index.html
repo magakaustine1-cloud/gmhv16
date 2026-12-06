@@ -24,22 +24,22 @@
     color: inherit;
   }
 
-  /* PURE CSS :TARGET PAGE SWITCHING (NO JAVASCRIPT) */
+  /* SAFE CSS :TARGET ROUTING (HOME FIRST, NEVER BLANK) */
   .page {
     display: none;
     padding: 14px 16px 48px;
   }
 
-  .page:target {
+  #home {
     display: block;
   }
 
-  /* Show #home by default when no hash is targeted */
-  #home.home-default {
-    display: block;
-  }
-  .page:target ~ #home.home-default {
+  body:has(.subpage:target) #home {
     display: none;
+  }
+
+  .subpage:target {
+    display: block;
   }
 
   /* SHARED HEADER */
@@ -577,7 +577,7 @@
     flex-shrink: 0;
   }
 
-  /* DETAIL ACTION FEEDBACK (PURE CSS :TARGET) */
+  /* DETAIL ACTION FEEDBACK */
   .detail-notice {
     display: none;
     background: #141826;
@@ -593,7 +593,7 @@
     display: block;
   }
 
-  /* IN-FLOW BOTTOM NAVIGATION BAR (NEVER CLIPPED BY WEBVIEW) */
+  /* IN-FLOW BOTTOM NAVIGATION BAR */
   .nav-inline {
     margin-top: 28px;
     background: #11131b;
@@ -628,8 +628,105 @@
 </head>
 <body>
 
+  <!-- 1. HOME SCREEN (FIRST IN DOCUMENT SO IT ALWAYS LOADS FIRST) -->
+  <div id="home" class="page">
+    <div class="brand-header">
+      <div class="brand-logo">GMH</div>
+      <div class="brand-sub">IN AFRICA</div>
+    </div>
+
+    <div class="hero-card">
+      <h2 class="hero-title">Nandi Hills Hustle</h2>
+      <div class="hero-meta">Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya</div>
+      <div class="hero-actions">
+        <a href="#movie-nandi" class="btn-grad">&#9654; Play</a>
+        <a href="#movie-nandi" class="btn-outline">&#9432; More Info</a>
+      </div>
+      <div class="hero-tags">
+        <span class="tag-pill">New &bull; Trending</span>
+        <span class="tag-pill">#1 in Kenya</span>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h3 class="section-title">Kenyan Movies</h3>
+      <a href="#search" class="see-all">See all &gt;</a>
+    </div>
+    <div class="rail">
+      <a href="#movie-nairobi" class="poster-card">
+        <div class="poster-art" style="background-color:#1e3a8a">Nairobi Nights</div>
+        <div class="poster-title">Nairobi Nights</div>
+        <div class="poster-meta">Crime, Thriller &bull; 2024</div>
+      </a>
+      <a href="#movie-safari" class="poster-card">
+        <div class="poster-art" style="background-color:#0f766e">Safari Dreams</div>
+        <div class="poster-title">Safari Dreams</div>
+        <div class="poster-meta">Adventure &bull; 2023</div>
+      </a>
+      <a href="#movie-mombasa" class="poster-card">
+        <div class="poster-art" style="background-color:#0369a1">Mombasa 254</div>
+        <div class="poster-title">Mombasa 254</div>
+        <div class="poster-meta">Romance &bull; 2024</div>
+      </a>
+      <a href="#movie-rift" class="poster-card">
+        <div class="poster-art" style="background-color:#312e81">Rift Valley</div>
+        <div class="poster-title">Rift Valley</div>
+        <div class="poster-meta">Drama &bull; 2023</div>
+      </a>
+      <a href="#movie-matatu" class="poster-card">
+        <div class="poster-art" style="background-color:#b45309">The Matatu</div>
+        <div class="poster-title">The Matatu</div>
+        <div class="poster-meta">Comedy &bull; 2024</div>
+      </a>
+    </div>
+
+    <div class="section-head">
+      <h3 class="section-title">Trending Now in Kenya</h3>
+      <a href="#search" class="see-all">See all &gt;</a>
+    </div>
+    <div class="rail">
+      <a href="#movie-shamba" class="poster-card">
+        <div class="poster-art" style="background-color:#14532d">Shamba Secrets</div>
+        <div class="poster-title">Shamba Secrets</div>
+        <div class="poster-meta">Mystery &bull; 2024</div>
+      </a>
+      <a href="#movie-kisumu" class="poster-card">
+        <div class="poster-art" style="background-color:#7c2d12">Kisumu Love</div>
+        <div class="poster-title">Kisumu Love</div>
+        <div class="poster-meta">Romance &bull; 2024</div>
+      </a>
+      <a href="#movie-maasai" class="poster-card">
+        <div class="poster-art" style="background-color:#450a0a">Maasai Warrior</div>
+        <div class="poster-title">Maasai Warrior</div>
+        <div class="poster-meta">Action &bull; 2023</div>
+      </a>
+      <a href="#movie-city" class="poster-card">
+        <div class="poster-art" style="background-color:#1e293b">City Hustle</div>
+        <div class="poster-title">City Hustle</div>
+        <div class="poster-meta">Drama &bull; 2024</div>
+      </a>
+      <a href="#movie-wavue" class="poster-card">
+        <div class="poster-art" style="background-color:#1e1b4b">Wavue Chronicles</div>
+        <div class="poster-title">Wavue Chronicles</div>
+        <div class="poster-meta">Adventure &bull; 2024</div>
+      </a>
+    </div>
+
+    <div style="text-align:center; margin-top:16px;">
+      <a href="admin.html" class="btn-outline">Admin Console</a>
+    </div>
+
+    <div class="nav-inline">
+      <a href="#home" class="active-tab"><span class="nav-icon">&#8962;</span><span>Home</span></a>
+      <a href="#search"><span class="nav-icon">&#128269;</span><span>Search</span></a>
+      <a href="#ciao"><span class="nav-icon">&#10024;</span><span>Ciao AI</span></a>
+      <a href="#downloads"><span class="nav-icon">&#8681;</span><span>Downloads</span></a>
+      <a href="#mylist"><span class="nav-icon">&#9733;</span><span>My List</span></a>
+    </div>
+  </div>
+
   <!-- 2. SEARCH SCREEN -->
-  <div id="search" class="page">
+  <div id="search" class="page subpage">
     <div class="brand-header">
       <div class="brand-logo">GMH</div>
       <div class="brand-sub">IN AFRICA</div>
@@ -705,10 +802,363 @@
   </div>
 
   <!-- 3. CIAO AI SCREEN -->
-  <div id="ciao" class="page">
+  <div id="ciao" class="page subpage">
     <div class="ciao-logo">CIAO AI</div>
     <div class="ciao-sub">Your Streaming Concierge</div>
 
     <input type="radio" name="ciao-topic" id="c-crime" class="css-radio" checked>
     <input type="radio" name="ciao-topic" id="c-binge" class="css-radio">
-    <input type="radio" name="ciao-topic" id="c-gems" class="
+    <input type="radio" name="ciao-topic" id="c-gems" class="css-radio">
+    <input type="radio" name="ciao-topic" id="c-short" class="css-radio">
+
+    <div class="prompt-grid">
+      <label for="c-crime" class="prompt-chip">Kenyan Crime &amp; Thrillers</label>
+      <label for="c-binge" class="prompt-chip">Weekend Binge</label>
+      <label for="c-gems" class="prompt-chip">&#128142; Hidden Gems</label>
+      <label for="c-short" class="prompt-chip">Under 2 Hours</label>
+    </div>
+
+    <div class="ai-sender-row"><span class="ai-chip-badge">AI</span> <span>Ciao AI</span></div>
+    <div class="bubble-ai">Welcome back, Holmes! Looking for something specific, or would you like a suggestion?</div>
+
+    <div class="ciao-panel panel-crime">
+      <div class="chat-movie-card">
+        <div class="chat-card-banner" style="background:linear-gradient(135deg,#1d3557,#7c3618)">Nandi Hills Hustle</div>
+        <div style="font-weight:800;font-size:15px;">Nandi Hills Hustle</div>
+        <div style="font-size:12px;color:#9da0b0;margin:3px 0 10px;">Crime &bull; Drama</div>
+        <a href="#movie-nandi" class="btn-grad">&#9654; Play</a>
+        <a href="#mylist" class="btn-outline">+ My List</a>
+      </div>
+      <div class="bubble-user">Give me a good Kenyan action movie.</div>
+      <div class="bubble-ai">Great choice! How about Maasai Warrior?</div>
+      <div class="chat-movie-card">
+        <div class="chat-card-banner" style="background:linear-gradient(135deg,#450a0a,#f97316)">Maasai Warrior</div>
+        <div style="font-weight:800;font-size:15px;">Maasai Warrior</div>
+        <div style="font-size:12px;color:#9da0b0;margin:3px 0 10px;">Action &bull; Adventure &bull; 2h 02m</div>
+        <a href="#movie-maasai" class="btn-grad">&#9654; Play</a>
+        <a href="#mylist" class="btn-outline">+ My List</a>
+      </div>
+    </div>
+
+    <div class="ciao-panel panel-binge">
+      <div class="bubble-user">What should I watch for a Weekend Binge?</div>
+      <div class="bubble-ai">Queue up Nairobi Nights for a high-energy late-night thriller:</div>
+      <div class="chat-movie-card">
+        <div class="chat-card-banner" style="background:linear-gradient(135deg,#1e3a8a,#ea580c)">Nairobi Nights</div>
+        <div style="font-weight:800;font-size:15px;">Nairobi Nights</div>
+        <div style="font-size:12px;color:#9da0b0;margin:3px 0 10px;">Crime &bull; Thriller &bull; 2h 05m</div>
+        <a href="#movie-nairobi" class="btn-grad">&#9654; Play</a>
+        <a href="#mylist" class="btn-outline">+ My List</a>
+      </div>
+    </div>
+
+    <div class="ciao-panel panel-gems">
+      <div class="bubble-user">Recommend some Hidden Gems.</div>
+      <div class="bubble-ai">Try Wavue Chronicles—an unforgettable coastal mystery:</div>
+      <div class="chat-movie-card">
+        <div class="chat-card-banner" style="background:linear-gradient(135deg,#1e1b4b,#f97316)">Wavue Chronicles</div>
+        <div style="font-weight:800;font-size:15px;">Wavue Chronicles</div>
+        <div style="font-size:12px;color:#9da0b0;margin:3px 0 10px;">Adventure &bull; Mystery &bull; 1h 55m</div>
+        <a href="#movie-wavue" class="btn-grad">&#9654; Play</a>
+        <a href="#mylist" class="btn-outline">+ My List</a>
+      </div>
+    </div>
+
+    <div class="ciao-panel panel-short">
+      <div class="bubble-user">Give me something Under 2 Hours.</div>
+      <div class="bubble-ai">The Matatu clocks in at 1h 36m and delivers nonstop laughs:</div>
+      <div class="chat-movie-card">
+        <div class="chat-card-banner" style="background:linear-gradient(135deg,#1d4ed8,#f59e0b)">The Matatu</div>
+        <div style="font-weight:800;font-size:15px;">The Matatu</div>
+        <div style="font-size:12px;color:#9da0b0;margin:3px 0 10px;">Comedy &bull; Drama &bull; 1h 36m</div>
+        <a href="#movie-matatu" class="btn-grad">&#9654; Play</a>
+        <a href="#mylist" class="btn-outline">+ My List</a>
+      </div>
+    </div>
+
+    <div class="ciao-prompt-bar">
+      <input class="ciao-prompt-input" placeholder="Type your request, e.g., 'African Documentaries'...">
+      <a href="#ciao" class="ciao-send-circle">A</a>
+    </div>
+
+    <div class="nav-inline">
+      <a href="#home"><span class="nav-icon">&#8962;</span><span>Home</span></a>
+      <a href="#search"><span class="nav-icon">&#128269;</span><span>Search</span></a>
+      <a href="#ciao" class="active-tab"><span class="nav-icon">&#10024;</span><span>Ciao AI</span></a>
+      <a href="#downloads"><span class="nav-icon">&#8681;</span><span>Downloads</span></a>
+      <a href="#mylist"><span class="nav-icon">&#9733;</span><span>My List</span></a>
+    </div>
+  </div>
+
+  <!-- 4. DOWNLOADS SCREEN -->
+  <div id="downloads" class="page subpage">
+    <div class="brand-header">
+      <div class="brand-logo">GMH</div>
+      <div class="brand-sub">IN AFRICA</div>
+      <div class="brand-divider"></div>
+    </div>
+
+    <div class="search-bar-box" style="margin-top:4px;">
+      <span>&#128269;</span>
+      <input class="search-input" placeholder="Search movies, shows, genres">
+    </div>
+
+    <h1 class="page-heading">Downloads</h1>
+    <p class="page-subtext">2 Downloaded &bull; 1 Downloading</p>
+
+    <div class="media-card">
+      <div class="media-poster" style="background:linear-gradient(135deg,#1d3557,#7c3618)">Nandi Hills Hustle</div>
+      <div class="media-body">
+        <div class="media-title">Nandi Hills Hustle</div>
+        <div class="status-done">&#10004; Downloaded</div>
+      </div>
+      <a href="#movie-nandi" class="btn-blue">Play</a>
+    </div>
+
+    <div class="media-card">
+      <div class="media-poster" style="background:linear-gradient(135deg,#1e3a8a,#ea580c)">Nairobi Nights</div>
+      <div class="media-body">
+        <div class="media-title">Nairobi Nights</div>
+        <div class="media-meta" style="margin-bottom:4px;">82% downloading</div>
+        <div class="progress-track"><div class="progress-fill" style="width:82%"></div></div>
+        <div class="media-meta" style="margin:4px 0 0;">82%</div>
+      </div>
+      <a href="#movie-nairobi" class="btn-outline">&#10074;&#10074;</a>
+    </div>
+
+    <div class="media-card">
+      <div class="media-poster" style="background:linear-gradient(135deg,#1e1b4b,#f97316)">Wavue Chronicles</div>
+      <div class="media-body">
+        <div class="media-title">Wavue Chronicles</div>
+        <div class="media-meta" style="margin-bottom:0;">Queued &bull; Tap to download</div>
+      </div>
+      <a href="#movie-wavue" class="cloud-circle">&#8681;</a>
+    </div>
+
+    <div class="nav-inline">
+      <a href="#home"><span class="nav-icon">&#8962;</span><span>Home</span></a>
+      <a href="#search"><span class="nav-icon">&#128269;</span><span>Search</span></a>
+      <a href="#ciao"><span class="nav-icon">&#10024;</span><span>Ciao AI</span></a>
+      <a href="#downloads" class="active-tab"><span class="nav-icon">&#8681;</span><span>Downloads</span></a>
+      <a href="#mylist"><span class="nav-icon">&#9733;</span><span>My List</span></a>
+    </div>
+  </div>
+
+  <!-- 5. MY LIST SCREEN -->
+  <div id="mylist" class="page subpage">
+    <div class="brand-header">
+      <div class="brand-logo">GMH</div>
+      <div class="brand-sub">IN AFRICA</div>
+      <div class="brand-divider"></div>
+    </div>
+
+    <h1 class="page-heading">My List</h1>
+    <p class="page-subtext">3 Saved</p>
+
+    <div class="media-card">
+      <div class="media-poster" style="background:linear-gradient(135deg,#1d3557,#7c3618)">Nandi Hills Hustle</div>
+      <div class="media-body">
+        <div class="media-title">Nandi Hills Hustle</div>
+        <div class="media-meta">Crime &bull; Drama &bull; 1h 42m &bull; Saved 2 days ago</div>
+        <a href="#movie-nandi" class="btn-grad">&#9654; Play</a>
+        <a href="#mylist" class="btn-outline">Remove</a>
+      </div>
+    </div>
+
+    <div class="media-card">
+      <div class="media-poster" style="background:linear-gradient(135deg,#1e3a8a,#ea580c)">Nairobi Nights</div>
+      <div class="media-body">
+        <div class="media-title">Nairobi Nights</div>
+        <div class="media-meta">Thriller &bull; Drama &bull; 2h 05m &bull; Saved 5 days ago</div>
+        <a href="#movie-nairobi" class="btn-grad">&#9654; Play</a>
+        <a href="#mylist" class="btn-outline">Remove</a>
+      </div>
+    </div>
+
+    <div class="media-card">
+      <div class="media-poster" style="background:linear-gradient(135deg,#1e1b4b,#f97316)">Wavue Chronicles</div>
+      <div class="media-body">
+        <div class="media-title">Wavue Chronicles</div>
+        <div class="media-meta">Adventure &bull; Mystery &bull; 1h 55m &bull; Saved 1 week ago</div>
+        <a href="#movie-wavue" class="btn-grad">&#9654; Play</a>
+        <a href="#mylist" class="btn-outline">Remove</a>
+      </div>
+    </div>
+
+    <div class="nav-inline">
+      <a href="#home"><span class="nav-icon">&#8962;</span><span>Home</span></a>
+      <a href="#search"><span class="nav-icon">&#128269;</span><span>Search</span></a>
+      <a href="#ciao"><span class="nav-icon">&#10024;</span><span>Ciao AI</span></a>
+      <a href="#downloads"><span class="nav-icon">&#8681;</span><span>Downloads</span></a>
+      <a href="#mylist" class="active-tab"><span class="nav-icon">&#9733;</span><span>My List</span></a>
+    </div>
+  </div>
+
+  <!-- 6. MOVIE DETAIL PAGES -->
+  <div id="movie-nandi" class="page subpage">
+    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
+    <div class="hero-card" style="background:linear-gradient(135deg,#1d3557,#7c3618)">
+      <h1 class="hero-title">Nandi Hills Hustle</h1>
+      <div class="hero-meta">Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya</div>
+      <div class="hero-tags"><span class="tag-pill">Trailer First, then Movie</span><span class="tag-pill">#1 in Kenya</span></div>
+    </div>
+    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">High in the misty tea hills of Nandi, an ambitious courier gets pulled into a high-stakes syndicate deal that tests loyalty and survival.</p>
+    <div class="hero-actions">
+      <a href="#movie-nandi" class="btn-grad">&#9654; WATCH TRAILER</a>
+      <a href="#mylist" class="btn-outline">+ MY LIST</a>
+      <a href="#home" class="btn-outline">&#8592; Back</a>
+    </div>
+  </div>
+
+  <div id="movie-nairobi" class="page subpage">
+    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
+    <div class="hero-card" style="background:linear-gradient(135deg,#1e3a8a,#ea580c)">
+      <h1 class="hero-title">Nairobi Nights</h1>
+      <div class="hero-meta">Crime &bull; Thriller &bull; 2024 &bull; 2h 05m &bull; Kenya</div>
+      <div class="hero-tags"><span class="tag-pill">Trailer First, then Movie</span></div>
+    </div>
+    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">After dark in Nairobi's neon-lit downtown, a detective and an underground driver race to uncover a city-wide heist before dawn.</p>
+    <div class="hero-actions">
+      <a href="#movie-nairobi" class="btn-grad">&#9654; WATCH TRAILER</a>
+      <a href="#mylist" class="btn-outline">+ MY LIST</a>
+      <a href="#home" class="btn-outline">&#8592; Back</a>
+    </div>
+  </div>
+
+  <div id="movie-safari" class="page subpage">
+    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
+    <div class="hero-card" style="background:linear-gradient(135deg,#0f766e,#d97706)">
+      <h1 class="hero-title">Safari Dreams</h1>
+      <div class="hero-meta">Adventure &bull; Drama &bull; 2023 &bull; 1h 48m &bull; Kenya</div>
+      <div class="hero-tags"><span class="tag-pill">Trailer First, then Movie</span></div>
+    </div>
+    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">A young wildlife photographer sets out across the savannah to document a vanishing migration route.</p>
+    <div class="hero-actions">
+      <a href="#movie-safari" class="btn-grad">&#9654; WATCH TRAILER</a>
+      <a href="#mylist" class="btn-outline">+ MY LIST</a>
+      <a href="#home" class="btn-outline">&#8592; Back</a>
+    </div>
+  </div>
+
+  <div id="movie-mombasa" class="page subpage">
+    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
+    <div class="hero-card" style="background:linear-gradient(135deg,#0369a1,#f97316)">
+      <h1 class="hero-title">Mombasa 254</h1>
+      <div class="hero-meta">Romance &bull; Drama &bull; 2024 &bull; 1h 44m &bull; Kenya</div>
+      <div class="hero-tags"><span class="tag-pill">Trailer First, then Movie</span></div>
+    </div>
+    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">Two childhood friends reunite on the Swahili coast during festival week, sparking an unforgettable coastal romance.</p>
+    <div class="hero-actions">
+      <a href="#movie-mombasa" class="btn-grad">&#9654; WATCH TRAILER</a>
+      <a href="#mylist" class="btn-outline">+ MY LIST</a>
+      <a href="#home" class="btn-outline">&#8592; Back</a>
+    </div>
+  </div>
+
+  <div id="movie-rift" class="page subpage">
+    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
+    <div class="hero-card" style="background:linear-gradient(135deg,#312e81,#c2410c)">
+      <h1 class="hero-title">Rift Valley</h1>
+      <div class="hero-meta">Drama &bull; 2023 &bull; 1h 58m &bull; Kenya</div>
+      <div class="hero-tags"><span class="tag-pill">Trailer First, then Movie</span></div>
+    </div>
+    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">Generations clash over ancestral farmland along the escarpment as a modern highway project approaches.</p>
+    <div class="hero-actions">
+      <a href="#movie-rift" class="btn-grad">&#9654; WATCH TRAILER</a>
+      <a href="#mylist" class="btn-outline">+ MY LIST</a>
+      <a href="#home" class="btn-outline">&#8592; Back</a>
+    </div>
+  </div>
+
+  <div id="movie-matatu" class="page subpage">
+    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
+    <div class="hero-card" style="background:linear-gradient(135deg,#1d4ed8,#f59e0b)">
+      <h1 class="hero-title">The Matatu</h1>
+      <div class="hero-meta">Comedy &bull; Drama &bull; 2024 &bull; 1h 36m &bull; Kenya</div>
+      <div class="hero-tags"><span class="tag-pill">Trailer First, then Movie</span></div>
+    </div>
+    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">Inside Nairobi's wildest route 46 matatu, every morning commute turns into a hilarious neighborhood drama.</p>
+    <div class="hero-actions">
+      <a href="#movie-matatu" class="btn-grad">&#9654; WATCH TRAILER</a>
+      <a href="#mylist" class="btn-outline">+ MY LIST</a>
+      <a href="#home" class="btn-outline">&#8592; Back</a>
+    </div>
+  </div>
+
+  <div id="movie-shamba" class="page subpage">
+    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
+    <div class="hero-card" style="background:linear-gradient(135deg,#14532d,#ea580c)">
+      <h1 class="hero-title">Shamba Secrets</h1>
+      <div class="hero-meta">Mystery &bull; Thriller &bull; 2024 &bull; 1h 50m &bull; Kenya</div>
+      <div class="hero-tags"><span class="tag-pill">Trailer First, then Movie</span></div>
+    </div>
+    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">When an estate owner disappears, buried family secrets surface across a quiet rural compound.</p>
+    <div class="hero-actions">
+      <a href="#movie-shamba" class="btn-grad">&#9654; WATCH TRAILER</a>
+      <a href="#mylist" class="btn-outline">+ MY LIST</a>
+      <a href="#home" class="btn-outline">&#8592; Back</a>
+    </div>
+  </div>
+
+  <div id="movie-kisumu" class="page subpage">
+    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
+    <div class="hero-card" style="background:linear-gradient(135deg,#7c2d12,#2563eb)">
+      <h1 class="hero-title">Kisumu Love</h1>
+      <div class="hero-meta">Romance &bull; 2024 &bull; 1h 41m &bull; Kenya</div>
+      <div class="hero-tags"><span class="tag-pill">Trailer First, then Movie</span></div>
+    </div>
+    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">By the shores of Lake Victoria, a musician and a radio host find harmony against all odds.</p>
+    <div class="hero-actions">
+      <a href="#movie-kisumu" class="btn-grad">&#9654; WATCH TRAILER</a>
+      <a href="#mylist" class="btn-outline">+ MY LIST</a>
+      <a href="#home" class="btn-outline">&#8592; Back</a>
+    </div>
+  </div>
+
+  <div id="movie-maasai" class="page subpage">
+    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
+    <div class="hero-card" style="background:linear-gradient(135deg,#450a0a,#f97316)">
+      <h1 class="hero-title">Maasai Warrior</h1>
+      <div class="hero-meta">Action &bull; Adventure &bull; 2023 &bull; 2h 02m &bull; Kenya</div>
+      <div class="hero-tags"><span class="tag-pill">Trailer First, then Movie</span></div>
+    </div>
+    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">A fearless protector defends his community's sacred lands against ruthless raiders.</p>
+    <div class="hero-actions">
+      <a href="#movie-maasai" class="btn-grad">&#9654; WATCH TRAILER</a>
+      <a href="#mylist" class="btn-outline">+ MY LIST</a>
+      <a href="#home" class="btn-outline">&#8592; Back</a>
+    </div>
+  </div>
+
+  <div id="movie-city" class="page subpage">
+    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
+    <div class="hero-card" style="background:linear-gradient(135deg,#1e293b,#3b82f6)">
+      <h1 class="hero-title">City Hustle</h1>
+      <div class="hero-meta">Drama &bull; 2024 &bull; 1h 47m &bull; Kenya</div>
+      <div class="hero-tags"><span class="tag-pill">Trailer First, then Movie</span></div>
+    </div>
+    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">Three young creatives risk everything to launch an independent record label in East Africa.</p>
+    <div class="hero-actions">
+      <a href="#movie-city" class="btn-grad">&#9654; WATCH TRAILER</a>
+      <a href="#mylist" class="btn-outline">+ MY LIST</a>
+      <a href="#home" class="btn-outline">&#8592; Back</a>
+    </div>
+  </div>
+
+  <div id="movie-wavue" class="page subpage">
+    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
+    <div class="hero-card" style="background:linear-gradient(135deg,#1e1b4b,#f97316)">
+      <h1 class="hero-title">Wavue Chronicles</h1>
+      <div class="hero-meta">Adventure &bull; Mystery &bull; 2024 &bull; 1h 55m &bull; Kenya</div>
+      <div class="hero-tags"><span class="tag-pill">Trailer First, then Movie</span></div>
+    </div>
+    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">A coastal navigator follows an ancient maritime map across uncharted Indian Ocean islands.</p>
+    <div class="hero-actions">
+      <a href="#movie-wavue" class="btn-grad">&#9654; WATCH TRAILER</a>
+      <a href="#mylist" class="btn-outline">+ MY LIST</a>
+      <a href="#home" class="btn-outline">&#8592; Back</a>
+    </div>
+  </div>
+
+</body>
+</html>
