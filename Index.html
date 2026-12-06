@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>GMH IN AFRICA</title>
+<style>
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: #050508;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  /* PURE CSS :TARGET PAGE SWITCHING (NO JAVASCRIPT) */
+  .page {
+    display: none;
+    padding: 14px 16px 48px;
+  }
+
+  .page:target {
+    display: block;
+  }
+
+  /* Show #home by default when no hash is targeted */
+  #home.home-default {
+    display: block;
+  }
+  .page:target ~ #home.home-default {
+    display: none;
+  }
+
+  /* SHARED HEADER */
+  .brand-header {
+    text-align: center;
+    padding: 4px 0 12px;
+  }
+
+  .brand-logo {
+    font-size: 38px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    line-height: 1;
+    background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 52%, #f97316 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    letter-spacing: 3.8px;
+    color: #d8dae6;
+    margin-top: 5px;
+    text-transform: uppercase;
+  }
+
+  .brand-divider {
+    height: 2px;
+    width: 100%;
+    background: linear-gradient(90deg, #3b82f6 0%, #f97316 100%);
+    border-radius: 99px;
+    margin-top: 12px;
+    opacity: 0.9;
+  }
+
+  .page-heading {
+    margin: 14px 0 4px;
+    font-size: 26px;
+    font-weight: 800;
+  }
+
+  .page-subtext {
+    font-size: 13px;
+    color: #9da0b0;
+    margin: 0 0 14px;
+  }
+
+  /* BUTTONS */
+  .btn-grad {
+    background: linear-gradient(90deg, #3b82f6 0%, #f97316 100%);
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 13.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-outline {
+    background: #171923;
+    color: #ffffff;
+    border: 1px solid #303447;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 13.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-blue {
+    background: linear-gradient(90deg, #3b82f6 0%, #f97316 100%);
+    color: #ffffff;
+    padding: 9px 18px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 13.5px;
+    display: inline-block;
+  }
+
+  /* HOME SCREEN */
+  .hero-card {
+    border-radius: 18px;
+    padding: 22px 18px 18px;
+    background:
+      linear-gradient(180deg, rgba(10, 12, 22, 0.25) 0%, rgba(5, 5, 8, 0.92) 88%),
+      linear-gradient(135deg, #1d3557 0%, #3d2c4e 52%, #7c3618 100%);
+    border: 1px solid #2b2f42;
+    margin-top: 8px;
+    margin-bottom: 22px;
+  }
+
+  .hero-title {
+    margin: 0 0 6px;
+    font-size: 27px;
+    font-weight: 800;
+    line-height: 1.15;
+  }
+
+  .hero-meta {
+    font-size: 12.5px;
+    color: #e2e4ef;
+    margin-bottom: 16px;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .hero-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .tag-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: rgba(15, 18, 28, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #f1f3f9;
+  }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 18px 0 10px;
+  }
+
+  .section-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .see-all {
+    color: #f97316;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .rail {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scrollbar-width: none;
+  }
+
+  .rail::-webkit-scrollbar { display: none; }
+
+  .poster-card {
+    flex: 0 0 124px;
+    width: 124px;
+    display: block;
+  }
+
+  .poster-art {
+    height: 164px;
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    align-items: flex-end;
+    border: 1px solid #2a2e3f;
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 1.15;
+    background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.86) 100%);
+  }
+
+  .poster-title {
+    margin-top: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .poster-meta {
+    font-size: 11px;
+    color: #9da0b0;
+    margin-top: 2px;
+  }
+
+  /* SEARCH SCREEN + PURE CSS RADIO GENRE FILTERING */
+  .search-bar-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #171923;
+    border: 1px solid #2c3042;
+    border-radius: 12px;
+    padding: 4px 10px 4px 12px;
+    margin: 12px 0;
+  }
+
+  .search-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #ffffff;
+    font-size: 14px;
+    padding: 8px 6px;
+    outline: none;
+  }
+
+  .search-clear-pill {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    color: #e2e4ef;
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .css-radio {
+    display: none;
+  }
+
+  .genre-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .genre-pill {
+    background: #171923;
+    border: 1px solid #2e3246;
+    color: #ffffff;
+    padding: 7px 15px;
+    border-radius: 99px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  #g-all:checked ~ .genre-bar label[for="g-all"],
+  #g-crime:checked ~ .genre-bar label[for="g-crime"],
+  #g-drama:checked ~ .genre-bar label[for="g-drama"],
+  #g-action:checked ~ .genre-bar label[for="g-action"],
+  #g-romance:checked ~ .genre-bar label[for="g-romance"] {
+    background: linear-gradient(90deg, #3b82f6 0%, #f97316 100%);
+    border-color: transparent;
+    font-weight: 700;
+  }
+
+  #g-crime:checked ~ .search-results .result-row:not(.genre-crime),
+  #g-drama:checked ~ .search-results .result-row:not(.genre-drama),
+  #g-action:checked ~ .search-results .result-row:not(.genre-action),
+  #g-romance:checked ~ .search-results .result-row:not(.genre-romance) {
+    display: none;
+  }
+
+  .sub-label {
+    font-size: 14.5px;
+    font-weight: 700;
+    margin: 12px 0 8px;
+  }
+
+  .chip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .pop-chip {
+    background: #171923;
+    border: 1px solid #2e3246;
+    color: #e6e8f2;
+    padding: 7px 14px;
+    border-radius: 99px;
+    font-size: 12.5px;
+    display: inline-block;
+  }
+
+  .result-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #12131a;
+    border: 1px solid #252838;
+    border-radius: 14px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+
+  .mini-thumb {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: 5px;
+    font-size: 9px;
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 1.05;
+  }
+
+  .row-info { flex: 1; }
+  .row-title { font-size: 15px; font-weight: 700; }
+  .row-meta { font-size: 12px; color: #9da0b0; margin-top: 3px; }
+
+  .circle-play {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(90deg, #3b82f6 0%, #f97316 100%);
+    color: #ffffff;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* CIAO AI + PURE CSS PROMPT TABS */
+  .ciao-logo {
+    text-align: center;
+    font-size: 33px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    background: linear-gradient(90deg, #3b82f6 0%, #f97316 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .ciao-sub {
+    text-align: center;
+    font-size: 13px;
+    color: #9da0b0;
+    margin-top: 2px;
+    margin-bottom: 14px;
+  }
+
+  .prompt-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .prompt-chip {
+    background: #12131a;
+    border: 1px solid rgba(249, 115, 22, 0.55);
+    color: #ffffff;
+    padding: 9px 10px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  #c-crime:checked ~ .prompt-grid label[for="c-crime"],
+  #c-binge:checked ~ .prompt-grid label[for="c-binge"],
+  #c-gems:checked ~ .prompt-grid label[for="c-gems"],
+  #c-short:checked ~ .prompt-grid label[for="c-short"] {
+    background: linear-gradient(90deg, #3b82f6 0%, #f97316 100%);
+    border-color: transparent;
+  }
+
+  .ciao-panel { display: none; }
+  #c-crime:checked ~ .ciao-panel.panel-crime,
+  #c-binge:checked ~ .ciao-panel.panel-binge,
+  #c-gems:checked ~ .ciao-panel.panel-gems,
+  #c-short:checked ~ .ciao-panel.panel-short {
+    display: block;
+  }
+
+  .ai-sender-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #9da0b0;
+    margin-bottom: 6px;
+  }
+
+  .ai-chip-badge {
+    border: 1px solid #3b82f6;
+    color: #60a5fa;
+    border-radius: 6px;
+    padding: 1px 5px;
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  .bubble-ai {
+    background: #12131a;
+    border: 1px solid rgba(249, 115, 22, 0.5);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+    margin-bottom: 10px;
+  }
+
+  .bubble-user {
+    background: #1e2230;
+    border-radius: 14px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    margin-bottom: 10px;
+    text-align: right;
+  }
+
+  .chat-movie-card {
+    background: #12131a;
+    border: 1px solid rgba(59, 130, 246, 0.45);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .chat-card-banner {
+    height: 88px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    padding: 10px;
+    display: flex;
+    align-items: flex-end;
+    font-weight: 800;
+    font-size: 15px;
+  }
+
+  .ciao-prompt-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #12131a;
+    border: 1px solid rgba(249, 115, 22, 0.5);
+    border-radius: 99px;
+    padding: 6px 8px 6px 14px;
+    margin-top: 8px;
+  }
+
+  .ciao-prompt-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #ffffff;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .ciao-send-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(90deg, #3b82f6 0%, #f97316 100%);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* MEDIA CARDS (DOWNLOADS & MY LIST) */
+  .media-card {
+    display: flex;
+    gap: 12px;
+    background: #12131a;
+    border: 1px solid #252838;
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+
+  .media-poster {
+    width: 82px;
+    height: 98px;
+    border-radius: 11px;
+    flex-shrink: 0;
+    padding: 7px;
+    display: flex;
+    align-items: flex-end;
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 1.1;
+  }
+
+  .media-body { flex: 1; }
+  .media-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+  .media-meta { font-size: 12px; color: #9da0b0; margin-bottom: 10px; }
+  .status-done { color: #4ade80; font-size: 12.5px; font-weight: 700; }
+
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    background: #272a3a;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6 0%, #f97316 100%);
+  }
+
+  .cloud-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #3b82f6;
+    color: #ffffff;
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* DETAIL ACTION FEEDBACK (PURE CSS :TARGET) */
+  .detail-notice {
+    display: none;
+    background: #141826;
+    border: 1px solid #3b82f6;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: #e2e8f0;
+  }
+
+  .detail-notice:target {
+    display: block;
+  }
+
+  /* IN-FLOW BOTTOM NAVIGATION BAR (NEVER CLIPPED BY WEBVIEW) */
+  .nav-inline {
+    margin-top: 28px;
+    background: #11131b;
+    border-top: 2px solid #2b2f42;
+    border-bottom: 1px solid #262a3b;
+    border-radius: 16px;
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 4px;
+  }
+
+  .nav-inline a {
+    color: #9da0b0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 6px;
+  }
+
+  .nav-inline a.active-tab {
+    color: #f97316;
+  }
+
+  .nav-icon {
+    font-size: 16px;
+    line-height: 1;
+  }
+</style>
+</head>
+<body>
+
+  <!-- 2. SEARCH SCREEN -->
+  <div id="search" class="page">
+    <div class="brand-header">
+      <div class="brand-logo">GMH</div>
+      <div class="brand-sub">IN AFRICA</div>
+      <div class="brand-divider"></div>
+    </div>
+
+    <h1 class="page-heading">Search</h1>
+
+    <div class="search-bar-box">
+      <span>&#128269;</span>
+      <input class="search-input" placeholder="Search movies, series, documentaries...">
+      <span class="search-clear-pill">&#10005;</span>
+    </div>
+
+    <input type="radio" name="genre" id="g-all" class="css-radio" checked>
+    <input type="radio" name="genre" id="g-crime" class="css-radio">
+    <input type="radio" name="genre" id="g-drama" class="css-radio">
+    <input type="radio" name="genre" id="g-action" class="css-radio">
+    <input type="radio" name="genre" id="g-romance" class="css-radio">
+
+    <div class="genre-bar">
+      <label for="g-all" class="genre-pill">All</label>
+      <label for="g-crime" class="genre-pill">Crime</label>
+      <label for="g-drama" class="genre-pill">Drama</label>
+      <label for="g-action" class="genre-pill">Action</label>
+      <label for="g-romance" class="genre-pill">Romance</label>
+    </div>
+
+    <div class="sub-label">Popular Searches</div>
+    <div class="chip-wrap">
+      <a href="#movie-nandi" class="pop-chip">Nandi Hills Hustle</a>
+      <a href="#movie-nairobi" class="pop-chip">Nairobi Nights</a>
+      <a href="#movie-maasai" class="pop-chip">Maasai Warrior</a>
+      <a href="#movie-wavue" class="pop-chip">Wavue Chronicles</a>
+    </div>
+
+    <div class="sub-label">Recent Searches</div>
+    <div class="search-results">
+      <a href="#movie-nandi" class="result-row genre-crime">
+        <div class="mini-thumb" style="background:linear-gradient(135deg,#1d3557,#7c3618)">Nandi Hills Hustle</div>
+        <div class="row-info"><div class="row-title">Nandi Hills Hustle</div><div class="row-meta">Thriller / 2024</div></div>
+        <span class="circle-play">&#9654;</span>
+      </a>
+      <a href="#movie-nairobi" class="result-row genre-crime">
+        <div class="mini-thumb" style="background:linear-gradient(135deg,#1e3a8a,#ea580c)">Nairobi Nights</div>
+        <div class="row-info"><div class="row-title">Nairobi Nights</div><div class="row-meta">Crime / 2023</div></div>
+        <span class="circle-play">&#9654;</span>
+      </a>
+      <a href="#movie-maasai" class="result-row genre-action">
+        <div class="mini-thumb" style="background:linear-gradient(135deg,#450a0a,#f97316)">Maasai Warrior</div>
+        <div class="row-info"><div class="row-title">Maasai Warrior</div><div class="row-meta">Drama / 2024</div></div>
+        <span class="circle-play">&#9654;</span>
+      </a>
+      <a href="#movie-safari" class="result-row genre-drama">
+        <div class="mini-thumb" style="background:linear-gradient(135deg,#0f766e,#d97706)">The Savannah</div>
+        <div class="row-info"><div class="row-title">The Savannah</div><div class="row-meta">Documentary / 2022</div></div>
+        <span class="circle-play">&#9654;</span>
+      </a>
+      <a href="#movie-city" class="result-row genre-action">
+        <div class="mini-thumb" style="background:linear-gradient(135deg,#1e293b,#3b82f6)">Lagos Vice</div>
+        <div class="row-info"><div class="row-title">Lagos Vice</div><div class="row-meta">Action / 2023</div></div>
+        <span class="circle-play">&#9654;</span>
+      </a>
+    </div>
+
+    <div class="nav-inline">
+      <a href="#home"><span class="nav-icon">&#8962;</span><span>Home</span></a>
+      <a href="#search" class="active-tab"><span class="nav-icon">&#128269;</span><span>Search</span></a>
+      <a href="#ciao"><span class="nav-icon">&#10024;</span><span>Ciao AI</span></a>
+      <a href="#downloads"><span class="nav-icon">&#8681;</span><span>Downloads</span></a>
+      <a href="#mylist"><span class="nav-icon">&#9733;</span><span>My List</span></a>
+    </div>
+  </div>
+
+  <!-- 3. CIAO AI SCREEN -->
+  <div id="ciao" class="page">
+    <div class="ciao-logo">CIAO AI</div>
+    <div class="ciao-sub">Your Streaming Concierge</div>
+
+    <input type="radio" name="ciao-topic" id="c-crime" class="css-radio" checked>
+    <input type="radio" name="ciao-topic" id="c-binge" class="css-radio">
+    <input type="radio" name="ciao-topic" id="c-gems" class="
