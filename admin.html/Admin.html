@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GMH IN AFRICA — Admin Web Panel</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 24px 18px 60px;
+    background: #050508;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #242838;
+  }
+
+  .brand {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 50%, #f97316 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #141722;
+    border: 1px solid #2d3246;
+    color: #f97316;
+  }
+
+  .app-link {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    color: #ffffff;
+    background: linear-gradient(90deg, #3b82f6 0%, #f97316 100%);
+  }
+
+  .subtitle {
+    color: #9da0b0;
+    font-size: 13.5px;
+    margin: 10px 0 20px;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+
+  .kpi-card {
+    background: #11131b;
+    border: 1px solid #242838;
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .kpi-label {
+    font-size: 12px;
+    color: #9da0b0;
+    margin-bottom: 6px;
+  }
+
+  .kpi-value {
+    font-size: 24px;
+    font-weight: 800;
+  }
+
+  .kpi-note {
+    font-size: 11.5px;
+    color: #4ade80;
+    margin-top: 6px;
+  }
+
+  .tab-radio {
+    display: none;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .tab-label {
+    padding: 9px 16px;
+    border-radius: 10px;
+    background: #141722;
+    border: 1px solid #282c3e;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #d4d6e2;
+  }
+
+  #tab-catalog:checked ~ .tabs label[for="tab-catalog"],
+  #tab-posting:checked ~ .tabs label[for="tab-posting"],
+  #tab-activity:checked ~ .tabs label[for="tab-activity"] {
+    background: linear-gradient(90deg, #3b82f6 0%, #f97316 100%);
+    border-color: transparent;
+    color: #ffffff;
+  }
+
+  .panel {
+    display: none;
+    background: #11131b;
+    border: 1px solid #242838;
+    border-radius: 16px;
+    padding: 18px;
+  }
+
+  #tab-catalog:checked ~ .panel-catalog,
+  #tab-posting:checked ~ .panel-posting,
+  #tab-activity:checked ~ .panel-activity {
+    display: block;
+  }
+
+  h2 {
+    margin: 0 0 14px;
+    font-size: 18px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 11px 10px;
+    border-bottom: 1px solid #202434;
+  }
+
+  th {
+    color: #9da0b0;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .status-pill {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: rgba(74, 222, 128, 0.14);
+    color: #4ade80;
+  }
+
+  .warn-pill {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: rgba(249, 115, 22, 0.16);
+    color: #fb923c;
+  }
+
+  .log-item {
+    padding: 11px 12px;
+    border-radius: 10px;
+    background: #161924;
+    border: 1px solid #25293b;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .log-time {
+    color: #9da0b0;
+    font-size: 11.5px;
+    margin-bottom: 3px;
+  }
+
+  code {
+    background: #090b10;
+    padding: 2px 6px;
+    border-radius: 6px;
+    color: #93c5fd;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <div class="brand">GMH IN AFRICA — ADMIN</div>
+      <div class="top-actions">
+        <span class="badge">WEB CONTROL CONSOLE</span>
+        <a href="index.html" class="app-link">Open Streaming Site</a>
+      </div>
+    </div>
+
+    <p class="subtitle">Web admin console for tracking GMH IN AFRICA titles, catalog placement, and release updates alongside <code>index.html</code>.</p>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Active Catalog Titles</div>
+        <div class="kpi-value">11</div>
+        <div class="kpi-note">Kenyan &amp; Pan-African slate</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Featured #1 Pick</div>
+        <div class="kpi-value" style="font-size:18px;padding-top:4px;">Nandi Hills Hustle</div>
+        <div class="kpi-note">Crime &bull; Drama &bull; 2024</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Saved / Offline Queue</div>
+        <div class="kpi-value">3 / 3</div>
+        <div class="kpi-note">Nandi Hills, Nairobi Nights, Wavue</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">App Build Status</div>
+        <div class="kpi-value">Try 16A</div>
+        <div class="kpi-note">Live &bull; Web + Admin ready</div>
+      </div>
+    </div>
+
+    <input type="radio" name="admin-tab" id="tab-catalog" class="tab-radio" checked>
+    <input type="radio" name="admin-tab" id="tab-posting" class="tab-radio">
+    <input type="radio" name="admin-tab" id="tab-activity" class="tab-radio">
+
+    <div class="tabs">
+      <label for="tab-catalog" class="tab-label">Catalog Overview</label>
+      <label for="tab-posting" class="tab-label">Post Movie Workflow</label>
+      <label for="tab-activity" class="tab-label">Activity &amp; Notes</label>
+    </div>
+
+    <div class="panel panel-catalog">
+      <h2>Titles &amp; Placement</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Genre</th>
+            <th>Placement</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Nandi Hills Hustle</strong></td>
+            <td>Crime &bull; Drama</td>
+            <td>Hero Spotlight &amp; My List</td>
+            <td><span class="status-pill">Live</span></td>
+          </tr>
+          <tr>
+            <td><strong>Nairobi Nights</strong></td>
+            <td>Crime &bull; Thriller</td>
+            <td>Kenyan Movies &amp; Downloads (82%)</td>
+            <td><span class="warn-pill">Downloading</span></td>
+          </tr>
+          <tr>
+            <td><strong>Wavue Chronicles</strong></td>
+            <td>Adventure &bull; Mystery</td>
+            <td>Trending &amp; My List</td>
+            <td><span class="status-pill">Queued</span></td>
+          </tr>
+          <tr>
+            <td><strong>Maasai Warrior</strong></td>
+            <td>Action &bull; Adventure</td>
+            <td>Trending &amp; Ciao AI</td>
+            <td><span class="status-pill">Live</span></td>
+          </tr>
+          <tr>
+            <td><strong>The Matatu</strong></td>
+            <td>Comedy &bull; Drama</td>
+            <td>Kenyan Movies &amp; Ciao AI</td>
+            <td><span class="status-pill">Live</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel panel-posting">
+      <h2>How to Publish a New Movie</h2>
+      <div class="log-item">
+        <div class="log-time">Step 1 — Video / Trailer Link</div>
+        Host your trailer or stream externally and copy its URL so you do not embed heavy video files inside <code>index.html</code>.
+      </div>
+      <div class="log-item">
+        <div class="log-time">Step 2 — Add to index.html</div>
+        Duplicate a poster card and a <code>#movie-...</code> detail block in <code>index.html</code>, update the title, genre, year, runtime, and summary, and link the card to the new <code>#movie-...</code> ID.
+      </div>
+      <div class="log-item">
+        <div class="log-time">Step 3 — Log in admin.html &amp; Re-upload</div>
+        Add a row for the new title in the <strong>Titles &amp; Placement</strong> table here, update the catalog count, and upload both files to your host.
+      </div>
+    </div>
+
+    <div class="panel panel-activity">
+      <h2>Current Slate Summary</h2>
+      <div class="log-item">
+        <div class="log-time">Hero &amp; Rails</div>
+        <strong>Nandi Hills Hustle</strong> leads Home with <em>New &bull; Trending</em> and <em>#1 in Kenya</em> tags, backed by Kenyan Movies and Trending rails.
+      </div>
+      <div class="log-item">
+        <div class="log-time">Ciao AI &amp; Search</div>
+        Genre filters and concierge prompts are live for quick discovery and direct jump to movie detail views.
+      </div>
+    </div>
+  </div>
+</body>
+</html>
