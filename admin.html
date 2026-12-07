@@ -51,12 +51,12 @@ label{font-size:12px;color:#aaa;font-weight:bold}
 </div>
 <div class="admin">ADMIN PANEL</div>
 <div class="line" style="margin:0 15px 10px;"></div>
-<div id="notice" class="notice" style="margin:0 15px 12px;">Updated live stream data for index.html.</div>
+<div id="notice" class="notice" style="margin:0 15px 12px;">Firebase status ready.</div>
 
 <!-- DASHBOARD -->
 <div id="dash" class="page">
   <h2>Dashboard</h2>
-  <div class="stat"><small>Total Movies</small><b id="stat-movies">2</b><span>Live in App</span></div>
+  <div class="stat"><small>Total Movies</small><b id="stat-movies">2</b><span id="fb-status">Checking Firebase...</span></div>
   <div class="stat"><small>Hero Spotlight</small><b id="stat-hero" style="font-size:15px;padding:5px 0;">Nandi Hills Hustle</b><span>Featured</span></div>
   <h3>Quick Actions</h3>
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -76,7 +76,7 @@ label{font-size:12px;color:#aaa;font-weight:bold}
 
 <!-- POST MOVIE -->
 <div id="post" class="page">
-  <h2>Post Movie to App</h2>
+  <h2>Post Movie to Firebase</h2>
   <label>Movie Title</label>
   <input id="p-title" placeholder="E.g., Rift Gold">
   <label>Genre &amp; Year</label>
@@ -100,7 +100,7 @@ label{font-size:12px;color:#aaa;font-weight:bold}
     <option value="no">No, add to rail</option>
     <option value="yes">Yes, feature in Hero</option>
   </select>
-  <button class="btn add" onclick="postMovie()">Publish to index.html</button>
+  <button class="btn add" onclick="postMovie()">Publish to Firebase</button>
 </div>
 
 <!-- USERS -->
@@ -130,7 +130,19 @@ label{font-size:12px;color:#aaa;font-weight:bold}
   </a>
 </nav>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
+const FIREBASE_CONFIG = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
 const DEFAULT_ADMIN_DATA = {
   heroTitle: "Nandi Hills Hustle",
   heroMeta: "Crime • Drama • 2024 • 1h 52m • Kenya",
@@ -140,20 +152,82 @@ const DEFAULT_ADMIN_DATA = {
   ]
 };
 
-let adminData = JSON.parse(localStorage.getItem("gmh_live_stream_state")) || DEFAULT_ADMIN_DATA;
+function normalizeMovies(rawMovies) {
+  if (Array.isArray(rawMovies)) return rawMovies.filter(Boolean);
+  if (rawMovies && typeof rawMovies === "object") return Object.values(rawMovies).filter(Boolean);
+  return [];
+}
 
-function syncAdmin() {
+function hasRealFirebaseConfig(cfg) {
+  return Boolean(
+    cfg &&
+    cfg.apiKey && !cfg.apiKey.startsWith("YOUR_") &&
+    cfg.databaseURL && !cfg.databaseURL.includes("YOUR_PROJECT_ID")
+  );
+}
+
+let adminData = (() => {
+  try {
+    const cached = JSON.parse(localStorage.getItem("gmh_live_stream_state"));
+    if (cached && typeof cached === "object") {
+      return {
+        heroTitle: cached.heroTitle || DEFAULT_ADMIN_DATA.heroTitle,
+        heroMeta: cached.heroMeta || DEFAULT_ADMIN_DATA.heroMeta,
+        movies: normalizeMovies(cached.movies)
+      };
+    }
+  } catch (e) {}
+  return Object.assign({}, DEFAULT_ADMIN_DATA, { movies: DEFAULT_ADMIN_DATA.movies.slice() });
+})();
+
+let dbRef = null;
+let firebaseReady = false;
+
+function setStatusText(text, isError) {
+  const el = document.getElementById("fb-status");
+  if (!el) return;
+  el.textContent = text;
+  el.style.color = isError ? "#f87171" : "#4ade80";
+}
+
+function showNotice(msg) {
+  const n = document.getElementById("notice");
+  if (!n) return;
+  n.textContent = msg;
+  n.style.display = "block";
+  clearTimeout(window.__gmhNoticeTimer);
+  window.__gmhNoticeTimer = setTimeout(() => { n.style.display = "none"; }, 2600);
+}
+
+function saveToCloud(msg) {
   localStorage.setItem("gmh_live_stream_state", JSON.stringify(adminData));
   renderAdminMovies();
-  const n = document.getElementById("notice");
-  n.style.display = "block";
-  setTimeout(() => { n.style.display = "none"; }, 2200);
+
+  if (!firebaseReady || !dbRef) {
+    showNotice(msg + " (Saved locally — add real Firebase keys to sync cloud)");
+    return;
+  }
+
+  dbRef.set(adminData)
+    .then(() => {
+      setStatusText("Firebase Connected", false);
+      showNotice(msg);
+    })
+    .catch(err => {
+      setStatusText("Firebase Rule/Net Issue", true);
+      showNotice("Saved locally. Firebase error: " + (err && err.message ? err.message : "check rules"));
+    });
 }
 
 function postMovie() {
-  const title = document.getElementById("p-title").value.trim();
-  if (!title) return;
-  const meta = document.getElementById("p-meta").value.trim() || "Drama • 2026";
+  const titleEl = document.getElementById("p-title");
+  const metaEl = document.getElementById("p-meta");
+  const title = titleEl.value.trim();
+  if (!title) {
+    showNotice("Enter a movie title first.");
+    return;
+  }
+  const meta = metaEl.value.trim() || "Drama • 2026";
   const rail = document.getElementById("p-rail").value;
   const color = document.getElementById("p-color").value;
   const setHero = document.getElementById("p-hero").value === "yes";
@@ -164,9 +238,9 @@ function postMovie() {
     adminData.heroMeta = meta + " • Kenya";
   }
 
-  document.getElementById("p-title").value = "";
-  document.getElementById("p-meta").value = "";
-  syncAdmin();
+  titleEl.value = "";
+  metaEl.value = "";
+  saveToCloud('Published "' + title + '" to live stream.');
 }
 
 function makeHero(id) {
@@ -174,20 +248,21 @@ function makeHero(id) {
   if (!found) return;
   adminData.heroTitle = found.title;
   adminData.heroMeta = found.meta + " • Kenya";
-  syncAdmin();
+  saveToCloud('Set "' + found.title + '" as Hero spotlight.');
 }
 
 function deleteAdminMovie(id) {
   adminData.movies = adminData.movies.filter(m => m.id !== id);
-  syncAdmin();
+  saveToCloud("Removed movie from catalog.");
 }
 
 function renderAdminMovies() {
-  document.getElementById("stat-movies").textContent = adminData.movies.length;
-  document.getElementById("stat-hero").textContent = adminData.heroTitle;
-  document.getElementById("admin-movie-list").innerHTML = adminData.movies.map(m => `
+  const list = normalizeMovies(adminData.movies);
+  document.getElementById("stat-movies").textContent = list.length;
+  document.getElementById("stat-hero").textContent = adminData.heroTitle || "Nandi Hills Hustle";
+  document.getElementById("admin-movie-list").innerHTML = list.map(m => `
     <div class="box">
-      <div class="poster ${m.color}">${m.title}</div>
+      <div class="poster ${m.color || 'c1'}">${m.title}</div>
       <div style="flex:1"><b>${m.title}</b><br><small style="color:#888">${m.meta}</small></div>
       <button class="btn edit" onclick="makeHero('${m.id}')">Hero</button>
       <button class="btn del" onclick="deleteAdminMovie('${m.id}')">Delete</button>
@@ -195,7 +270,39 @@ function renderAdminMovies() {
   `).join("");
 }
 
-renderAdminMovies();
+(function initFirebaseAdmin() {
+  renderAdminMovies();
+  if (!hasRealFirebaseConfig(FIREBASE_CONFIG)) {
+    setStatusText("Local Only (Set Keys)", true);
+    return;
+  }
+  try {
+    if (!firebase.apps.length) {
+      firebase.initializeApp(FIREBASE_CONFIG);
+    }
+    dbRef = firebase.database().ref("gmh_live_stream_state");
+    firebaseReady = true;
+    setStatusText("Firebase Connected", false);
+
+    dbRef.on("value", snap => {
+      const cloudVal = snap.val();
+      if (cloudVal && typeof cloudVal === "object") {
+        adminData = {
+          heroTitle: cloudVal.heroTitle || adminData.heroTitle || DEFAULT_ADMIN_DATA.heroTitle,
+          heroMeta: cloudVal.heroMeta || adminData.heroMeta || DEFAULT_ADMIN_DATA.heroMeta,
+          movies: normalizeMovies(cloudVal.movies)
+        };
+        localStorage.setItem("gmh_live_stream_state", JSON.stringify(adminData));
+        renderAdminMovies();
+      }
+    }, err => {
+      setStatusText("Firebase Sync Error", true);
+      if (err) console.warn(err.message);
+    });
+  } catch (e) {
+    setStatusText("Firebase Init Error", true);
+  }
+})();
 </script>
 </body>
 </html>
