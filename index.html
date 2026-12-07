@@ -1,1168 +1,335 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>GMH IN AFRICA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  html, body {
-    margin: 0;
-    padding: 0;
-    min-height: 100vh;
-    background: #050508;
-    color: #ffffff;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-  }
-
-  a {
-    text-decoration: none;
-    color: inherit;
-  }
-
-  /* SAFE CSS :TARGET ROUTING (HOME FIRST, NEVER BLANK) */
-  .page {
-    display: none;
-    padding: 14px 16px 48px;
-  }
-
-  #home {
-    display: block;
-  }
-
-  body:has(.subpage:target) #home {
-    display: none;
-  }
-
-  .subpage:target {
-    display: block;
-  }
-
-  /* SHARED HEADER */
-  .brand-header {
-    text-align: center;
-    padding: 4px 0 12px;
-  }
-
-  .brand-logo {
-    font-size: 38px;
-    font-weight: 900;
-    letter-spacing: 1px;
-    line-height: 1;
-    background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 52%, #f97316 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .brand-sub {
-    font-size: 11px;
-    letter-spacing: 3.8px;
-    color: #d8dae6;
-    margin-top: 5px;
-    text-transform: uppercase;
-  }
-
-  .brand-divider {
-    height: 2px;
-    width: 100%;
-    background: linear-gradient(90deg, #3b82f6 0%, #f97316 100%);
-    border-radius: 99px;
-    margin-top: 12px;
-    opacity: 0.9;
-  }
-
-  .page-heading {
-    margin: 14px 0 4px;
-    font-size: 26px;
-    font-weight: 800;
-  }
-
-  .page-subtext {
-    font-size: 13px;
-    color: #9da0b0;
-    margin: 0 0 14px;
-  }
-
-  /* BUTTONS */
-  .btn-grad {
-    background: linear-gradient(90deg, #3b82f6 0%, #f97316 100%);
-    color: #ffffff;
-    padding: 10px 18px;
-    border-radius: 10px;
-    font-weight: 700;
-    font-size: 13.5px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-  }
-
-  .btn-outline {
-    background: #171923;
-    color: #ffffff;
-    border: 1px solid #303447;
-    padding: 10px 16px;
-    border-radius: 10px;
-    font-weight: 600;
-    font-size: 13.5px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-  }
-
-  .btn-blue {
-    background: linear-gradient(90deg, #3b82f6 0%, #f97316 100%);
-    color: #ffffff;
-    padding: 9px 18px;
-    border-radius: 10px;
-    font-weight: 700;
-    font-size: 13.5px;
-    display: inline-block;
-  }
-
-  /* HOME SCREEN */
-  .hero-card {
-    border-radius: 18px;
-    padding: 22px 18px 18px;
-    background:
-      linear-gradient(180deg, rgba(10, 12, 22, 0.25) 0%, rgba(5, 5, 8, 0.92) 88%),
-      linear-gradient(135deg, #1d3557 0%, #3d2c4e 52%, #7c3618 100%);
-    border: 1px solid #2b2f42;
-    margin-top: 8px;
-    margin-bottom: 22px;
-  }
-
-  .hero-title {
-    margin: 0 0 6px;
-    font-size: 27px;
-    font-weight: 800;
-    line-height: 1.15;
-  }
-
-  .hero-meta {
-    font-size: 12.5px;
-    color: #e2e4ef;
-    margin-bottom: 16px;
-  }
-
-  .hero-actions {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 14px;
-    flex-wrap: wrap;
-  }
-
-  .hero-tags {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .tag-pill {
-    font-size: 11px;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 99px;
-    background: rgba(15, 18, 28, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    color: #f1f3f9;
-  }
-
-  .section-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin: 18px 0 10px;
-  }
-
-  .section-title {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 700;
-  }
-
-  .see-all {
-    color: #f97316;
-    font-size: 13px;
-    font-weight: 700;
-  }
-
-  .rail {
-    display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    padding-bottom: 8px;
-    scrollbar-width: none;
-  }
-
-  .rail::-webkit-scrollbar { display: none; }
-
-  .poster-card {
-    flex: 0 0 124px;
-    width: 124px;
-    display: block;
-  }
-
-  .poster-art {
-    height: 164px;
-    border-radius: 12px;
-    padding: 10px;
-    display: flex;
-    align-items: flex-end;
-    border: 1px solid #2a2e3f;
-    font-size: 13px;
-    font-weight: 800;
-    text-transform: uppercase;
-    line-height: 1.15;
-    background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.86) 100%);
-  }
-
-  .poster-title {
-    margin-top: 7px;
-    font-size: 13px;
-    font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .poster-meta {
-    font-size: 11px;
-    color: #9da0b0;
-    margin-top: 2px;
-  }
-
-  /* SEARCH SCREEN + PURE CSS RADIO GENRE FILTERING */
-  .search-bar-box {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: #171923;
-    border: 1px solid #2c3042;
-    border-radius: 12px;
-    padding: 4px 10px 4px 12px;
-    margin: 12px 0;
-  }
-
-  .search-input {
-    flex: 1;
-    border: none;
-    background: transparent;
-    color: #ffffff;
-    font-size: 14px;
-    padding: 8px 6px;
-    outline: none;
-  }
-
-  .search-clear-pill {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.16);
-    color: #e2e4ef;
-    font-size: 11px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .css-radio {
-    display: none;
-  }
-
-  .genre-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-
-  .genre-pill {
-    background: #171923;
-    border: 1px solid #2e3246;
-    color: #ffffff;
-    padding: 7px 15px;
-    border-radius: 99px;
-    font-size: 12.5px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  #g-all:checked ~ .genre-bar label[for="g-all"],
-  #g-crime:checked ~ .genre-bar label[for="g-crime"],
-  #g-drama:checked ~ .genre-bar label[for="g-drama"],
-  #g-action:checked ~ .genre-bar label[for="g-action"],
-  #g-romance:checked ~ .genre-bar label[for="g-romance"] {
-    background: linear-gradient(90deg, #3b82f6 0%, #f97316 100%);
-    border-color: transparent;
-    font-weight: 700;
-  }
-
-  #g-crime:checked ~ .search-results .result-row:not(.genre-crime),
-  #g-drama:checked ~ .search-results .result-row:not(.genre-drama),
-  #g-action:checked ~ .search-results .result-row:not(.genre-action),
-  #g-romance:checked ~ .search-results .result-row:not(.genre-romance) {
-    display: none;
-  }
-
-  .sub-label {
-    font-size: 14.5px;
-    font-weight: 700;
-    margin: 12px 0 8px;
-  }
-
-  .chip-wrap {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-
-  .pop-chip {
-    background: #171923;
-    border: 1px solid #2e3246;
-    color: #e6e8f2;
-    padding: 7px 14px;
-    border-radius: 99px;
-    font-size: 12.5px;
-    display: inline-block;
-  }
-
-  .result-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: #12131a;
-    border: 1px solid #252838;
-    border-radius: 14px;
-    padding: 10px;
-    margin-bottom: 10px;
-  }
-
-  .mini-thumb {
-    width: 56px;
-    height: 56px;
-    border-radius: 10px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: flex-end;
-    padding: 5px;
-    font-size: 9px;
-    font-weight: 800;
-    text-transform: uppercase;
-    line-height: 1.05;
-  }
-
-  .row-info { flex: 1; }
-  .row-title { font-size: 15px; font-weight: 700; }
-  .row-meta { font-size: 12px; color: #9da0b0; margin-top: 3px; }
-
-  .circle-play {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: linear-gradient(90deg, #3b82f6 0%, #f97316 100%);
-    color: #ffffff;
-    font-size: 13px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  /* CIAO AI + PURE CSS PROMPT TABS */
-  .ciao-logo {
-    text-align: center;
-    font-size: 33px;
-    font-weight: 900;
-    letter-spacing: 0.6px;
-    background: linear-gradient(90deg, #3b82f6 0%, #f97316 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .ciao-sub {
-    text-align: center;
-    font-size: 13px;
-    color: #9da0b0;
-    margin-top: 2px;
-    margin-bottom: 14px;
-  }
-
-  .prompt-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-
-  .prompt-chip {
-    background: #12131a;
-    border: 1px solid rgba(249, 115, 22, 0.55);
-    color: #ffffff;
-    padding: 9px 10px;
-    border-radius: 99px;
-    font-size: 12px;
-    font-weight: 600;
-    text-align: center;
-    cursor: pointer;
-  }
-
-  #c-crime:checked ~ .prompt-grid label[for="c-crime"],
-  #c-binge:checked ~ .prompt-grid label[for="c-binge"],
-  #c-gems:checked ~ .prompt-grid label[for="c-gems"],
-  #c-short:checked ~ .prompt-grid label[for="c-short"] {
-    background: linear-gradient(90deg, #3b82f6 0%, #f97316 100%);
-    border-color: transparent;
-  }
-
-  .ciao-panel { display: none; }
-  #c-crime:checked ~ .ciao-panel.panel-crime,
-  #c-binge:checked ~ .ciao-panel.panel-binge,
-  #c-gems:checked ~ .ciao-panel.panel-gems,
-  #c-short:checked ~ .ciao-panel.panel-short {
-    display: block;
-  }
-
-  .ai-sender-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    color: #9da0b0;
-    margin-bottom: 6px;
-  }
-
-  .ai-chip-badge {
-    border: 1px solid #3b82f6;
-    color: #60a5fa;
-    border-radius: 6px;
-    padding: 1px 5px;
-    font-size: 10px;
-    font-weight: 800;
-  }
-
-  .bubble-ai {
-    background: #12131a;
-    border: 1px solid rgba(249, 115, 22, 0.5);
-    border-radius: 14px;
-    padding: 12px 14px;
-    font-size: 13.5px;
-    margin-bottom: 10px;
-  }
-
-  .bubble-user {
-    background: #1e2230;
-    border-radius: 14px;
-    padding: 10px 14px;
-    font-size: 13.5px;
-    margin-bottom: 10px;
-    text-align: right;
-  }
-
-  .chat-movie-card {
-    background: #12131a;
-    border: 1px solid rgba(59, 130, 246, 0.45);
-    border-radius: 14px;
-    padding: 12px;
-    margin-bottom: 12px;
-  }
-
-  .chat-card-banner {
-    height: 88px;
-    border-radius: 10px;
-    margin-bottom: 10px;
-    padding: 10px;
-    display: flex;
-    align-items: flex-end;
-    font-weight: 800;
-    font-size: 15px;
-  }
-
-  .ciao-prompt-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: #12131a;
-    border: 1px solid rgba(249, 115, 22, 0.5);
-    border-radius: 99px;
-    padding: 6px 8px 6px 14px;
-    margin-top: 8px;
-  }
-
-  .ciao-prompt-input {
-    flex: 1;
-    border: none;
-    background: transparent;
-    color: #ffffff;
-    font-size: 13px;
-    outline: none;
-  }
-
-  .ciao-send-circle {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: linear-gradient(90deg, #3b82f6 0%, #f97316 100%);
-    color: #ffffff;
-    font-weight: 800;
-    font-size: 12px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  /* MEDIA CARDS (DOWNLOADS & MY LIST) */
-  .media-card {
-    display: flex;
-    gap: 12px;
-    background: #12131a;
-    border: 1px solid #252838;
-    border-radius: 16px;
-    padding: 12px;
-    margin-bottom: 12px;
-    align-items: center;
-  }
-
-  .media-poster {
-    width: 82px;
-    height: 98px;
-    border-radius: 11px;
-    flex-shrink: 0;
-    padding: 7px;
-    display: flex;
-    align-items: flex-end;
-    font-size: 10.5px;
-    font-weight: 800;
-    text-transform: uppercase;
-    line-height: 1.1;
-  }
-
-  .media-body { flex: 1; }
-  .media-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
-  .media-meta { font-size: 12px; color: #9da0b0; margin-bottom: 10px; }
-  .status-done { color: #4ade80; font-size: 12.5px; font-weight: 700; }
-
-  .progress-track {
-    width: 100%;
-    height: 6px;
-    background: #272a3a;
-    border-radius: 99px;
-    overflow: hidden;
-    margin-top: 6px;
-  }
-
-  .progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #3b82f6 0%, #f97316 100%);
-  }
-
-  .cloud-circle {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: #3b82f6;
-    color: #ffffff;
-    font-size: 15px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  /* IN-FLOW BOTTOM NAVIGATION BAR */
-  .nav-inline {
-    margin-top: 28px;
-    background: #11131b;
-    border-top: 2px solid #2b2f42;
-    border-bottom: 1px solid #262a3b;
-    border-radius: 16px;
-    display: flex;
-    justify-content: space-around;
-    padding: 10px 4px;
-  }
-
-  .nav-inline a {
-    color: #9da0b0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 4px 6px;
-  }
-
-  .nav-inline a.active-tab {
-    color: #f97316;
-  }
-
-  .nav-icon {
-    font-size: 16px;
-    line-height: 1;
-  }
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#000;color:#fff;padding-bottom:95px}
+a{text-decoration:none;color:inherit}
+
+/* PURE CSS :TARGET PAGE ROUTING */
+.page{display:none;padding:15px}
+#home{display:block}
+body:has(.subpage:target) #home{display:none}
+.subpage:target{display:block}
+
+/* REAL SVG ICONS */
+.icon{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.icon-sm{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.icon-fill{fill:currentColor;stroke:none}
+
+/* TOP BAR + PROFILE BUTTON */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:8px 0 4px}
+.slot{width:38px;height:38px;flex-shrink:0}
+.logo{text-align:center;padding:4px 0;font-size:42px;font-weight:900;line-height:1}
+.logo b{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo small{display:block;font-size:11px;letter-spacing:6px;color:#fff;font-weight:400;margin-top:2px}
+.profile-btn{width:38px;height:38px;border-radius:50%;background:#141722;border:1px solid #333;color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.line{height:2px;background:linear-gradient(90deg,#3b82f6,#f97316);margin:8px 0 12px;border-radius:10px}
+
+h2{font-size:26px}
+.searchbar{display:flex;align-items:center;gap:8px;background:#1a1a1a;border-radius:12px;padding:13px;margin:12px 0;color:#888}
+.searchbar input{background:none;border:none;color:#fff;width:100%;font-size:14px;outline:none}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:8px 15px;border-radius:20px;background:#111;border:1px solid #333;color:#ccc;font-size:13px;margin:0 4px 6px 0}
+.chip.on{background:linear-gradient(90deg,#3b82f6,#f97316);color:#fff;border:none}
+.pill{display:inline-block;padding:7px 13px;border-radius:15px;background:#1a1a1a;color:#ccc;font-size:12px;margin:4px 4px 0 0}
+.sub{font-size:16px;font-weight:bold;margin:16px 0 8px}
+.item{display:flex;gap:12px;align-items:center;background:#111;padding:10px;border-radius:12px;margin-bottom:10px}
+.poster{width:55px;height:65px;border-radius:8px;display:flex;align-items:flex-end;padding:5px;font-size:9px;font-weight:900;text-align:center;flex-shrink:0}
+.item b{font-size:15px}.item small{color:#888;font-size:12px}
+.playbtn{margin-left:auto;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#a855f7,#f97316);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;flex-shrink:0;text-decoration:none}
+
+.hero{border-radius:15px;overflow:hidden;background:#1e1e2e;margin-bottom:10px}
+.hero-top{height:220px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(180deg,transparent,#000),#1e3a8a}
+.hero-top small{color:#ccc;font-size:12px}.hero-top h1{font-size:28px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 20px;border-radius:10px;font-weight:bold;font-size:14px;text-decoration:none;color:#fff;margin-top:10px}
+.btn-play{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316)}
+.btn-info{background:#222;border:1px solid #555;margin-left:6px}
+.tag{display:inline-block;font-size:10px;padding:4px 8px;border-radius:6px;background:#222;margin-top:8px;color:#f97316}
+
+.title{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px}
+.title h3{font-size:18px}.title a{color:#f97316;text-decoration:none;font-size:13px;display:inline-flex;align-items:center;gap:3px}
+.row{display:flex;gap:11px;overflow-x:auto}
+.card{min-width:115px}
+.card .poster{width:115px;height:150px;font-size:12px}
+.card p{font-size:12px;margin-top:6px}.card small{color:#888;font-size:11px}
+
+.c1{background:#1e3a8a}.c2{background:#14532d}.c3{background:#7c2d12}.c4{background:#4c1d95}.c5{background:#831843}.c6{background:#713f12}.c7{background:#0f766e}.c8{background:#9a3412}
+.ciao-title{text-align:center;font-size:36px;font-weight:900;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+.box{background:#111;border:1px solid #242838;border-radius:14px;padding:14px;margin-bottom:12px}
+.pref{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #202434;font-size:13px}
+.pref:last-child{border-bottom:none}
+
+/* FIXED BOTTOM BAR */
+.bottom-bar{position:fixed;left:0;right:0;bottom:0;height:68px;background:#0d0f16;border-top:2px solid #25293a;display:flex;justify-content:space-around;align-items:center;z-index:9999}
+.bottom-bar a{display:flex;flex-direction:column;align-items:center;gap:4px;color:#9da0b0;font-size:11px;font-weight:700;padding:4px 8px}
+#home:target ~ .bottom-bar a[href="#home"],
+body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
+#search:target ~ .bottom-bar a[href="#search"],
+#ciao:target ~ .bottom-bar a[href="#ciao"],
+#downloads:target ~ .bottom-bar a[href="#downloads"],
+#mylist:target ~ .bottom-bar a[href="#mylist"]{color:#f97316}
 </style>
 </head>
 <body>
 
-  <!-- 1. HOME SCREEN -->
+  <!-- HOME -->
   <div id="home" class="page">
-    <div class="brand-header">
-      <div class="brand-logo">GMH</div>
-      <div class="brand-sub">IN AFRICA</div>
+    <div class="topbar">
+      <div class="slot"></div>
+      <div class="logo"><b>GMH</b><small>IN AFRICA</small></div>
+      <a href="#profile" class="profile-btn" aria-label="Profile">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </a>
     </div>
+    <div class="line"></div>
 
-    <div class="hero-card">
-      <h2 class="hero-title">Nandi Hills Hustle</h2>
-      <div class="hero-meta">Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya</div>
-      <div class="hero-actions">
-        <a href="#movie-nandi" class="btn-grad">&#9654; Play</a>
-        <a href="#movie-nandi" class="btn-outline">&#9432; More Info</a>
+    <div class="hero">
+      <div class="hero-top">
+        <small id="app-hero-meta">Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya</small>
+        <h1 id="app-hero-title">Nandi Hills Hustle</h1>
+        <div>
+          <a href="#search" class="btn btn-play">
+            <svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Play
+          </a>
+          <a href="#search" class="btn btn-info">
+            <svg class="icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            More Info
+          </a>
+        </div>
+        <div>
+          <span class="tag">New &bull; Trending</span>
+          <span class="tag">#1 in Kenya</span>
+        </div>
       </div>
-      <div class="hero-tags">
-        <span class="tag-pill">New &bull; Trending</span>
-        <span class="tag-pill">#1 in Kenya</span>
-      </div>
     </div>
 
-    <div class="section-head">
-      <h3 class="section-title">Kenyan Movies</h3>
-      <a href="#search" class="see-all">See all &gt;</a>
+    <div class="title">
+      <h3>Kenyan Movies</h3>
+      <a href="#search">See all <svg class="icon-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
     </div>
-    <div class="rail">
-      <a href="#movie-nairobi" class="poster-card">
-        <div class="poster-art" style="background-color:#1e3a8a">Nairobi Nights</div>
-        <div class="poster-title">Nairobi Nights</div>
-        <div class="poster-meta">Crime, Thriller &bull; 2024</div>
+    <div class="row" id="app-rail-kenyan">
+      <a href="#search" class="card">
+        <div class="poster c1">Nairobi Nights</div>
+        <p>Nairobi Nights</p>
+        <small>Crime, Thriller &bull; 2024</small>
       </a>
-      <a href="#movie-safari" class="poster-card">
-        <div class="poster-art" style="background-color:#0f766e">Safari Dreams</div>
-        <div class="poster-title">Safari Dreams</div>
-        <div class="poster-meta">Adventure &bull; 2023</div>
+      <a href="#search" class="card">
+        <div class="poster c7">Safari Dreams</div>
+        <p>Safari Dreams</p>
+        <small>Adventure &bull; 2023</small>
       </a>
-      <a href="#movie-mombasa" class="poster-card">
-        <div class="poster-art" style="background-color:#0369a1">Mombasa 254</div>
-        <div class="poster-title">Mombasa 254</div>
-        <div class="poster-meta">Romance &bull; 2024</div>
+      <a href="#search" class="card">
+        <div class="poster c3">Mombasa 254</div>
+        <p>Mombasa 254</p>
+        <small>Romance &bull; 2024</small>
       </a>
-      <a href="#movie-rift" class="poster-card">
-        <div class="poster-art" style="background-color:#312e81">Rift Valley</div>
-        <div class="poster-title">Rift Valley</div>
-        <div class="poster-meta">Drama &bull; 2023</div>
+      <a href="#search" class="card">
+        <div class="poster c4">Rift Valley</div>
+        <p>Rift Valley</p>
+        <small>Drama &bull; 2023</small>
       </a>
-      <a href="#movie-matatu" class="poster-card">
-        <div class="poster-art" style="background-color:#b45309">The Matatu</div>
-        <div class="poster-title">The Matatu</div>
-        <div class="poster-meta">Comedy &bull; 2024</div>
+      <a href="#search" class="card">
+        <div class="poster c6">The Matatu</div>
+        <p>The Matatu</p>
+        <small>Comedy &bull; 2024</small>
       </a>
     </div>
 
-    <div class="section-head">
-      <h3 class="section-title">Trending Now in Kenya</h3>
-      <a href="#search" class="see-all">See all &gt;</a>
+    <div class="title">
+      <h3>Trending Now in Kenya</h3>
+      <a href="#search">See all <svg class="icon-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
     </div>
-    <div class="rail">
-      <a href="#movie-riftgold" class="poster-card">
-        <div class="poster-art" style="background-color:#9a3412">Rift Gold</div>
-        <div class="poster-title">Rift Gold</div>
-        <div class="poster-meta">Action &bull; 2026</div>
+    <div class="row" id="app-rail-trending">
+      <a href="#search" class="card">
+        <div class="poster c2">Shamba Secrets</div>
+        <p>Shamba Secrets</p>
+        <small>Mystery &bull; 2024</small>
       </a>
-      <a href="#movie-shamba" class="poster-card">
-        <div class="poster-art" style="background-color:#14532d">Shamba Secrets</div>
-        <div class="poster-title">Shamba Secrets</div>
-        <div class="poster-meta">Mystery &bull; 2024</div>
+      <a href="#search" class="card">
+        <div class="poster c8">Kisumu Love</div>
+        <p>Kisumu Love</p>
+        <small>Romance &bull; 2024</small>
       </a>
-      <a href="#movie-kisumu" class="poster-card">
-        <div class="poster-art" style="background-color:#7c2d12">Kisumu Love</div>
-        <div class="poster-title">Kisumu Love</div>
-        <div class="poster-meta">Romance &bull; 2024</div>
+      <a href="#search" class="card">
+        <div class="poster c5">Maasai Warrior</div>
+        <p>Maasai Warrior</p>
+        <small>Action &bull; 2023</small>
       </a>
-      <a href="#movie-maasai" class="poster-card">
-        <div class="poster-art" style="background-color:#450a0a">Maasai Warrior</div>
-        <div class="poster-title">Maasai Warrior</div>
-        <div class="poster-meta">Action &bull; 2023</div>
+      <a href="#search" class="card">
+        <div class="poster c1">City Hustle</div>
+        <p>City Hustle</p>
+        <small>Drama &bull; 2024</small>
       </a>
-      <a href="#movie-city" class="poster-card">
-        <div class="poster-art" style="background-color:#1e293b">City Hustle</div>
-        <div class="poster-title">City Hustle</div>
-        <div class="poster-meta">Drama &bull; 2024</div>
-      </a>
-      <a href="#movie-wavue" class="poster-card">
-        <div class="poster-art" style="background-color:#1e1b4b">Wavue Chronicles</div>
-        <div class="poster-title">Wavue Chronicles</div>
-        <div class="poster-meta">Adventure &bull; 2024</div>
-      </a>
-    </div>
-
-    <div style="text-align:center; margin-top:16px;">
-      <a href="admin.html" class="btn-outline">Admin Console</a>
-    </div>
-
-    <div class="nav-inline">
-      <a href="#home" class="active-tab"><span class="nav-icon">&#8962;</span><span>Home</span></a>
-      <a href="#search"><span class="nav-icon">&#128269;</span><span>Search</span></a>
-      <a href="#ciao"><span class="nav-icon">&#10024;</span><span>Ciao AI</span></a>
-      <a href="#downloads"><span class="nav-icon">&#8681;</span><span>Downloads</span></a>
-      <a href="#mylist"><span class="nav-icon">&#9733;</span><span>My List</span></a>
     </div>
   </div>
 
-  <!-- 2. SEARCH SCREEN -->
+  <!-- SEARCH -->
   <div id="search" class="page subpage">
-    <div class="brand-header">
-      <div class="brand-logo">GMH</div>
-      <div class="brand-sub">IN AFRICA</div>
-      <div class="brand-divider"></div>
-    </div>
-
-    <h1 class="page-heading">Search</h1>
-
-    <div class="search-bar-box">
-      <span>&#128269;</span>
-      <input class="search-input" placeholder="Search movies, series, documentaries...">
-      <span class="search-clear-pill">&#10005;</span>
-    </div>
-
-    <input type="radio" name="genre" id="g-all" class="css-radio" checked>
-    <input type="radio" name="genre" id="g-crime" class="css-radio">
-    <input type="radio" name="genre" id="g-drama" class="css-radio">
-    <input type="radio" name="genre" id="g-action" class="css-radio">
-    <input type="radio" name="genre" id="g-romance" class="css-radio">
-
-    <div class="genre-bar">
-      <label for="g-all" class="genre-pill">All</label>
-      <label for="g-crime" class="genre-pill">Crime</label>
-      <label for="g-drama" class="genre-pill">Drama</label>
-      <label for="g-action" class="genre-pill">Action</label>
-      <label for="g-romance" class="genre-pill">Romance</label>
-    </div>
-
-    <div class="sub-label">Popular Searches</div>
-    <div class="chip-wrap">
-      <a href="#movie-riftgold" class="pop-chip">Rift Gold</a>
-      <a href="#movie-nandi" class="pop-chip">Nandi Hills Hustle</a>
-      <a href="#movie-nairobi" class="pop-chip">Nairobi Nights</a>
-      <a href="#movie-maasai" class="pop-chip">Maasai Warrior</a>
-    </div>
-
-    <div class="sub-label">Recent Searches</div>
-    <div class="search-results">
-      <a href="#movie-riftgold" class="result-row genre-action">
-        <div class="mini-thumb" style="background:linear-gradient(135deg,#78350f,#ea580c)">Rift Gold</div>
-        <div class="row-info"><div class="row-title">Rift Gold</div><div class="row-meta">Action / 2026</div></div>
-        <span class="circle-play">&#9654;</span>
-      </a>
-      <a href="#movie-nandi" class="result-row genre-crime">
-        <div class="mini-thumb" style="background:linear-gradient(135deg,#1d3557,#7c3618)">Nandi Hills Hustle</div>
-        <div class="row-info"><div class="row-title">Nandi Hills Hustle</div><div class="row-meta">Thriller / 2024</div></div>
-        <span class="circle-play">&#9654;</span>
-      </a>
-      <a href="#movie-nairobi" class="result-row genre-crime">
-        <div class="mini-thumb" style="background:linear-gradient(135deg,#1e3a8a,#ea580c)">Nairobi Nights</div>
-        <div class="row-info"><div class="row-title">Nairobi Nights</div><div class="row-meta">Crime / 2023</div></div>
-        <span class="circle-play">&#9654;</span>
-      </a>
-      <a href="#movie-maasai" class="result-row genre-action">
-        <div class="mini-thumb" style="background:linear-gradient(135deg,#450a0a,#f97316)">Maasai Warrior</div>
-        <div class="row-info"><div class="row-title">Maasai Warrior</div><div class="row-meta">Drama / 2024</div></div>
-        <span class="circle-play">&#9654;</span>
-      </a>
-      <a href="#movie-safari" class="result-row genre-drama">
-        <div class="mini-thumb" style="background:linear-gradient(135deg,#0f766e,#d97706)">The Savannah</div>
-        <div class="row-info"><div class="row-title">The Savannah</div><div class="row-meta">Documentary / 2022</div></div>
-        <span class="circle-play">&#9654;</span>
+    <div class="topbar">
+      <div class="slot"></div>
+      <div class="logo"><b>GMH</b><small>IN AFRICA</small></div>
+      <a href="#profile" class="profile-btn" aria-label="Profile">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       </a>
     </div>
-
-    <div class="nav-inline">
-      <a href="#home"><span class="nav-icon">&#8962;</span><span>Home</span></a>
-      <a href="#search" class="active-tab"><span class="nav-icon">&#128269;</span><span>Search</span></a>
-      <a href="#ciao"><span class="nav-icon">&#10024;</span><span>Ciao AI</span></a>
-      <a href="#downloads"><span class="nav-icon">&#8681;</span><span>Downloads</span></a>
-      <a href="#mylist"><span class="nav-icon">&#9733;</span><span>My List</span></a>
+    <div class="line"></div>
+    <h2>Search</h2>
+    <div class="searchbar">
+      <svg class="icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input placeholder="Search movies, series, documentaries...">
+    </div>
+    <div>
+      <span class="chip on">All</span>
+      <span class="chip">Crime</span>
+      <span class="chip">Drama</span>
+      <span class="chip">Action</span>
+      <span class="chip">Romance</span>
+    </div>
+    <div class="sub">Popular Searches</div>
+    <div>
+      <a href="#home" class="pill">Nandi Hills Hustle</a>
+      <a href="#home" class="pill">Nairobi Nights</a>
+      <a href="#home" class="pill">Maasai Warrior</a>
+    </div>
+    <div class="sub">Recent Searches</div>
+    <div class="item">
+      <div class="poster c1">Nandi Hills</div>
+      <div><b>Nandi Hills Hustle</b><br><small>Thriller / 2024</small></div>
+      <a href="#home" class="playbtn"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></a>
+    </div>
+    <div class="item">
+      <div class="poster c3">Nairobi Nights</div>
+      <div><b>Nairobi Nights</b><br><small>Crime / 2023</small></div>
+      <a href="#home" class="playbtn"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></a>
     </div>
   </div>
 
-  <!-- 3. CIAO AI SCREEN -->
+  <!-- CIAO AI -->
   <div id="ciao" class="page subpage">
-    <div class="ciao-logo">CIAO AI</div>
-    <div class="ciao-sub">Your Streaming Concierge</div>
-
-    <input type="radio" name="ciao-topic" id="c-crime" class="css-radio" checked>
-    <input type="radio" name="ciao-topic" id="c-binge" class="css-radio">
-    <input type="radio" name="ciao-topic" id="c-gems" class="css-radio">
-    <input type="radio" name="ciao-topic" id="c-short" class="css-radio">
-
-    <div class="prompt-grid">
-      <label for="c-crime" class="prompt-chip">Kenyan Crime &amp; Thrillers</label>
-      <label for="c-binge" class="prompt-chip">Weekend Binge</label>
-      <label for="c-gems" class="prompt-chip">&#128142; Hidden Gems</label>
-      <label for="c-short" class="prompt-chip">Under 2 Hours</label>
+    <div class="topbar">
+      <div class="slot"></div>
+      <div class="ciao-title">CIAO AI</div>
+      <a href="#profile" class="profile-btn" aria-label="Profile">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </a>
     </div>
-
-    <div class="ai-sender-row"><span class="ai-chip-badge">AI</span> <span>Ciao AI</span></div>
-    <div class="bubble-ai">Welcome back, Holmes! Looking for something specific, or would you like a suggestion?</div>
-
-    <div class="ciao-panel panel-crime">
-      <div class="chat-movie-card">
-        <div class="chat-card-banner" style="background:linear-gradient(135deg,#1d3557,#7c3618)">Nandi Hills Hustle</div>
-        <div style="font-weight:800;font-size:15px;">Nandi Hills Hustle</div>
-        <div style="font-size:12px;color:#9da0b0;margin:3px 0 10px;">Crime &bull; Drama</div>
-        <a href="#movie-nandi" class="btn-grad">&#9654; Play</a>
-        <a href="#mylist" class="btn-outline">+ My List</a>
-      </div>
-      <div class="bubble-user">Give me a good Kenyan action movie.</div>
-      <div class="bubble-ai">Great choice! How about Rift Gold?</div>
-      <div class="chat-movie-card">
-        <div class="chat-card-banner" style="background:linear-gradient(135deg,#78350f,#ea580c)">Rift Gold</div>
-        <div style="font-weight:800;font-size:15px;">Rift Gold</div>
-        <div style="font-size:12px;color:#9da0b0;margin:3px 0 10px;">Action &bull; 2026</div>
-        <a href="#movie-riftgold" class="btn-grad">&#9654; Play</a>
-        <a href="#mylist" class="btn-outline">+ My List</a>
-      </div>
+    <div class="line"></div>
+    <div>
+      <span class="chip on">Kenyan Crime &amp; Thrillers</span>
+      <span class="chip">Weekend Binge</span>
+      <span class="chip">
+        <svg class="icon-sm" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Hidden Gems
+      </span>
+      <span class="chip">Under 2 Hours</span>
     </div>
-
-    <div class="ciao-panel panel-binge">
-      <div class="bubble-user">What should I watch for a Weekend Binge?</div>
-      <div class="bubble-ai">Queue up Nairobi Nights for a high-energy late-night thriller:</div>
-      <div class="chat-movie-card">
-        <div class="chat-card-banner" style="background:linear-gradient(135deg,#1e3a8a,#ea580c)">Nairobi Nights</div>
-        <div style="font-weight:800;font-size:15px;">Nairobi Nights</div>
-        <div style="font-size:12px;color:#9da0b0;margin:3px 0 10px;">Crime &bull; Thriller &bull; 2h 05m</div>
-        <a href="#movie-nairobi" class="btn-grad">&#9654; Play</a>
-        <a href="#mylist" class="btn-outline">+ My List</a>
-      </div>
-    </div>
-
-    <div class="ciao-panel panel-gems">
-      <div class="bubble-user">Recommend some Hidden Gems.</div>
-      <div class="bubble-ai">Try Wavue Chronicles—an unforgettable coastal mystery:</div>
-      <div class="chat-movie-card">
-        <div class="chat-card-banner" style="background:linear-gradient(135deg,#1e1b4b,#f97316)">Wavue Chronicles</div>
-        <div style="font-weight:800;font-size:15px;">Wavue Chronicles</div>
-        <div style="font-size:12px;color:#9da0b0;margin:3px 0 10px;">Adventure &bull; Mystery &bull; 1h 55m</div>
-        <a href="#movie-wavue" class="btn-grad">&#9654; Play</a>
-        <a href="#mylist" class="btn-outline">+ My List</a>
-      </div>
-    </div>
-
-    <div class="ciao-panel panel-short">
-      <div class="bubble-user">Give me something Under 2 Hours.</div>
-      <div class="bubble-ai">The Matatu clocks in at 1h 36m and delivers nonstop laughs:</div>
-      <div class="chat-movie-card">
-        <div class="chat-card-banner" style="background:linear-gradient(135deg,#1d4ed8,#f59e0b)">The Matatu</div>
-        <div style="font-weight:800;font-size:15px;">The Matatu</div>
-        <div style="font-size:12px;color:#9da0b0;margin:3px 0 10px;">Comedy &bull; Drama &bull; 1h 36m</div>
-        <a href="#movie-matatu" class="btn-grad">&#9654; Play</a>
-        <a href="#mylist" class="btn-outline">+ My List</a>
-      </div>
-    </div>
-
-    <div class="ciao-prompt-bar">
-      <input class="ciao-prompt-input" placeholder="Type your request, e.g., 'African Documentaries'...">
-      <a href="#ciao" class="ciao-send-circle">A</a>
-    </div>
-
-    <div class="nav-inline">
-      <a href="#home"><span class="nav-icon">&#8962;</span><span>Home</span></a>
-      <a href="#search"><span class="nav-icon">&#128269;</span><span>Search</span></a>
-      <a href="#ciao" class="active-tab"><span class="nav-icon">&#10024;</span><span>Ciao AI</span></a>
-      <a href="#downloads"><span class="nav-icon">&#8681;</span><span>Downloads</span></a>
-      <a href="#mylist"><span class="nav-icon">&#9733;</span><span>My List</span></a>
+    <div class="box" style="margin-top:12px;">
+      <div style="font-weight:bold;margin-bottom:6px;">Ciao AI</div>
+      <small style="color:#ccc;">Welcome back, Holmes! Try Nandi Hills Hustle or Maasai Warrior tonight.</small>
     </div>
   </div>
 
-  <!-- 4. DOWNLOADS SCREEN -->
+  <!-- DOWNLOADS -->
   <div id="downloads" class="page subpage">
-    <div class="brand-header">
-      <div class="brand-logo">GMH</div>
-      <div class="brand-sub">IN AFRICA</div>
-      <div class="brand-divider"></div>
+    <div class="topbar">
+      <div class="slot"></div>
+      <div class="logo"><b>GMH</b><small>IN AFRICA</small></div>
+      <a href="#profile" class="profile-btn" aria-label="Profile">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </a>
     </div>
-
-    <div class="search-bar-box" style="margin-top:4px;">
-      <span>&#128269;</span>
-      <input class="search-input" placeholder="Search movies, shows, genres">
-    </div>
-
-    <h1 class="page-heading">Downloads</h1>
-    <p class="page-subtext">2 Downloaded &bull; 1 Downloading</p>
-
-    <div class="media-card">
-      <div class="media-poster" style="background:linear-gradient(135deg,#1d3557,#7c3618)">Nandi Hills Hustle</div>
-      <div class="media-body">
-        <div class="media-title">Nandi Hills Hustle</div>
-        <div class="status-done">&#10004; Downloaded</div>
-      </div>
-      <a href="#movie-nandi" class="btn-blue">Play</a>
-    </div>
-
-    <div class="media-card">
-      <div class="media-poster" style="background:linear-gradient(135deg,#1e3a8a,#ea580c)">Nairobi Nights</div>
-      <div class="media-body">
-        <div class="media-title">Nairobi Nights</div>
-        <div class="media-meta" style="margin-bottom:4px;">82% downloading</div>
-        <div class="progress-track"><div class="progress-fill" style="width:82%"></div></div>
-        <div class="media-meta" style="margin:4px 0 0;">82%</div>
-      </div>
-      <a href="#movie-nairobi" class="btn-outline">&#10074;&#10074;</a>
-    </div>
-
-    <div class="media-card">
-      <div class="media-poster" style="background:linear-gradient(135deg,#1e1b4b,#f97316)">Wavue Chronicles</div>
-      <div class="media-body">
-        <div class="media-title">Wavue Chronicles</div>
-        <div class="media-meta" style="margin-bottom:0;">Queued &bull; Tap to download</div>
-      </div>
-      <a href="#movie-wavue" class="cloud-circle">&#8681;</a>
-    </div>
-
-    <div class="nav-inline">
-      <a href="#home"><span class="nav-icon">&#8962;</span><span>Home</span></a>
-      <a href="#search"><span class="nav-icon">&#128269;</span><span>Search</span></a>
-      <a href="#ciao"><span class="nav-icon">&#10024;</span><span>Ciao AI</span></a>
-      <a href="#downloads" class="active-tab"><span class="nav-icon">&#8681;</span><span>Downloads</span></a>
-      <a href="#mylist"><span class="nav-icon">&#9733;</span><span>My List</span></a>
+    <div class="line"></div>
+    <h2>Downloads</h2>
+    <div class="item" style="margin-top:12px;">
+      <div class="poster c1">Nandi Hills</div>
+      <div><b>Nandi Hills Hustle</b><br><small style="color:#4ade80;">Downloaded</small></div>
+      <a href="#home" class="playbtn"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></a>
     </div>
   </div>
 
-  <!-- 5. MY LIST SCREEN -->
+  <!-- MY LIST -->
   <div id="mylist" class="page subpage">
-    <div class="brand-header">
-      <div class="brand-logo">GMH</div>
-      <div class="brand-sub">IN AFRICA</div>
-      <div class="brand-divider"></div>
+    <div class="topbar">
+      <div class="slot"></div>
+      <div class="logo"><b>GMH</b><small>IN AFRICA</small></div>
+      <a href="#profile" class="profile-btn" aria-label="Profile">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </a>
     </div>
-
-    <h1 class="page-heading">My List</h1>
-    <p class="page-subtext">3 Saved</p>
-
-    <div class="media-card">
-      <div class="media-poster" style="background:linear-gradient(135deg,#1d3557,#7c3618)">Nandi Hills Hustle</div>
-      <div class="media-body">
-        <div class="media-title">Nandi Hills Hustle</div>
-        <div class="media-meta">Crime &bull; Drama &bull; 1h 42m &bull; Saved 2 days ago</div>
-        <a href="#movie-nandi" class="btn-grad">&#9654; Play</a>
-        <a href="#mylist" class="btn-outline">Remove</a>
-      </div>
-    </div>
-
-    <div class="media-card">
-      <div class="media-poster" style="background:linear-gradient(135deg,#1e3a8a,#ea580c)">Nairobi Nights</div>
-      <div class="media-body">
-        <div class="media-title">Nairobi Nights</div>
-        <div class="media-meta">Thriller &bull; Drama &bull; 2h 05m &bull; Saved 5 days ago</div>
-        <a href="#movie-nairobi" class="btn-grad">&#9654; Play</a>
-        <a href="#mylist" class="btn-outline">Remove</a>
-      </div>
-    </div>
-
-    <div class="media-card">
-      <div class="media-poster" style="background:linear-gradient(135deg,#1e1b4b,#f97316)">Wavue Chronicles</div>
-      <div class="media-body">
-        <div class="media-title">Wavue Chronicles</div>
-        <div class="media-meta">Adventure &bull; Mystery &bull; 1h 55m &bull; Saved 1 week ago</div>
-        <a href="#movie-wavue" class="btn-grad">&#9654; Play</a>
-        <a href="#mylist" class="btn-outline">Remove</a>
-      </div>
-    </div>
-
-    <div class="nav-inline">
-      <a href="#home"><span class="nav-icon">&#8962;</span><span>Home</span></a>
-      <a href="#search"><span class="nav-icon">&#128269;</span><span>Search</span></a>
-      <a href="#ciao"><span class="nav-icon">&#10024;</span><span>Ciao AI</span></a>
-      <a href="#downloads"><span class="nav-icon">&#8681;</span><span>Downloads</span></a>
-      <a href="#mylist" class="active-tab"><span class="nav-icon">&#9733;</span><span>My List</span></a>
+    <div class="line"></div>
+    <h2>My List</h2>
+    <div class="item" style="margin-top:12px;">
+      <div class="poster c3">Nairobi Nights</div>
+      <div><b>Nairobi Nights</b><br><small>Crime &bull; Thriller</small></div>
+      <a href="#home" class="playbtn"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></a>
     </div>
   </div>
 
-  <!-- 6. MOVIE DETAIL PAGES -->
-  <div id="movie-riftgold" class="page subpage">
-    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
-    <div class="hero-card" style="background:linear-gradient(135deg,#78350f,#ea580c)">
-      <h1 class="hero-title">Rift Gold</h1>
-      <div class="hero-meta">Action &bull; 2026 &bull; 1h 50m &bull; Kenya</div>
-      <div class="hero-tags"><span class="tag-pill">New Release</span><span class="tag-pill">Trailer First, then Movie</span></div>
+  <!-- PROFILE -->
+  <div id="profile" class="page subpage">
+    <div class="topbar">
+      <a href="#home" class="profile-btn" aria-label="Back">
+        <svg class="icon" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </a>
+      <div class="logo"><b>GMH</b><small>PROFILE</small></div>
+      <div class="slot"></div>
     </div>
-    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">Deep in the Rift Valley, a prospector and a former tracker race to protect a newly discovered gold deposit from armed syndicates.</p>
-    <div class="hero-actions">
-      <a href="#movie-riftgold" class="btn-grad">&#9654; WATCH TRAILER</a>
-      <a href="#mylist" class="btn-outline">+ MY LIST</a>
-      <a href="#home" class="btn-outline">&#8592; Back</a>
+    <div class="line"></div>
+    <div class="box">
+      <div style="font-size:18px;font-weight:bold;">Holmes</div>
+      <small style="color:#888;">GMH IN AFRICA &bull; Kenya</small>
     </div>
-  </div>
-
-  <div id="movie-nandi" class="page subpage">
-    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
-    <div class="hero-card" style="background:linear-gradient(135deg,#1d3557,#7c3618)">
-      <h1 class="hero-title">Nandi Hills Hustle</h1>
-      <div class="hero-meta">Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya</div>
-      <div class="hero-tags"><span class="tag-pill">Trailer First, then Movie</span><span class="tag-pill">#1 in Kenya</span></div>
-    </div>
-    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">High in the misty tea hills of Nandi, an ambitious courier gets pulled into a high-stakes syndicate deal that tests loyalty and survival.</p>
-    <div class="hero-actions">
-      <a href="#movie-nandi" class="btn-grad">&#9654; WATCH TRAILER</a>
-      <a href="#mylist" class="btn-outline">+ MY LIST</a>
-      <a href="#home" class="btn-outline">&#8592; Back</a>
+    <div class="box">
+      <div class="pref"><span style="color:#888;">Region</span><b>Kenya</b></div>
+      <div class="pref"><span style="color:#888;">Quality</span><b>Auto</b></div>
     </div>
   </div>
 
-  <div id="movie-nairobi" class="page subpage">
-    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
-    <div class="hero-card" style="background:linear-gradient(135deg,#1e3a8a,#ea580c)">
-      <h1 class="hero-title">Nairobi Nights</h1>
-      <div class="hero-meta">Crime &bull; Thriller &bull; 2024 &bull; 2h 05m &bull; Kenya</div>
-      <div class="hero-tags"><span class="tag-pill">Trailer First, then Movie</span></div>
-    </div>
-    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">After dark in Nairobi's neon-lit downtown, a detective and an underground driver race to uncover a city-wide heist before dawn.</p>
-    <div class="hero-actions">
-      <a href="#movie-nairobi" class="btn-grad">&#9654; WATCH TRAILER</a>
-      <a href="#mylist" class="btn-outline">+ MY LIST</a>
-      <a href="#home" class="btn-outline">&#8592; Back</a>
-    </div>
-  </div>
+  <!-- FIXED BOTTOM BAR -->
+  <nav class="bottom-bar" aria-label="Navigation">
+    <a href="#home">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="#search">
+      <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>Search</span>
+    </a>
+    <a href="#ciao">
+      <svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span>Ciao AI</span>
+    </a>
+    <a href="#downloads">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Downloads</span>
+    </a>
+    <a href="#mylist">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      <span>My List</span>
+    </a>
+  </nav>
 
-  <div id="movie-safari" class="page subpage">
-    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
-    <div class="hero-card" style="background:linear-gradient(135deg,#0f766e,#d97706)">
-      <h1 class="hero-title">Safari Dreams</h1>
-      <div class="hero-meta">Adventure &bull; Drama &bull; 2023 &bull; 1h 48m &bull; Kenya</div>
-      <div class="hero-tags"><span class="tag-pill">Trailer First, then Movie</span></div>
-    </div>
-    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">A young wildlife photographer sets out across the savannah to document a vanishing migration route.</p>
-    <div class="hero-actions">
-      <a href="#movie-safari" class="btn-grad">&#9654; WATCH TRAILER</a>
-      <a href="#mylist" class="btn-outline">+ MY LIST</a>
-      <a href="#home" class="btn-outline">&#8592; Back</a>
-    </div>
-  </div>
-
-  <div id="movie-mombasa" class="page subpage">
-    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
-    <div class="hero-card" style="background:linear-gradient(135deg,#0369a1,#f97316)">
-      <h1 class="hero-title">Mombasa 254</h1>
-      <div class="hero-meta">Romance &bull; Drama &bull; 2024 &bull; 1h 44m &bull; Kenya</div>
-      <div class="hero-tags"><span class="tag-pill">Trailer First, then Movie</span></div>
-    </div>
-    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">Two childhood friends reunite on the Swahili coast during festival week, sparking an unforgettable coastal romance.</p>
-    <div class="hero-actions">
-      <a href="#movie-mombasa" class="btn-grad">&#9654; WATCH TRAILER</a>
-      <a href="#mylist" class="btn-outline">+ MY LIST</a>
-      <a href="#home" class="btn-outline">&#8592; Back</a>
-    </div>
-  </div>
-
-  <div id="movie-rift" class="page subpage">
-    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
-    <div class="hero-card" style="background:linear-gradient(135deg,#312e81,#c2410c)">
-      <h1 class="hero-title">Rift Valley</h1>
-      <div class="hero-meta">Drama &bull; 2023 &bull; 1h 58m &bull; Kenya</div>
-      <div class="hero-tags"><span class="tag-pill">Trailer First, then Movie</span></div>
-    </div>
-    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">Generations clash over ancestral farmland along the escarpment as a modern highway project approaches.</p>
-    <div class="hero-actions">
-      <a href="#movie-rift" class="btn-grad">&#9654; WATCH TRAILER</a>
-      <a href="#mylist" class="btn-outline">+ MY LIST</a>
-      <a href="#home" class="btn-outline">&#8592; Back</a>
-    </div>
-  </div>
-
-  <div id="movie-matatu" class="page subpage">
-    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
-    <div class="hero-card" style="background:linear-gradient(135deg,#1d4ed8,#f59e0b)">
-      <h1 class="hero-title">The Matatu</h1>
-      <div class="hero-meta">Comedy &bull; Drama &bull; 2024 &bull; 1h 36m &bull; Kenya</div>
-      <div class="hero-tags"><span class="tag-pill">Trailer First, then Movie</span></div>
-    </div>
-    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">Inside Nairobi's wildest route 46 matatu, every morning commute turns into a hilarious neighborhood drama.</p>
-    <div class="hero-actions">
-      <a href="#movie-matatu" class="btn-grad">&#9654; WATCH TRAILER</a>
-      <a href="#mylist" class="btn-outline">+ MY LIST</a>
-      <a href="#home" class="btn-outline">&#8592; Back</a>
-    </div>
-  </div>
-
-  <div id="movie-shamba" class="page subpage">
-    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
-    <div class="hero-card" style="background:linear-gradient(135deg,#14532d,#ea580c)">
-      <h1 class="hero-title">Shamba Secrets</h1>
-      <div class="hero-meta">Mystery &bull; Thriller &bull; 2024 &bull; 1h 50m &bull; Kenya</div>
-      <div class="hero-tags"><span class="tag-pill">Trailer First, then Movie</span></div>
-    </div>
-    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">When an estate owner disappears, buried family secrets surface across a quiet rural compound.</p>
-    <div class="hero-actions">
-      <a href="#movie-shamba" class="btn-grad">&#9654; WATCH TRAILER</a>
-      <a href="#mylist" class="btn-outline">+ MY LIST</a>
-      <a href="#home" class="btn-outline">&#8592; Back</a>
-    </div>
-  </div>
-
-  <div id="movie-kisumu" class="page subpage">
-    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
-    <div class="hero-card" style="background:linear-gradient(135deg,#7c2d12,#2563eb)">
-      <h1 class="hero-title">Kisumu Love</h1>
-      <div class="hero-meta">Romance &bull; 2024 &bull; 1h 41m &bull; Kenya</div>
-      <div class="hero-tags"><span class="tag-pill">Trailer First, then Movie</span></div>
-    </div>
-    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">By the shores of Lake Victoria, a musician and a radio host find harmony against all odds.</p>
-    <div class="hero-actions">
-      <a href="#movie-kisumu" class="btn-grad">&#9654; WATCH TRAILER</a>
-      <a href="#mylist" class="btn-outline">+ MY LIST</a>
-      <a href="#home" class="btn-outline">&#8592; Back</a>
-    </div>
-  </div>
-
-  <div id="movie-maasai" class="page subpage">
-    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
-    <div class="hero-card" style="background:linear-gradient(135deg,#450a0a,#f97316)">
-      <h1 class="hero-title">Maasai Warrior</h1>
-      <div class="hero-meta">Action &bull; Adventure &bull; 2023 &bull; 2h 02m &bull; Kenya</div>
-      <div class="hero-tags"><span class="tag-pill">Trailer First, then Movie</span></div>
-    </div>
-    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">A fearless protector defends his community's sacred lands against ruthless raiders.</p>
-    <div class="hero-actions">
-      <a href="#movie-maasai" class="btn-grad">&#9654; WATCH TRAILER</a>
-      <a href="#mylist" class="btn-outline">+ MY LIST</a>
-      <a href="#home" class="btn-outline">&#8592; Back</a>
-    </div>
-  </div>
-
-  <div id="movie-city" class="page subpage">
-    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
-    <div class="hero-card" style="background:linear-gradient(135deg,#1e293b,#3b82f6)">
-      <h1 class="hero-title">City Hustle</h1>
-      <div class="hero-meta">Drama &bull; 2024 &bull; 1h 47m &bull; Kenya</div>
-      <div class="hero-tags"><span class="tag-pill">Trailer First, then Movie</span></div>
-    </div>
-    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">Three young creatives risk everything to launch an independent record label in East Africa.</p>
-    <div class="hero-actions">
-      <a href="#movie-city" class="btn-grad">&#9654; WATCH TRAILER</a>
-      <a href="#mylist" class="btn-outline">+ MY LIST</a>
-      <a href="#home" class="btn-outline">&#8592; Back</a>
-    </div>
-  </div>
-
-  <div id="movie-wavue" class="page subpage">
-    <div class="brand-header"><div class="brand-logo">GMH</div><div class="brand-sub">IN AFRICA</div><div class="brand-divider"></div></div>
-    <div class="hero-card" style="background:linear-gradient(135deg,#1e1b4b,#f97316)">
-      <h1 class="hero-title">Wavue Chronicles</h1>
-      <div class="hero-meta">Adventure &bull; Mystery &bull; 2024 &bull; 1h 55m &bull; Kenya</div>
-      <div class="hero-tags"><span class="tag-pill">Trailer First, then Movie</span></div>
-    </div>
-    <p class="page-subtext" style="color:#d6d8e4;line-height:1.5;">A coastal navigator follows an ancient maritime map across uncharted Indian Ocean islands.</p>
-    <div class="hero-actions">
-      <a href="#movie-wavue" class="btn-grad">&#9654; WATCH TRAILER</a>
-      <a href="#mylist" class="btn-outline">+ MY LIST</a>
-      <a href="#home" class="btn-outline">&#8592; Back</a>
-    </div>
-  </div>
-
+<script>
+(function() {
+  const saved = JSON.parse(localStorage.getItem("gmh_live_stream_state"));
+  if (!saved) return;
+  if (saved.heroTitle) document.getElementById("app-hero-title").textContent = saved.heroTitle;
+  if (saved.heroMeta) document.getElementById("app-hero-meta").textContent = saved.heroMeta;
+  if (Array.isArray(saved.movies)) {
+    const kenyan = document.getElementById("app-rail-kenyan");
+    const trending = document.getElementById("app-rail-trending");
+    kenyan.innerHTML = "";
+    trending.innerHTML = "";
+    saved.movies.forEach(m => {
+      const card = `<a href="#search" class="card"><div class="poster ${m.color || 'c1'}">${m.title}</div><p>${m.title}</p><small>${m.meta}</small></a>`;
+      if (m.rail === "kenyan") kenyan.insertAdjacentHTML("beforeend", card);
+      else trending.insertAdjacentHTML("beforeend", card);
+    });
+  }
+})();
+</script>
 </body>
 </html>
