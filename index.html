@@ -21,7 +21,7 @@ body:has(.subpage:target) #home{display:none}
 /* TOP BAR + PROFILE BUTTON */
 .topbar{display:flex;align-items:center;justify-content:space-between;padding:8px 0 4px}
 .slot{width:38px;height:38px;flex-shrink:0}
-.logo{text-align:center;padding:4px 0;font-size:42px;font-weight:900;line-height:1}
+.logo{text-align:center;padding:4px 0;font-size:42px;font-weight:900;line-height:1;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
 .logo b{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .logo small{display:block;font-size:11px;letter-spacing:6px;color:#fff;font-weight:400;margin-top:2px}
 .profile-btn{width:38px;height:38px;border-radius:50%;background:#141722;border:1px solid #333;color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -78,7 +78,7 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
   <div id="home" class="page">
     <div class="topbar">
       <div class="slot"></div>
-      <div class="logo"><b>GMH</b><small>IN AFRICA</small></div>
+      <div id="gmh-secret-logo" class="logo"><b>GMH</b><small>IN AFRICA</small></div>
       <a href="#profile" class="profile-btn" aria-label="Profile">
         <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       </a>
@@ -317,80 +317,4 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
 <script>
 const FIREBASE_CONFIG = {
   apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
-};
-
-function normalizeMovies(rawMovies) {
-  if (Array.isArray(rawMovies)) return rawMovies.filter(Boolean);
-  if (rawMovies && typeof rawMovies === "object") return Object.values(rawMovies).filter(Boolean);
-  return null;
-}
-
-function hasRealFirebaseConfig(cfg) {
-  return Boolean(
-    cfg &&
-    cfg.apiKey && !cfg.apiKey.startsWith("YOUR_") &&
-    cfg.databaseURL && !cfg.databaseURL.includes("YOUR_PROJECT_ID")
-  );
-}
-
-function renderLiveState(data) {
-  if (!data || typeof data !== "object") return;
-  if (data.heroTitle) {
-    const heroTitleEl = document.getElementById("app-hero-title");
-    if (heroTitleEl) heroTitleEl.textContent = data.heroTitle;
-  }
-  if (data.heroMeta) {
-    const heroMetaEl = document.getElementById("app-hero-meta");
-    if (heroMetaEl) heroMetaEl.textContent = data.heroMeta;
-  }
-
-  const movies = normalizeMovies(data.movies);
-  if (movies) {
-    const kenyan = document.getElementById("app-rail-kenyan");
-    const trending = document.getElementById("app-rail-trending");
-    if (kenyan && trending) {
-      kenyan.innerHTML = "";
-      trending.innerHTML = "";
-      movies.forEach(m => {
-        if (!m || !m.title) return;
-        const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(m.color) ? m.color : "c1";
-        const card = `<a href="#search" class="card"><div class="poster ${safeColor}">${m.title}</div><p>${m.title}</p><small>${m.meta || ""}</small></a>`;
-        if (m.rail === "kenyan") kenyan.insertAdjacentHTML("beforeend", card);
-        else trending.insertAdjacentHTML("beforeend", card);
-      });
-    }
-  }
-}
-
-(function initFirebaseIndex() {
-  try {
-    const localCache = JSON.parse(localStorage.getItem("gmh_live_stream_state"));
-    if (localCache) renderLiveState(localCache);
-  } catch (e) {}
-
-  if (!hasRealFirebaseConfig(FIREBASE_CONFIG)) return;
-
-  try {
-    if (!firebase.apps.length) {
-      firebase.initializeApp(FIREBASE_CONFIG);
-    }
-    firebase.database().ref("gmh_live_stream_state").on("value", snap => {
-      const val = snap.val();
-      if (val && typeof val === "object") {
-        try {
-          localStorage.setItem("gmh_live_stream_state", JSON.stringify(val));
-        } catch (e) {}
-        renderLiveState(val);
-      }
-    });
-  } catch (e) {}
-})();
-</script>
-</body>
-</html>
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com
