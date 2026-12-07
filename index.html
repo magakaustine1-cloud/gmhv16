@@ -312,23 +312,84 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
     </a>
   </nav>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-(function() {
-  const saved = JSON.parse(localStorage.getItem("gmh_live_stream_state"));
-  if (!saved) return;
-  if (saved.heroTitle) document.getElementById("app-hero-title").textContent = saved.heroTitle;
-  if (saved.heroMeta) document.getElementById("app-hero-meta").textContent = saved.heroMeta;
-  if (Array.isArray(saved.movies)) {
+const FIREBASE_CONFIG = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+function normalizeMovies(rawMovies) {
+  if (Array.isArray(rawMovies)) return rawMovies.filter(Boolean);
+  if (rawMovies && typeof rawMovies === "object") return Object.values(rawMovies).filter(Boolean);
+  return null;
+}
+
+function hasRealFirebaseConfig(cfg) {
+  return Boolean(
+    cfg &&
+    cfg.apiKey && !cfg.apiKey.startsWith("YOUR_") &&
+    cfg.databaseURL && !cfg.databaseURL.includes("YOUR_PROJECT_ID")
+  );
+}
+
+function renderLiveState(data) {
+  if (!data || typeof data !== "object") return;
+  if (data.heroTitle) {
+    const heroTitleEl = document.getElementById("app-hero-title");
+    if (heroTitleEl) heroTitleEl.textContent = data.heroTitle;
+  }
+  if (data.heroMeta) {
+    const heroMetaEl = document.getElementById("app-hero-meta");
+    if (heroMetaEl) heroMetaEl.textContent = data.heroMeta;
+  }
+
+  const movies = normalizeMovies(data.movies);
+  if (movies) {
     const kenyan = document.getElementById("app-rail-kenyan");
     const trending = document.getElementById("app-rail-trending");
-    kenyan.innerHTML = "";
-    trending.innerHTML = "";
-    saved.movies.forEach(m => {
-      const card = `<a href="#search" class="card"><div class="poster ${m.color || 'c1'}">${m.title}</div><p>${m.title}</p><small>${m.meta}</small></a>`;
-      if (m.rail === "kenyan") kenyan.insertAdjacentHTML("beforeend", card);
-      else trending.insertAdjacentHTML("beforeend", card);
-    });
+    if (kenyan && trending) {
+      kenyan.innerHTML = "";
+      trending.innerHTML = "";
+      movies.forEach(m => {
+        if (!m || !m.title) return;
+        const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(m.color) ? m.color : "c1";
+        const card = `<a href="#search" class="card"><div class="poster ${safeColor}">${m.title}</div><p>${m.title}</p><small>${m.meta || ""}</small></a>`;
+        if (m.rail === "kenyan") kenyan.insertAdjacentHTML("beforeend", card);
+        else trending.insertAdjacentHTML("beforeend", card);
+      });
+    }
   }
+}
+
+(function initFirebaseIndex() {
+  try {
+    const localCache = JSON.parse(localStorage.getItem("gmh_live_stream_state"));
+    if (localCache) renderLiveState(localCache);
+  } catch (e) {}
+
+  if (!hasRealFirebaseConfig(FIREBASE_CONFIG)) return;
+
+  try {
+    if (!firebase.apps.length) {
+      firebase.initializeApp(FIREBASE_CONFIG);
+    }
+    firebase.database().ref("gmh_live_stream_state").on("value", snap => {
+      const val = snap.val();
+      if (val && typeof val === "object") {
+        try {
+          localStorage.setItem("gmh_live_stream_state", JSON.stringify(val));
+        } catch (e) {}
+        renderLiveState(val);
+      }
+    });
+  } catch (e) {}
 })();
 </script>
 </body>
