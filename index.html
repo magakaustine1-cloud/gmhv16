@@ -348,8 +348,11 @@ const FIREBASE_CONFIG = {
 
 const DB_PATH = "gmh_live_stream_state";
 const LOCAL_VIDEOS_KEY = "gmh_gallery_videos_v1";
+const VIDEO_DB_NAME = "GMH_VideoStoreDB";
+const VIDEO_STORE_NAME = "videos";
 
 let currentHeroMovieId = "";
+let activeObjectUrl = "";
 let liveCatalog = [
   { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • Drama • 2024", rail: "kenyan", color: "c1" },
   { id: "m2", title: "Nairobi Nights", meta: "Crime • Thriller • 2024", rail: "kenyan", color: "c1" },
@@ -357,6 +360,34 @@ let liveCatalog = [
   { id: "m4", title: "Maasai Warrior", meta: "Action • 2023", rail: "trending", color: "c5" },
   { id: "m5", title: "Shamba Secrets", meta: "Mystery • 2024", rail: "trending", color: "c2" }
 ];
+
+function openVideoStore() {
+  return new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) {
+      reject(new Error("IndexedDB unavailable"));
+      return;
+    }
+    const req = indexedDB.open(VIDEO_DB_NAME, 1);
+    req.onupgradeneeded = function(ev) {
+      const db = ev.target.result;
+      if (!db.objectStoreNames.contains(VIDEO_STORE_NAME)) {
+        db.createObjectStore(VIDEO_STORE_NAME, { keyPath: "id" });
+      }
+    };
+    req.onsuccess = function(ev) { resolve(ev.target.result); };
+    req.onerror = function(ev) { reject(ev.target.error); };
+  });
+}
+
+function getStoredVideoRecord(id) {
+  return openVideoStore().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(VIDEO_STORE_NAME, "readonly");
+    const store = tx.objectStore(VIDEO_STORE_NAME);
+    const req = store.get(id);
+    req.onsuccess = function() { resolve(req.result || null); };
+    req.onerror = function() { reject(req.error); };
+  })).catch(() => null);
+}
 
 function formatTime(sec) {
   if (!isFinite(sec) || sec < 0) return "0:00";
@@ -371,6 +402,7 @@ function formatTime(sec) {
   const curEl = document.getElementById("gmh-time-cur");
   const durEl = document.getElementById("gmh-time-dur");
   const playBtn = document.getElementById("gmh-play-btn");
+  const statusEl = document.getElementById("player-status");
   if (!vidEl) return;
 
   vidEl.addEventListener("loadedmetadata", function() {
@@ -391,6 +423,13 @@ function formatTime(sec) {
   });
 
   vidEl.addEventListener("pause", function() {
+    if (playBtn) playBtn.textContent = "Play";
+  });
+
+  vidEl.addEventListener("error", function() {
+    if (statusEl && vidEl.getAttribute("src")) {
+      statusEl.textContent = "Unable to play this video format in the browser—try an MP4 clip from your gallery.";
+    }
     if (playBtn) playBtn.textContent = "Play";
   });
 })();
@@ -445,10 +484,30 @@ function loadLocalVideoMap() {
   }
 }
 
-function openVideoById(id, fallbackTitle) {
+function attachStreamSource(vidEl, statusEl, playBtn, srcUrl, labelText) {
+  if (activeObjectUrl && activeObjectUrl !== srcUrl) {
+    URL.revokeObjectURL(activeObjectUrl);
+    activeObjectUrl = "";
+  }
+  if (srcUrl && srcUrl.startsWith("blob:")) {
+    activeObjectUrl = srcUrl;
+  }
+  vidEl.src = srcUrl;
+  vidEl.load();
+  statusEl.textContent = "Playing gallery file: " + labelText;
+  const playPromise = vidEl.play();
+  if (playPromise && playPromise.catch) {
+    playPromise.catch(() => {
+      if (playBtn) playBtn.textContent = "Play";
+      statusEl.textContent = "Ready: " + labelText + " — tap Play to start.";
+    });
+  }
+}
+
+async function openVideoById(id, fallbackTitle) {
   const vMap = loadLocalVideoMap();
   const movie = liveCatalog.find(m => m.id === id) || { title: fallbackTitle || "Movie" };
-  const vidEntry = vMap[id] || (id === currentHeroMovieId ? vMap.hero : null);
+  const targetId = id || (movie.title === document.getElementById("app-hero-title")?.textContent ? currentHeroMovieId : "");
 
   const modal = document.getElementById("player-modal");
   const titleEl = document.getElementById("player-title");
@@ -465,18 +524,31 @@ function openVideoById(id, fallbackTitle) {
   if (playBtn) playBtn.textContent = "Play";
 
   if (titleEl) titleEl.textContent = movie.title;
-  if (vidEl && statusEl) {
-    if (vidEntry && vidEntry.url) {
-      vidEl.src = vidEntry.url;
-      statusEl.textContent = "Playing gallery file: " + (vidEntry.name || movie.title);
-    } else {
-      vidEl.removeAttribute("src");
-      statusEl.textContent = movie.videoName
-        ? 'Gallery file "' + movie.videoName + '" was selected on this device—re-select it in Admin if the page/browser was restarted.'
-        : "No gallery video attached to this title yet.";
-    }
-  }
   if (modal) modal.classList.add("open");
+  if (!vidEl || !statusEl) return;
+
+  statusEl.textContent = "Loading gallery video...";
+
+  const dbRecord =
+    (targetId ? await getStoredVideoRecord(targetId) : null) ||
+    (targetId === currentHeroMovieId ? await getStoredVideoRecord("hero") : null);
+
+  if (dbRecord && dbRecord.blob) {
+    const freshUrl = URL.createObjectURL(dbRecord.blob);
+    attachStreamSource(vidEl, statusEl, playBtn, freshUrl, dbRecord.name || movie.title);
+    return;
+  }
+
+  const vidEntry = (targetId && vMap[targetId]) || (targetId === currentHeroMovieId ? vMap.hero : null);
+  if (vidEntry && vidEntry.url) {
+    attachStreamSource(vidEl, statusEl, playBtn, vidEntry.url, vidEntry.name || movie.title);
+    return;
+  }
+
+  vidEl.removeAttribute("src");
+  statusEl.textContent = movie.videoName
+    ? 'Gallery file "' + movie.videoName + '" was posted on another device or session—re-select it in Admin on this device to play locally.'
+    : "No gallery video attached to this title yet.";
 }
 
 function openVideoByTitle(title) {
@@ -486,7 +558,8 @@ function openVideoByTitle(title) {
 
 function playHeroVideo() {
   const heroTitle = document.getElementById("app-hero-title")?.textContent || "Nandi Hills Hustle";
-  openVideoById(currentHeroMovieId, heroTitle);
+  const heroMatch = liveCatalog.find(m => m.id === currentHeroMovieId || m.title === heroTitle);
+  openVideoById(heroMatch ? heroMatch.id : currentHeroMovieId, heroTitle);
 }
 
 function closePlayer() {
@@ -498,6 +571,11 @@ function closePlayer() {
   if (vidEl) {
     vidEl.pause();
     vidEl.removeAttribute("src");
+    vidEl.load();
+  }
+  if (activeObjectUrl) {
+    URL.revokeObjectURL(activeObjectUrl);
+    activeObjectUrl = "";
   }
   if (modal) modal.classList.remove("open");
 }
