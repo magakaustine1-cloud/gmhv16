@@ -70,7 +70,9 @@ h2{font-size:26px}
 .movie-detail-body{flex:1;min-width:0}
 .movie-detail-title{font-size:15px;font-weight:900;display:block}
 .movie-detail-meta{font-size:12px;color:#9da0b0;display:block;margin-top:2px}
-.movie-detail-rail{display:inline-block;margin-top:6px;font-size:10px;font-weight:bold;padding:3px 8px;border-radius:6px;background:#181d2e;color:#f97316;border:1px solid #2b324a}
+.movie-detail-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.movie-detail-rail{display:inline-block;font-size:10px;font-weight:bold;padding:3px 8px;border-radius:6px;background:#181d2e;color:#f97316;border:1px solid #2b324a}
+.movie-detail-lang{display:inline-block;font-size:10px;font-weight:bold;padding:3px 8px;border-radius:6px;background:#181d2e;color:#60a5fa;border:1px solid #2b324a}
 .movie-detail-actions{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
 .movie-mini-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:8px;background:#181d2e;border:1px solid #2f3650;color:#fff;font-size:11.5px;font-weight:bold;cursor:pointer}
 .movie-mini-btn.active{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);border:none}
@@ -82,7 +84,8 @@ h2{font-size:26px}
 .row{display:flex;gap:11px;overflow-x:auto}
 .card{min-width:115px;cursor:pointer}
 .card .poster{width:115px;height:150px;font-size:12px}
-.card p{font-size:12px;margin-top:6px}.card small{color:#888;font-size:11px}
+.card p{font-size:12px;margin-top:6px}.card small{color:#888;font-size:11px;display:block}
+.card .card-lang{color:#60a5fa;font-size:10px;font-weight:bold;margin-top:2px}
 
 .c1{background:#1e3a8a}.c2{background:#14532d}.c3{background:#7c2d12}.c4{background:#4c1d95}.c5{background:#831843}.c6{background:#713f12}.c7{background:#0f766e}.c8{background:#9a3412}
 .ciao-title{text-align:center;font-size:36px;font-weight:900;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
@@ -146,7 +149,10 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
         <div class="movie-detail-body">
           <b id="card-title" class="movie-detail-title">Movie Title</b>
           <small id="card-meta" class="movie-detail-meta">Genre &bull; Year</small>
-          <span id="card-rail" class="movie-detail-rail">Kenyan Movies</span>
+          <div class="movie-detail-badges">
+            <span id="card-rail" class="movie-detail-rail">Kenyan Movies</span>
+            <span id="card-lang" class="movie-detail-lang">Spoken: English / Swahili</span>
+          </div>
           <div class="movie-detail-actions">
             <button type="button" id="card-mylist-btn" class="movie-mini-btn" onclick="toggleCardList('mylist')">+ My List</button>
             <button type="button" id="card-dl-btn" class="movie-mini-btn" onclick="toggleCardList('downloads')">Download</button>
@@ -381,11 +387,11 @@ let currentHeroMovieId = "";
 let activeObjectUrl = "";
 let activeCardMovie = null;
 let liveCatalog = [
-  { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • Drama • 2024", rail: "kenyan", color: "c1" },
-  { id: "m2", title: "Nairobi Nights", meta: "Crime • Thriller • 2024", rail: "kenyan", color: "c1" },
-  { id: "m3", title: "Safari Dreams", meta: "Adventure • 2023", rail: "kenyan", color: "c7" },
-  { id: "m4", title: "Maasai Warrior", meta: "Action • 2023", rail: "trending", color: "c5" },
-  { id: "m5", title: "Shamba Secrets", meta: "Mystery • 2024", rail: "trending", color: "c2" }
+  { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • Drama • 2024", language: "English / Swahili", rail: "kenyan", color: "c1", showCard: true },
+  { id: "m2", title: "Nairobi Nights", meta: "Crime • Thriller • 2024", language: "Swahili / Sheng", rail: "kenyan", color: "c1", showCard: true },
+  { id: "m3", title: "Safari Dreams", meta: "Adventure • 2023", language: "English", rail: "kenyan", color: "c7", showCard: true },
+  { id: "m4", title: "Maasai Warrior", meta: "Action • 2023", language: "Maa / Swahili", rail: "trending", color: "c5", showCard: true },
+  { id: "m5", title: "Shamba Secrets", meta: "Mystery • 2024", language: "Swahili", rail: "trending", color: "c2", showCard: true }
 ];
 
 function openVideoStore() {
@@ -508,14 +514,17 @@ function renderMovieDetailCard(movie) {
   const titleEl = document.getElementById("card-title");
   const metaEl = document.getElementById("card-meta");
   const railEl = document.getElementById("card-rail");
+  const langEl = document.getElementById("card-lang");
   const myBtn = document.getElementById("card-mylist-btn");
   const dlBtn = document.getElementById("card-dl-btn");
 
   const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(movie.color) ? movie.color : "c1";
+  const spokenLang = movie.language || "English / Swahili";
   activeCardMovie = {
     id: movie.id || "",
     title: movie.title || "Movie",
     meta: movie.meta || "Crime • Drama • 2024",
+    language: spokenLang,
     rail: movie.rail || "kenyan",
     color: safeColor
   };
@@ -527,6 +536,7 @@ function renderMovieDetailCard(movie) {
   if (titleEl) titleEl.textContent = activeCardMovie.title;
   if (metaEl) metaEl.textContent = activeCardMovie.meta;
   if (railEl) railEl.textContent = activeCardMovie.rail === "trending" ? "Trending Now in Kenya" : "Kenyan Movies";
+  if (langEl) langEl.textContent = "Spoken: " + spokenLang;
   if (myBtn) { myBtn.classList.remove("active"); myBtn.textContent = "+ My List"; }
   if (dlBtn) { dlBtn.classList.remove("active"); dlBtn.textContent = "Download"; }
 }
@@ -552,7 +562,7 @@ function toggleCardList(type) {
     const itemHtml = `
       <div id="${existingId}" class="item">
         <div class="poster ${activeCardMovie.color}">${activeCardMovie.title}</div>
-        <div><b>${activeCardMovie.title}</b><br><small style="${isList ? "" : "color:#4ade80;"}">${isList ? activeCardMovie.meta : "Downloaded"}</small></div>
+        <div><b>${activeCardMovie.title}</b><br><small style="${isList ? "" : "color:#4ade80;"}">${isList ? activeCardMovie.meta + " • " + activeCardMovie.language : "Downloaded • " + activeCardMovie.language}</small></div>
         <button type="button" class="playbtn" onclick="openVideoByTitle('${activeCardMovie.title.replace(/'/g,"\\'")}')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
       </div>
     `;
@@ -596,6 +606,7 @@ async function openVideoById(id, fallbackTitle) {
     id: id || "",
     title: fallbackTitle || "Movie",
     meta: document.getElementById("app-hero-meta")?.textContent || "Crime • Drama • 2024",
+    language: "English / Swahili",
     rail: "kenyan",
     color: "c1"
   };
@@ -701,7 +712,8 @@ function renderCiaoPicks(items, message) {
   if (!resultsEl) return;
   resultsEl.innerHTML = items.map(m => {
     const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(m.color) ? m.color : "c1";
-    return `<div class="item"><div class="poster ${safeColor}">${m.title}</div><div><b>${m.title}</b><br><small>${m.meta || ""}</small></div><button type="button" class="playbtn" onclick="openVideoById('${m.id}','${m.title.replace(/'/g,"\\'")}')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button></div>`;
+    const langText = m.language ? " • " + m.language : "";
+    return `<div class="item"><div class="poster ${safeColor}">${m.title}</div><div><b>${m.title}</b><br><small>${m.meta || ""}${langText}</small></div><button type="button" class="playbtn" onclick="openVideoById('${m.id}','${m.title.replace(/'/g,"\\'")}')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button></div>`;
   }).join("");
 }
 
@@ -738,7 +750,7 @@ function askCiaoAI() {
     return;
   }
   const matches = liveCatalog.filter(m =>
-    (m.title + " " + m.meta + " " + m.rail).toLowerCase().includes(q)
+    (m.title + " " + m.meta + " " + (m.language || "") + " " + m.rail).toLowerCase().includes(q)
   );
   if (matches.length) {
     renderCiaoPicks(matches, 'Found ' + matches.length + ' match(es) for "' + input.value.trim() + '":');
@@ -782,11 +794,12 @@ function renderLiveState(data) {
       kenyan.innerHTML = "";
       trending.innerHTML = "";
       movies.forEach(m => {
-        if (!m || !m.title) return;
+        if (!m || !m.title || m.showCard === false) return;
         const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(m.color) ? m.color : "c1";
-        const card = `<div class="card" onclick="openVideoById('${m.id}','${m.title.replace(/'/g,"\\'")}')"><div class="poster ${safeColor}">${m.title}</div><p>${m.title}</p><small>${m.meta || ""}</small></div>`;
-        if (m.rail === "kenyan") kenyan.insertAdjacentHTML("beforeend", card);
-        else trending.insertAdjacentHTML("beforeend", card);
+        const langLine = m.language ? `<span class="card-lang">${m.language}</span>` : "";
+        const card = `<div class="card" onclick="openVideoById('${m.id}','${m.title.replace(/'/g,"\\'")}')"><div class="poster ${safeColor}">${m.title}</div><p>${m.title}</p><small>${m.meta || ""}</small>${langLine}</div>`;
+        if (m.rail === "trending") trending.insertAdjacentHTML("beforeend", card);
+        else kenyan.insertAdjacentHTML("beforeend", card);
       });
     }
     setCiaoMood("crime", document.querySelector("#ciao-chips .chip"));
