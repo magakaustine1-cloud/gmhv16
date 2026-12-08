@@ -34,6 +34,8 @@ h3{font-size:17px;margin:15px 0 8px}
 .edit{background:#222;border:1px solid #555}
 .del{background:#222;border:1px solid #555;color:#ff6b6b}
 .act-group{display:flex;gap:6px;flex-wrap:wrap}
+.inline-edit-panel{width:100%;margin-top:8px;padding-top:10px;border-top:1px solid #252a3d}
+.inline-edit-panel input{padding:10px;margin:4px 0 10px;font-size:13px}
 input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#111;color:#fff;margin:6px 0 12px;font-size:14px;outline:none}
 label{font-size:12px;color:#aaa;font-weight:bold}
 .sug-row{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
@@ -223,6 +225,7 @@ let selectedPreviewUrl = "";
 let selectedCardImageFile = null;
 let selectedCardPreviewUrl = "";
 let localCardImageUrls = {};
+let editingMovieId = "";
 
 function triggerGalleryCardPick() {
   const cardInput = document.getElementById("p-card-file");
@@ -597,30 +600,33 @@ function toggleMovieRail(id) {
   saveToCloud('Moved "' + found.title + '" to ' + label + '.');
 }
 
-function editMovieDetails(id) {
+function openInlineEdit(id) {
+  editingMovieId = editingMovieId === id ? "" : id;
+  renderAdminMovies();
+}
+
+function saveInlineEdit(id) {
   const found = adminData.movies.find(m => m.id === id);
   if (!found) return;
-  const nextTitle = prompt("Movie Title:", found.title);
-  if (nextTitle === null) return;
-  const trimmedTitle = nextTitle.trim();
+  const titleInput = document.getElementById("edit-title-" + id);
+  const metaInput = document.getElementById("edit-meta-" + id);
+  const langInput = document.getElementById("edit-lang-" + id);
+  const trimmedTitle = titleInput ? titleInput.value.trim() : "";
   if (!trimmedTitle) {
-    showNotice("Title cannot be empty.");
+    showNotice("Movie title cannot be empty.");
     return;
   }
-  const nextMeta = prompt("Genre & Year:", found.meta || "Drama • 2026");
-  if (nextMeta === null) return;
-  const nextLang = prompt("Spoken Language:", found.language || "English / Swahili");
-  if (nextLang === null) return;
 
   found.title = trimmedTitle;
-  found.meta = nextMeta.trim() || "Drama • 2026";
-  found.language = nextLang.trim() || "English / Swahili";
+  found.meta = (metaInput ? metaInput.value.trim() : "") || "Drama • 2026";
+  found.language = (langInput ? langInput.value.trim() : "") || "English / Swahili";
 
   if (adminData.heroMovieId === id || adminData.heroTitle === found.title) {
     adminData.heroTitle = found.title;
     adminData.heroMeta = found.meta + (found.language ? " • " + found.language : "") + " • Kenya";
   }
 
+  editingMovieId = "";
   saveToCloud('Updated "' + found.title + '".');
 }
 
@@ -642,6 +648,7 @@ async function makeHero(id) {
 }
 
 async function deleteAdminMovie(id) {
+  if (editingMovieId === id) editingMovieId = "";
   adminData.movies = adminData.movies.filter(m => m.id !== id);
   await removeVideoBlob(id);
   await removeCardImageBlob(id);
@@ -657,6 +664,10 @@ async function deleteAdminMovie(id) {
   saveToCloud("Removed movie from catalog.");
 }
 
+function escapeAttr(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+}
+
 function renderAdminMovies() {
   const list = normalizeMovies(adminData.movies);
   const vMap = loadLocalVideoMap();
@@ -670,17 +681,33 @@ function renderAdminMovies() {
       : `<span>${m.title}</span>`;
     const langTag = m.language ? " • " + m.language : "";
     const railLabel = m.rail === "trending" ? "Trending" : "Kenyan Movies";
-    const safeTitle = m.title.replace(/'/g, "\\'");
+    const isEditing = editingMovieId === m.id;
+    const editorHtml = isEditing ? `
+      <div class="inline-edit-panel">
+        <label>Title</label>
+        <input id="edit-title-${m.id}" value="${escapeAttr(m.title)}">
+        <label>Genre &amp; Year</label>
+        <input id="edit-meta-${m.id}" value="${escapeAttr(m.meta || "")}">
+        <label>Spoken Language</label>
+        <input id="edit-lang-${m.id}" value="${escapeAttr(m.language || "English / Swahili")}">
+        <div class="act-group">
+          <button type="button" class="btn add" onclick="saveInlineEdit('${m.id}')">Save Changes</button>
+          <button type="button" class="btn edit" onclick="openInlineEdit('${m.id}')">Cancel</button>
+        </div>
+      </div>
+    ` : "";
+
     return `
       <div class="box">
         <div class="poster ${m.color || 'c1'}">${posterInner}</div>
         <div style="flex:1;min-width:160px"><b>${m.title}</b><br><small style="color:#888">${m.meta}${langTag} • ${railLabel}${hasVid ? " • Video Ready" : ""}</small></div>
         <div class="act-group">
           <button class="btn edit" onclick="toggleMovieRail('${m.id}')">Rail: ${m.rail === "trending" ? "Kenyan" : "Trending"}</button>
-          <button class="btn edit" onclick="editMovieDetails('${m.id}')">Edit</button>
+          <button class="btn edit" onclick="openInlineEdit('${m.id}')">${isEditing ? "Close" : "Edit"}</button>
           <button class="btn edit" onclick="makeHero('${m.id}')">Hero</button>
           <button class="btn del" onclick="deleteAdminMovie('${m.id}')">Delete</button>
         </div>
+        ${editorHtml}
       </div>
     `;
   }).join("");
