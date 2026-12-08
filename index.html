@@ -63,10 +63,10 @@ h2{font-size:26px}
 .gmh-controls{background:#111420;border-top:1px solid #222738;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .gmh-seek-row{display:flex;align-items:center;gap:8px;font-size:11px;color:#b4b8c8}
 .gmh-seek{flex:1;accent-color:#f97316;height:5px;cursor:pointer}
-.gmh-btn-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.gmh-btn-group{display:flex;align-items:center;gap:7px}
-.gmh-ctl-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:7px 11px;border-radius:9px;background:#181d2e;border:1px solid #2e354e;color:#fff;font-size:12px;font-weight:bold;cursor:pointer}
-.gmh-ctl-btn.primary{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);border:none;padding:8px 14px}
+.gmh-btn-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.gmh-btn-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gmh-ctl-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:7px 10px;border-radius:9px;background:#181d2e;border:1px solid #2e354e;color:#fff;font-size:11.5px;font-weight:bold;cursor:pointer}
+.gmh-ctl-btn.primary{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);border:none;padding:8px 13px}
 
 .movie-detail-card{margin-top:12px;background:#111420;border:1px solid #252b40;border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center}
 .movie-detail-poster{width:62px;height:78px;border-radius:10px;display:flex;align-items:flex-end;padding:6px;font-size:10px;font-weight:900;text-align:center;flex-shrink:0;overflow:hidden;position:relative}
@@ -143,6 +143,7 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
               <button type="button" class="gmh-ctl-btn" onclick="skipVideo(10)">+10s</button>
             </div>
             <div class="gmh-btn-group">
+              <button type="button" id="gmh-speed-btn" class="gmh-ctl-btn" onclick="cyclePlaybackSpeed()">1x</button>
               <button type="button" id="gmh-mute-btn" class="gmh-ctl-btn" onclick="toggleMute()">Mute</button>
               <button type="button" class="gmh-ctl-btn" onclick="toggleFullscreen()">Full</button>
             </div>
@@ -240,6 +241,16 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
       <span class="chip" onclick="setSearchGenre('Action', this)">Action</span>
       <span class="chip" onclick="setSearchGenre('Romance', this)">Romance</span>
     </div>
+    <div class="sub">Spoken Language</div>
+    <div id="lang-filter-chips">
+      <span class="chip on" onclick="setSearchLanguage('All', this)">All Languages</span>
+      <span class="chip" onclick="setSearchLanguage('Swahili', this)">Swahili</span>
+      <span class="chip" onclick="setSearchLanguage('English', this)">English</span>
+      <span class="chip" onclick="setSearchLanguage('Sheng', this)">Sheng</span>
+      <span class="chip" onclick="setSearchLanguage('Luo', this)">Luo</span>
+      <span class="chip" onclick="setSearchLanguage('Kikuyu', this)">Kikuyu</span>
+      <span class="chip" onclick="setSearchLanguage('Maa', this)">Maa</span>
+    </div>
     <div class="sub">Popular Searches</div>
     <div id="popular-pills">
       <span class="pill" onclick="quickSearchPill('Nandi Hills Hustle')">Nandi Hills Hustle</span>
@@ -294,11 +305,7 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
     </div>
     <div class="line"></div>
     <h2>Downloads</h2>
-    <div class="item" style="margin-top:12px;">
-      <div class="poster c1"><span>Nandi Hills</span></div>
-      <div><b>Nandi Hills Hustle</b><br><small style="color:#4ade80;">Downloaded</small></div>
-      <button type="button" class="playbtn" onclick="openVideoByTitle('Nandi Hills Hustle')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
-    </div>
+    <div id="downloads-list" style="margin-top:12px;"></div>
   </div>
 
   <!-- MY LIST -->
@@ -312,11 +319,7 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
     </div>
     <div class="line"></div>
     <h2>My List</h2>
-    <div class="item" style="margin-top:12px;">
-      <div class="poster c3"><span>Nairobi Nights</span></div>
-      <div><b>Nairobi Nights</b><br><small>Crime &bull; Thriller</small></div>
-      <button type="button" class="playbtn" onclick="openVideoByTitle('Nairobi Nights')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
-    </div>
+    <div id="mylist-list" style="margin-top:12px;"></div>
   </div>
 
   <!-- PROFILE -->
@@ -378,16 +381,22 @@ const FIREBASE_CONFIG = {
 
 const DB_PATH = "gmh_live_stream_state";
 const LOCAL_VIDEOS_KEY = "gmh_gallery_videos_v1";
+const MYLIST_STORAGE_KEY = "gmh_mylist_v1";
+const DOWNLOADS_STORAGE_KEY = "gmh_downloads_v1";
 const VIDEO_DB_NAME = "GMH_VideoStoreDB";
 const VIDEO_STORE_NAME = "videos";
 const CARD_DB_NAME = "GMH_CardStoreDB";
 const CARD_STORE_NAME = "card_images";
+const PLAYBACK_SPEEDS = [1, 1.25, 1.5];
 
 let currentHeroMovieId = "";
 let activeObjectUrl = "";
 let activeCardMovie = null;
 let cardImageUrlMap = {};
 let activeSearchGenre = "All";
+let activeSearchLanguage = "All";
+let speedIndex = 0;
+
 let liveCatalog = [
   { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • Drama • 2024", language: "English / Swahili", rail: "kenyan", color: "c1" },
   { id: "m2", title: "Nairobi Nights", meta: "Crime • Thriller • 2024", language: "Swahili / Sheng", rail: "kenyan", color: "c1" },
@@ -395,6 +404,72 @@ let liveCatalog = [
   { id: "m4", title: "Maasai Warrior", meta: "Action • 2023", language: "Maa / Swahili", rail: "trending", color: "c5" },
   { id: "m5", title: "Shamba Secrets", meta: "Mystery • 2024", language: "Swahili", rail: "trending", color: "c2" }
 ];
+
+function loadSavedList(key, fallbackItems) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return fallbackItems.slice();
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return fallbackItems.slice();
+  }
+}
+
+function saveSavedList(key, items) {
+  try {
+    localStorage.setItem(key, JSON.stringify(items));
+  } catch (e) {}
+}
+
+let myListItems = loadSavedList(MYLIST_STORAGE_KEY, [
+  { id: "m2", title: "Nairobi Nights", meta: "Crime • Thriller", language: "Swahili / Sheng", rail: "trending", color: "c3" }
+]);
+
+let downloadItems = loadSavedList(DOWNLOADS_STORAGE_KEY, [
+  { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • Drama • 2024", language: "English / Swahili", rail: "kenyan", color: "c1" }
+]);
+
+function renderSavedSections() {
+  const myListContainer = document.getElementById("mylist-list");
+  const dlContainer = document.getElementById("downloads-list");
+
+  if (myListContainer) {
+    if (!myListItems.length) {
+      myListContainer.innerHTML = `<div class="box"><small style="color:#888">No titles in My List yet. Open any movie and tap + My List.</small></div>`;
+    } else {
+      myListContainer.innerHTML = myListItems.map(m => {
+        const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(m.color) ? m.color : "c1";
+        const langStr = m.language ? " • " + m.language : "";
+        return `
+          <div class="item">
+            <div class="poster ${safeColor}">${renderPosterContent(m)}</div>
+            <div><b>${m.title}</b><br><small>${m.meta || ""}${langStr}</small></div>
+            <button type="button" class="playbtn" onclick="openVideoById('${m.id || ""}','${m.title.replace(/'/g,"\\'")}')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
+          </div>
+        `;
+      }).join("");
+    }
+  }
+
+  if (dlContainer) {
+    if (!downloadItems.length) {
+      dlContainer.innerHTML = `<div class="box"><small style="color:#888">No downloaded titles yet. Open any movie and tap Download.</small></div>`;
+    } else {
+      dlContainer.innerHTML = downloadItems.map(m => {
+        const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(m.color) ? m.color : "c1";
+        const langStr = m.language ? " • " + m.language : "";
+        return `
+          <div class="item">
+            <div class="poster ${safeColor}">${renderPosterContent(m)}</div>
+            <div><b>${m.title}</b><br><small style="color:#4ade80;">Downloaded${langStr}</small></div>
+            <button type="button" class="playbtn" onclick="openVideoById('${m.id || ""}','${m.title.replace(/'/g,"\\'")}')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
+          </div>
+        `;
+      }).join("");
+    }
+  }
+}
 
 function openVideoStore() {
   return new Promise((resolve, reject) => {
@@ -497,6 +572,19 @@ function formatTime(sec) {
   return m + ":" + (s < 10 ? "0" : "") + s;
 }
 
+function applyPlaybackSpeed() {
+  const vidEl = document.getElementById("player-video");
+  const speedBtn = document.getElementById("gmh-speed-btn");
+  const rate = PLAYBACK_SPEEDS[speedIndex] || 1;
+  if (vidEl) vidEl.playbackRate = rate;
+  if (speedBtn) speedBtn.textContent = rate + "x";
+}
+
+function cyclePlaybackSpeed() {
+  speedIndex = (speedIndex + 1) % PLAYBACK_SPEEDS.length;
+  applyPlaybackSpeed();
+}
+
 (function bindCustomPlayerControls() {
   const vidEl = document.getElementById("player-video");
   const seekEl = document.getElementById("gmh-seek");
@@ -509,6 +597,7 @@ function formatTime(sec) {
   vidEl.addEventListener("loadedmetadata", function() {
     if (seekEl) seekEl.max = vidEl.duration || 100;
     if (durEl) durEl.textContent = formatTime(vidEl.duration);
+    applyPlaybackSpeed();
   });
 
   vidEl.addEventListener("timeupdate", function() {
@@ -521,6 +610,7 @@ function formatTime(sec) {
 
   vidEl.addEventListener("play", function() {
     if (playBtn) playBtn.textContent = "Pause";
+    applyPlaybackSpeed();
   });
 
   vidEl.addEventListener("pause", function() {
@@ -577,14 +667,35 @@ function toggleFullscreen() {
   }
 }
 
+function isInSavedList(list, movie) {
+  return list.some(item =>
+    (movie.id && item.id === movie.id) ||
+    item.title.toLowerCase() === (movie.title || "").toLowerCase()
+  );
+}
+
+function syncCardActionButtons(movie) {
+  const myBtn = document.getElementById("card-mylist-btn");
+  const dlBtn = document.getElementById("card-dl-btn");
+  const inList = isInSavedList(myListItems, movie);
+  const inDl = isInSavedList(downloadItems, movie);
+
+  if (myBtn) {
+    myBtn.classList.toggle("active", inList);
+    myBtn.textContent = inList ? "In My List" : "+ My List";
+  }
+  if (dlBtn) {
+    dlBtn.classList.toggle("active", inDl);
+    dlBtn.textContent = inDl ? "Downloaded" : "Download";
+  }
+}
+
 function renderMovieDetailCard(movie) {
   const posterEl = document.getElementById("card-poster");
   const titleEl = document.getElementById("card-title");
   const metaEl = document.getElementById("card-meta");
   const railEl = document.getElementById("card-rail");
   const langEl = document.getElementById("card-lang");
-  const myBtn = document.getElementById("card-mylist-btn");
-  const dlBtn = document.getElementById("card-dl-btn");
 
   const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(movie.color) ? movie.color : "c1";
   const spokenLang = movie.language || "English / Swahili";
@@ -606,39 +717,29 @@ function renderMovieDetailCard(movie) {
   if (metaEl) metaEl.textContent = activeCardMovie.meta;
   if (railEl) railEl.textContent = activeCardMovie.rail === "trending" ? "Trending Now in Kenya" : "Kenyan Movies";
   if (langEl) langEl.textContent = "Spoken: " + spokenLang;
-  if (myBtn) { myBtn.classList.remove("active"); myBtn.textContent = "+ My List"; }
-  if (dlBtn) { dlBtn.classList.remove("active"); dlBtn.textContent = "Download"; }
+  syncCardActionButtons(activeCardMovie);
 }
 
 function toggleCardList(type) {
   if (!activeCardMovie) return;
   const isList = type === "mylist";
-  const btn = document.getElementById(isList ? "card-mylist-btn" : "card-dl-btn");
-  const container = document.querySelector("#" + (isList ? "mylist" : "downloads"));
-  if (!btn || !container) return;
+  const targetList = isList ? myListItems : downloadItems;
+  const storageKey = isList ? MYLIST_STORAGE_KEY : DOWNLOADS_STORAGE_KEY;
+  const exists = isInSavedList(targetList, activeCardMovie);
 
-  const active = btn.classList.toggle("active");
-  if (isList) {
-    btn.textContent = active ? "In My List" : "+ My List";
-  } else {
-    btn.textContent = active ? "Downloaded" : "Download";
-  }
+  const updated = exists
+    ? targetList.filter(item =>
+        !((activeCardMovie.id && item.id === activeCardMovie.id) ||
+          item.title.toLowerCase() === activeCardMovie.title.toLowerCase())
+      )
+    : [Object.assign({}, activeCardMovie)].concat(targetList);
 
-  const existingId = "card-item-" + type + "-" + (activeCardMovie.title || "").replace(/\W+/g, "_");
-  const existingEl = document.getElementById(existingId);
+  if (isList) myListItems = updated;
+  else downloadItems = updated;
 
-  if (active && !existingEl) {
-    const itemHtml = `
-      <div id="${existingId}" class="item">
-        <div class="poster ${activeCardMovie.color}">${renderPosterContent(activeCardMovie)}</div>
-        <div><b>${activeCardMovie.title}</b><br><small style="${isList ? "" : "color:#4ade80;"}">${isList ? activeCardMovie.meta + " • " + activeCardMovie.language : "Downloaded • " + activeCardMovie.language}</small></div>
-        <button type="button" class="playbtn" onclick="openVideoByTitle('${activeCardMovie.title.replace(/'/g,"\\'")}')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
-      </div>
-    `;
-    container.insertAdjacentHTML("beforeend", itemHtml);
-  } else if (!active && existingEl) {
-    existingEl.remove();
-  }
+  saveSavedList(storageKey, updated);
+  syncCardActionButtons(activeCardMovie);
+  renderSavedSections();
 }
 
 function loadLocalVideoMap() {
@@ -659,6 +760,7 @@ function attachStreamSource(vidEl, statusEl, playBtn, srcUrl, labelText) {
   }
   vidEl.src = srcUrl;
   vidEl.load();
+  applyPlaybackSpeed();
   statusEl.textContent = "Playing: " + labelText;
   const playPromise = vidEl.play();
   if (playPromise && playPromise.catch) {
@@ -695,6 +797,8 @@ async function openVideoById(id, fallbackTitle) {
   const durEl = document.getElementById("gmh-time-dur");
   const playBtn = document.getElementById("gmh-play-btn");
 
+  speedIndex = 0;
+  applyPlaybackSpeed();
   if (seekEl) seekEl.value = 0;
   if (curEl) curEl.textContent = "0:00";
   if (durEl) durEl.textContent = "0:00";
@@ -782,10 +886,17 @@ function closePlayer() {
   });
 })();
 
-/* LIVE SEARCH & GENRE FILTERING */
+/* LIVE SEARCH, GENRE & SPOKEN LANGUAGE FILTERING */
 function setSearchGenre(genre, chipEl) {
   activeSearchGenre = genre;
   document.querySelectorAll("#search-chips .chip").forEach(c => c.classList.remove("on"));
+  if (chipEl) chipEl.classList.add("on");
+  filterSearchCatalog();
+}
+
+function setSearchLanguage(lang, chipEl) {
+  activeSearchLanguage = lang;
+  document.querySelectorAll("#lang-filter-chips .chip").forEach(c => c.classList.remove("on"));
   if (chipEl) chipEl.classList.add("on");
   filterSearchCatalog();
 }
@@ -804,9 +915,11 @@ function filterSearchCatalog() {
 
   const filtered = liveCatalog.filter(m => {
     const haystack = (m.title + " " + (m.meta || "") + " " + (m.language || "") + " " + (m.rail || "")).toLowerCase();
+    const langHaystack = (m.language || "").toLowerCase();
     const matchesGenre = activeSearchGenre === "All" || haystack.includes(activeSearchGenre.toLowerCase());
+    const matchesLang = activeSearchLanguage === "All" || langHaystack.includes(activeSearchLanguage.toLowerCase());
     const matchesQuery = !query || haystack.includes(query);
-    return matchesGenre && matchesQuery;
+    return matchesGenre && matchesLang && matchesQuery;
   });
 
   if (labelEl) {
@@ -935,11 +1048,13 @@ function renderLiveState(data) {
     }
     filterSearchCatalog();
     setCiaoMood("crime", document.querySelector("#ciao-chips .chip"));
+    renderSavedSections();
   }
   updateHeroBannerImage(data);
 }
 
 (function initFirebaseIndex() {
+  renderSavedSections();
   setCiaoMood("crime", document.querySelector("#ciao-chips .chip"));
   filterSearchCatalog();
   try {
