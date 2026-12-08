@@ -25,7 +25,9 @@ h3{font-size:17px;margin:15px 0 8px}
 .stat{display:inline-block;width:48%;background:#111;border:1px solid #222;border-radius:12px;padding:14px;margin:3px 1%;box-sizing:border-box}
 .stat b{font-size:24px;display:block}.stat small{color:#888;font-size:12px}.stat span{font-size:12px;color:#4ade80}
 .box{background:#111;border:1px solid #222;border-radius:12px;padding:13px;margin-bottom:10px;display:flex;gap:12px;align-items:center}
-.poster{width:55px;height:65px;border-radius:8px;display:flex;align-items:flex-end;padding:5px;font-size:9px;font-weight:900;flex-shrink:0}
+.poster{width:55px;height:65px;border-radius:8px;display:flex;align-items:flex-end;padding:5px;font-size:9px;font-weight:900;flex-shrink:0;overflow:hidden;background-size:cover;background-position:center;position:relative}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:8px}
+.poster span{position:relative;z-index:1;text-shadow:0 1px 4px rgba(0,0,0,0.9)}
 .c1{background:#1e3a8a}.c2{background:#14532d}.c3{background:#7c2d12}.c4{background:#4c1d95}.c5{background:#831843}.c6{background:#713f12}.c7{background:#0f766e}.c8{background:#9a3412}
 .btn{display:inline-flex;align-items:center;gap:5px;padding:9px 14px;border-radius:8px;font-weight:bold;font-size:13px;color:#fff;border:none;cursor:pointer}
 .add{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316)}
@@ -36,12 +38,11 @@ label{font-size:12px;color:#aaa;font-weight:bold}
 .sug-row{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
 .sug-btn{padding:6px 11px;border-radius:16px;background:#141826;border:1px solid #2c334b;color:#d1d5db;font-size:11.5px;font-weight:bold;cursor:pointer}
 .sug-btn:hover,.sug-btn.pick{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;border-color:transparent}
-.card-toggle-box{background:#111420;border:1px solid #28304a;border-radius:12px;padding:12px;margin:6px 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.card-toggle-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;font-size:12.5px;font-weight:bold;border:none;cursor:pointer;flex-shrink:0}
-.card-toggle-btn.off{background:#1d2233;border:1px solid #384161;color:#cbd5e1}
 .file-box{background:#111;border:1px dashed #444;border-radius:12px;padding:12px;margin:6px 0 12px}
+.gallery-pick-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;font-size:12.5px;font-weight:bold;border:none;cursor:pointer}
 .file-name{font-size:12px;color:#4ade80;margin-top:6px;word-break:break-all}
 .preview-vid{width:100%;max-height:200px;border-radius:10px;margin-top:8px;background:#000;display:none}
+.preview-img{width:110px;height:140px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid #333;display:none}
 .user{display:flex;gap:10px;align-items:center;background:#111;border:1px solid #222;padding:12px;border-radius:12px;margin-bottom:8px}
 .avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#f97316);display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
 .notice{display:none;background:rgba(74,222,128,0.14);border:1px solid rgba(74,222,128,0.4);color:#4ade80;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:bold;margin-bottom:12px}
@@ -116,16 +117,15 @@ label{font-size:12px;color:#aaa;font-weight:bold}
     <button type="button" class="sug-btn" onclick="applySuggestion('lang', 'Maa', this)">Maa</button>
   </div>
 
-  <label>Movie Card in Livestream</label>
-  <div class="card-toggle-box">
-    <div>
-      <b style="font-size:13.5px;display:block;">Put a Movie Card</b>
-      <small id="p-card-status" style="color:#4ade80;font-size:11.5px;">Card enabled: will appear in selected rail on livestream.</small>
-    </div>
-    <button type="button" id="p-card-btn" class="card-toggle-btn" onclick="toggleMovieCardOption()">
-      <svg class="icon-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
-      Put a Movie Card: ON
+  <label>Movie Card Image (From Gallery)</label>
+  <div class="file-box">
+    <button type="button" class="gallery-pick-btn" onclick="triggerGalleryCardPick()">
+      <svg class="icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      Gallery: Pick Movie Card Image
     </button>
+    <input id="p-card-file" type="file" accept="image/*" style="display:none;">
+    <div id="p-card-name" class="file-name">No card image picked yet (will use poster color).</div>
+    <img id="p-card-preview" class="preview-img" alt="Movie card preview">
   </div>
 
   <label>Choose Video from Gallery</label>
@@ -135,12 +135,12 @@ label{font-size:12px;color:#aaa;font-weight:bold}
     <video id="p-video-preview" class="preview-vid" controls playsinline></video>
   </div>
 
-  <label>Home Rail (Kenyan Movies or Trending)</label>
+  <label>Home Rail</label>
   <select id="p-rail">
     <option value="kenyan">Kenyan Movies</option>
     <option value="trending">Trending Now in Kenya</option>
   </select>
-  <label>Poster Style</label>
+  <label>Poster Style (Fallback if no card image)</label>
   <select id="p-color">
     <option value="c1">Deep Blue</option>
     <option value="c2">Forest Green</option>
@@ -203,40 +203,27 @@ const DB_PATH = "gmh_live_stream_state";
 const LOCAL_VIDEOS_KEY = "gmh_gallery_videos_v1";
 const VIDEO_DB_NAME = "GMH_VideoStoreDB";
 const VIDEO_STORE_NAME = "videos";
+const CARD_DB_NAME = "GMH_CardStoreDB";
+const CARD_STORE_NAME = "card_images";
 
 const DEFAULT_ADMIN_DATA = {
   heroTitle: "Nandi Hills Hustle",
   heroMeta: "Crime • Drama • 2024 • 1h 52m • Kenya",
   movies: [
-    { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • 2024", language: "English / Swahili", rail: "kenyan", color: "c1", showCard: true },
-    { id: "m2", title: "Nairobi Nights", meta: "Crime • 2024", language: "Swahili / Sheng", rail: "trending", color: "c2", showCard: true }
+    { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • 2024", language: "English / Swahili", rail: "kenyan", color: "c1" },
+    { id: "m2", title: "Nairobi Nights", meta: "Crime • 2024", language: "Swahili / Sheng", rail: "trending", color: "c2" }
   ]
 };
 
 let selectedGalleryFile = null;
 let selectedPreviewUrl = "";
-let putMovieCardEnabled = true;
+let selectedCardImageFile = null;
+let selectedCardPreviewUrl = "";
+let localCardImageUrls = {};
 
-function updateMovieCardButtonUI() {
-  const btn = document.getElementById("p-card-btn");
-  const statusEl = document.getElementById("p-card-status");
-  if (!btn || !statusEl) return;
-  if (putMovieCardEnabled) {
-    btn.classList.remove("off");
-    btn.innerHTML = `<svg class="icon-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="9" y1="12" x2="15" y2="12"/></svg> Put a Movie Card: ON`;
-    statusEl.textContent = "Card enabled: will appear in selected rail on livestream.";
-    statusEl.style.color = "#4ade80";
-  } else {
-    btn.classList.add("off");
-    btn.innerHTML = `<svg class="icon-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="8" y1="12" x2="16" y2="12"/></svg> Put a Movie Card: OFF`;
-    statusEl.textContent = "Card off: video still saves without adding a rail card.";
-    statusEl.style.color = "#9da0b0";
-  }
-}
-
-function toggleMovieCardOption() {
-  putMovieCardEnabled = !putMovieCardEnabled;
-  updateMovieCardButtonUI();
+function triggerGalleryCardPick() {
+  const cardInput = document.getElementById("p-card-file");
+  if (cardInput) cardInput.click();
 }
 
 function applySuggestion(field, value, btnEl) {
@@ -267,6 +254,24 @@ function openVideoStore() {
   });
 }
 
+function openCardImageStore() {
+  return new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) {
+      reject(new Error("IndexedDB unavailable"));
+      return;
+    }
+    const req = indexedDB.open(CARD_DB_NAME, 1);
+    req.onupgradeneeded = function(ev) {
+      const db = ev.target.result;
+      if (!db.objectStoreNames.contains(CARD_STORE_NAME)) {
+        db.createObjectStore(CARD_STORE_NAME, { keyPath: "id" });
+      }
+    };
+    req.onsuccess = function(ev) { resolve(ev.target.result); };
+    req.onerror = function(ev) { reject(ev.target.error); };
+  });
+}
+
 function saveVideoBlob(id, file) {
   if (!id || !file) return Promise.resolve(false);
   return openVideoStore().then(db => new Promise((resolve, reject) => {
@@ -287,6 +292,47 @@ function removeVideoBlob(id) {
     req.onsuccess = function() { resolve(); };
     req.onerror = function() { resolve(); };
   })).catch(() => {});
+}
+
+function saveCardImageBlob(id, file) {
+  if (!id || !file) return Promise.resolve(false);
+  return openCardImageStore().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(CARD_STORE_NAME, "readwrite");
+    const store = tx.objectStore(CARD_STORE_NAME);
+    const req = store.put({ id, blob: file, name: file.name, type: file.type || "image/jpeg" });
+    req.onsuccess = function() { resolve(true); };
+    req.onerror = function() { reject(req.error); };
+  })).catch(() => false);
+}
+
+function removeCardImageBlob(id) {
+  if (!id) return Promise.resolve();
+  return openCardImageStore().then(db => new Promise((resolve) => {
+    const tx = db.transaction(CARD_STORE_NAME, "readwrite");
+    const store = tx.objectStore(CARD_STORE_NAME);
+    const req = store.delete(id);
+    req.onsuccess = function() { resolve(); };
+    req.onerror = function() { resolve(); };
+  })).catch(() => {});
+}
+
+async function hydrateAdminCardImages(movies) {
+  if (!Array.isArray(movies) || !movies.length) return;
+  try {
+    const db = await openCardImageStore();
+    await Promise.all(movies.map(m => new Promise(resolve => {
+      if (!m || !m.id || localCardImageUrls[m.id]) return resolve();
+      const tx = db.transaction(CARD_STORE_NAME, "readonly");
+      const req = tx.objectStore(CARD_STORE_NAME).get(m.id);
+      req.onsuccess = function() {
+        if (req.result && req.result.blob) {
+          localCardImageUrls[m.id] = URL.createObjectURL(req.result.blob);
+        }
+        resolve();
+      };
+      req.onerror = function() { resolve(); };
+    })));
+  } catch (e) {}
 }
 
 function normalizeMovies(rawMovies) {
@@ -324,7 +370,6 @@ let adminData = (() => {
       return {
         heroTitle: cached.heroTitle || DEFAULT_ADMIN_DATA.heroTitle,
         heroMeta: cached.heroMeta || DEFAULT_ADMIN_DATA.heroMeta,
-        heroMovieId: cached.heroMovieId || "",
         movies: normalizeMovies(cached.movies)
       };
     }
@@ -335,29 +380,52 @@ let adminData = (() => {
 let dbRef = null;
 let firebaseReady = false;
 
-(function bindGalleryPicker() {
+(function bindGalleryPickers() {
   const fileInput = document.getElementById("p-video-file");
   const nameEl = document.getElementById("p-video-name");
   const previewEl = document.getElementById("p-video-preview");
-  if (!fileInput) return;
+  if (fileInput) {
+    fileInput.addEventListener("change", function() {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        selectedGalleryFile = null;
+        if (nameEl) nameEl.textContent = "No gallery video selected yet.";
+        if (previewEl) { previewEl.style.display = "none"; previewEl.removeAttribute("src"); }
+        return;
+      }
+      selectedGalleryFile = file;
+      if (selectedPreviewUrl) URL.revokeObjectURL(selectedPreviewUrl);
+      selectedPreviewUrl = URL.createObjectURL(file);
+      if (nameEl) nameEl.textContent = "Selected: " + file.name + " (" + Math.max(1, Math.round(file.size / 1048576)) + " MB)";
+      if (previewEl) {
+        previewEl.src = selectedPreviewUrl;
+        previewEl.style.display = "block";
+      }
+    });
+  }
 
-  fileInput.addEventListener("change", function() {
-    const file = fileInput.files && fileInput.files[0];
-    if (!file) {
-      selectedGalleryFile = null;
-      if (nameEl) nameEl.textContent = "No gallery video selected yet.";
-      if (previewEl) { previewEl.style.display = "none"; previewEl.removeAttribute("src"); }
-      return;
-    }
-    selectedGalleryFile = file;
-    if (selectedPreviewUrl) URL.revokeObjectURL(selectedPreviewUrl);
-    selectedPreviewUrl = URL.createObjectURL(file);
-    if (nameEl) nameEl.textContent = "Selected: " + file.name + " (" + Math.max(1, Math.round(file.size / 1048576)) + " MB)";
-    if (previewEl) {
-      previewEl.src = selectedPreviewUrl;
-      previewEl.style.display = "block";
-    }
-  });
+  const cardInput = document.getElementById("p-card-file");
+  const cardNameEl = document.getElementById("p-card-name");
+  const cardPreviewEl = document.getElementById("p-card-preview");
+  if (cardInput) {
+    cardInput.addEventListener("change", function() {
+      const file = cardInput.files && cardInput.files[0];
+      if (!file) {
+        selectedCardImageFile = null;
+        if (cardNameEl) cardNameEl.textContent = "No card image picked yet (will use poster color).";
+        if (cardPreviewEl) { cardPreviewEl.style.display = "none"; cardPreviewEl.removeAttribute("src"); }
+        return;
+      }
+      selectedCardImageFile = file;
+      if (selectedCardPreviewUrl) URL.revokeObjectURL(selectedCardPreviewUrl);
+      selectedCardPreviewUrl = URL.createObjectURL(file);
+      if (cardNameEl) cardNameEl.textContent = "Card image picked: " + file.name;
+      if (cardPreviewEl) {
+        cardPreviewEl.src = selectedCardPreviewUrl;
+        cardPreviewEl.style.display = "block";
+      }
+    });
+  }
 })();
 
 function setStatusText(text, isError) {
@@ -410,9 +478,14 @@ async function postMovie() {
   const rail = document.getElementById("p-rail").value;
   const color = document.getElementById("p-color").value;
   const setHero = document.getElementById("p-hero").value === "yes";
-  const showCard = Boolean(putMovieCardEnabled);
   const movieId = "m_" + Date.now();
   const fileToSave = selectedGalleryFile;
+  const cardFileToSave = selectedCardImageFile;
+
+  if (cardFileToSave) {
+    await saveCardImageBlob(movieId, cardFileToSave);
+    localCardImageUrls[movieId] = URL.createObjectURL(cardFileToSave);
+  }
 
   const movieEntry = {
     id: movieId,
@@ -421,7 +494,7 @@ async function postMovie() {
     language,
     rail,
     color,
-    showCard,
+    cardImageName: cardFileToSave ? cardFileToSave.name : "",
     videoName: fileToSave ? fileToSave.name : ""
   };
 
@@ -449,22 +522,22 @@ async function postMovie() {
   titleEl.value = "";
   metaEl.value = "";
   if (langEl) langEl.value = "English / Swahili";
-  putMovieCardEnabled = true;
-  updateMovieCardButtonUI();
   selectedGalleryFile = null;
+  selectedCardImageFile = null;
   const fileInput = document.getElementById("p-video-file");
   const nameEl = document.getElementById("p-video-name");
   const previewEl = document.getElementById("p-video-preview");
+  const cardInput = document.getElementById("p-card-file");
+  const cardNameEl = document.getElementById("p-card-name");
+  const cardPreviewEl = document.getElementById("p-card-preview");
   if (fileInput) fileInput.value = "";
   if (nameEl) nameEl.textContent = "No gallery video selected yet.";
   if (previewEl) { previewEl.style.display = "none"; previewEl.removeAttribute("src"); }
+  if (cardInput) cardInput.value = "";
+  if (cardNameEl) cardNameEl.textContent = "No card image picked yet (will use poster color).";
+  if (cardPreviewEl) { cardPreviewEl.style.display = "none"; cardPreviewEl.removeAttribute("src"); }
 
-  const railLabel = rail === "trending" ? "Trending Now in Kenya" : "Kenyan Movies";
-  saveToCloud(
-    showCard
-      ? 'Published "' + title + '" card to ' + railLabel + '.'
-      : 'Published "' + title + '" video without rail card.'
-  );
+  saveToCloud('Published "' + title + '" card to live stream.');
 }
 
 async function makeHero(id) {
@@ -486,6 +559,11 @@ async function makeHero(id) {
 async function deleteAdminMovie(id) {
   adminData.movies = adminData.movies.filter(m => m.id !== id);
   await removeVideoBlob(id);
+  await removeCardImageBlob(id);
+  if (localCardImageUrls[id]) {
+    URL.revokeObjectURL(localCardImageUrls[id]);
+    delete localCardImageUrls[id];
+  }
   const vMap = loadLocalVideoMap();
   if (vMap[id]) {
     delete vMap[id];
@@ -501,13 +579,16 @@ function renderAdminMovies() {
   document.getElementById("stat-hero").textContent = adminData.heroTitle || "Nandi Hills Hustle";
   document.getElementById("admin-movie-list").innerHTML = list.map(m => {
     const hasVid = Boolean(vMap[m.id] || m.videoName);
+    const cardImgUrl = localCardImageUrls[m.id] || "";
+    const posterInner = cardImgUrl
+      ? `<img src="${cardImgUrl}" alt="${m.title}"><span>${m.title}</span>`
+      : `<span>${m.title}</span>`;
     const langTag = m.language ? " • " + m.language : "";
     const railTag = " • " + (m.rail === "trending" ? "Trending" : "Kenyan Movies");
-    const cardTag = m.showCard === false ? " • No Card" : " • Card";
     return `
       <div class="box">
-        <div class="poster ${m.color || 'c1'}">${m.title}</div>
-        <div style="flex:1"><b>${m.title}</b><br><small style="color:#888">${m.meta}${langTag}${railTag}${cardTag}${hasVid ? " • Video" : ""}</small></div>
+        <div class="poster ${m.color || 'c1'}">${posterInner}</div>
+        <div style="flex:1"><b>${m.title}</b><br><small style="color:#888">${m.meta}${langTag}${railTag}${hasVid ? " • Gallery Video" : ""}</small></div>
         <button class="btn edit" onclick="makeHero('${m.id}')">Hero</button>
         <button class="btn del" onclick="deleteAdminMovie('${m.id}')">Delete</button>
       </div>
@@ -516,8 +597,7 @@ function renderAdminMovies() {
 }
 
 (function initFirebaseAdmin() {
-  updateMovieCardButtonUI();
-  renderAdminMovies();
+  hydrateAdminCardImages(adminData.movies).then(() => renderAdminMovies());
   if (!hasRealFirebaseConfig(FIREBASE_CONFIG)) {
     setStatusText("Local Only (Set Keys)", true);
     return;
@@ -530,7 +610,7 @@ function renderAdminMovies() {
     firebaseReady = true;
     setStatusText("Firebase Connected", false);
 
-    dbRef.on("value", snap => {
+    dbRef.on("value", async snap => {
       const cloudVal = snap.val();
       if (cloudVal && typeof cloudVal === "object") {
         adminData = {
@@ -540,6 +620,7 @@ function renderAdminMovies() {
           movies: normalizeMovies(cloudVal.movies)
         };
         localStorage.setItem(DB_PATH, JSON.stringify(adminData));
+        await hydrateAdminCardImages(adminData.movies);
         renderAdminMovies();
       }
     }, err => {
