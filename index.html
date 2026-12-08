@@ -40,6 +40,7 @@ h2{font-size:26px}
 .poster span{position:relative;z-index:1;text-shadow:0 1px 4px rgba(0,0,0,0.9)}
 .item b{font-size:15px}.item small{color:#888;font-size:12px}
 .playbtn{margin-left:auto;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#a855f7,#f97316);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;flex-shrink:0;border:none;cursor:pointer}
+.rembtn{padding:7px 10px;border-radius:8px;background:#1b1e2b;border:1px solid #343a52;color:#fca5a5;font-size:11px;font-weight:bold;flex-shrink:0;cursor:pointer}
 
 .hero{border-radius:15px;overflow:hidden;background:#1e1e2e;margin-bottom:10px}
 .hero-top{height:230px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(180deg,rgba(0,0,0,0.12),rgba(0,0,0,0.92)),#1e3a8a;background-size:cover;background-position:center}
@@ -93,6 +94,7 @@ h2{font-size:26px}
 .card .poster span{position:relative;z-index:1;text-shadow:0 1px 4px rgba(0,0,0,0.9)}
 .card p{font-size:12px;margin-top:6px}.card small{color:#888;font-size:11px;display:block}
 .card .card-lang{color:#60a5fa;font-size:10px;font-weight:bold;margin-top:2px}
+.card .card-prog{color:#f97316;font-size:10px;font-weight:bold;margin-top:2px}
 
 .c1{background:#1e3a8a}.c2{background:#14532d}.c3{background:#7c2d12}.c4{background:#4c1d95}.c5{background:#831843}.c6{background:#713f12}.c7{background:#0f766e}.c8{background:#9a3412}
 .ciao-title{text-align:center;font-size:36px;font-weight:900;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
@@ -204,6 +206,13 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
           <span class="tag">#1 in Kenya</span>
         </div>
       </div>
+    </div>
+
+    <div id="continue-watching-wrap" style="display:none;">
+      <div class="title">
+        <h3>Continue Watching</h3>
+      </div>
+      <div class="row" id="app-rail-continue"></div>
     </div>
 
     <div class="title">
@@ -383,6 +392,7 @@ const DB_PATH = "gmh_live_stream_state";
 const LOCAL_VIDEOS_KEY = "gmh_gallery_videos_v1";
 const MYLIST_STORAGE_KEY = "gmh_mylist_v1";
 const DOWNLOADS_STORAGE_KEY = "gmh_downloads_v1";
+const WATCH_PROGRESS_KEY = "gmh_watch_progress_v1";
 const VIDEO_DB_NAME = "GMH_VideoStoreDB";
 const VIDEO_STORE_NAME = "videos";
 const CARD_DB_NAME = "GMH_CardStoreDB";
@@ -392,6 +402,7 @@ const PLAYBACK_SPEEDS = [1, 1.25, 1.5];
 let currentHeroMovieId = "";
 let activeObjectUrl = "";
 let activeCardMovie = null;
+let activePlayingMovieKey = "";
 let cardImageUrlMap = {};
 let activeSearchGenre = "All";
 let activeSearchLanguage = "All";
@@ -404,6 +415,66 @@ let liveCatalog = [
   { id: "m4", title: "Maasai Warrior", meta: "Action • 2023", language: "Maa / Swahili", rail: "trending", color: "c5" },
   { id: "m5", title: "Shamba Secrets", meta: "Mystery • 2024", language: "Swahili", rail: "trending", color: "c2" }
 ];
+
+function loadWatchProgress() {
+  try {
+    return JSON.parse(localStorage.getItem(WATCH_PROGRESS_KEY)) || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveWatchProgress(map) {
+  try {
+    localStorage.setItem(WATCH_PROGRESS_KEY, JSON.stringify(map));
+  } catch (e) {}
+}
+
+function getMovieProgressKey(movie) {
+  return (movie && (movie.id || movie.title)) || "";
+}
+
+function recordPlaybackPosition(currentTime, duration) {
+  if (!activePlayingMovieKey || !isFinite(currentTime) || currentTime < 2) return;
+  if (isFinite(duration) && duration > 0 && currentTime >= duration - 2) return;
+  const map = loadWatchProgress();
+  map[activePlayingMovieKey] = {
+    time: Math.floor(currentTime * 10) / 10,
+    duration: isFinite(duration) ? Math.floor(duration) : 0,
+    updatedAt: Date.now()
+  };
+  saveWatchProgress(map);
+}
+
+function renderContinueWatchingRail() {
+  const wrap = document.getElementById("continue-watching-wrap");
+  const rail = document.getElementById("app-rail-continue");
+  if (!wrap || !rail) return;
+
+  const progressMap = loadWatchProgress();
+  const entries = Object.entries(progressMap)
+    .filter(([, p]) => p && p.time >= 2)
+    .sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0));
+
+  const items = [];
+  entries.forEach(([key, p]) => {
+    const found = liveCatalog.find(m => m.id === key || m.title === key);
+    if (found) items.push({ movie: found, prog: p });
+  });
+
+  if (!items.length) {
+    wrap.style.display = "none";
+    rail.innerHTML = "";
+    return;
+  }
+
+  wrap.style.display = "block";
+  rail.innerHTML = items.map(({ movie, prog }) => {
+    const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(movie.color) ? movie.color : "c1";
+    const resumeLabel = "Resume at " + formatTime(prog.time);
+    return `<div class="card" onclick="openVideoById('${movie.id}','${movie.title.replace(/'/g,"\\'")}')"><div class="poster ${safeColor}">${renderPosterContent(movie)}</div><p>${movie.title}</p><small>${movie.meta || ""}</small><span class="card-prog">${resumeLabel}</span></div>`;
+  }).join("");
+}
 
 function loadSavedList(key, fallbackItems) {
   try {
@@ -430,6 +501,19 @@ let downloadItems = loadSavedList(DOWNLOADS_STORAGE_KEY, [
   { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • Drama • 2024", language: "English / Swahili", rail: "kenyan", color: "c1" }
 ]);
 
+function removeSavedItem(type, index) {
+  const isList = type === "mylist";
+  const targetList = isList ? myListItems : downloadItems;
+  const storageKey = isList ? MYLIST_STORAGE_KEY : DOWNLOADS_STORAGE_KEY;
+  if (index < 0 || index >= targetList.length) return;
+  const updated = targetList.filter((_, i) => i !== index);
+  if (isList) myListItems = updated;
+  else downloadItems = updated;
+  saveSavedList(storageKey, updated);
+  renderSavedSections();
+  if (activeCardMovie) syncCardActionButtons(activeCardMovie);
+}
+
 function renderSavedSections() {
   const myListContainer = document.getElementById("mylist-list");
   const dlContainer = document.getElementById("downloads-list");
@@ -438,13 +522,14 @@ function renderSavedSections() {
     if (!myListItems.length) {
       myListContainer.innerHTML = `<div class="box"><small style="color:#888">No titles in My List yet. Open any movie and tap + My List.</small></div>`;
     } else {
-      myListContainer.innerHTML = myListItems.map(m => {
+      myListContainer.innerHTML = myListItems.map((m, idx) => {
         const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(m.color) ? m.color : "c1";
         const langStr = m.language ? " • " + m.language : "";
         return `
           <div class="item">
             <div class="poster ${safeColor}">${renderPosterContent(m)}</div>
-            <div><b>${m.title}</b><br><small>${m.meta || ""}${langStr}</small></div>
+            <div style="flex:1;min-width:0"><b>${m.title}</b><br><small>${m.meta || ""}${langStr}</small></div>
+            <button type="button" class="rembtn" onclick="removeSavedItem('mylist', ${idx})">Remove</button>
             <button type="button" class="playbtn" onclick="openVideoById('${m.id || ""}','${m.title.replace(/'/g,"\\'")}')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
           </div>
         `;
@@ -456,13 +541,14 @@ function renderSavedSections() {
     if (!downloadItems.length) {
       dlContainer.innerHTML = `<div class="box"><small style="color:#888">No downloaded titles yet. Open any movie and tap Download.</small></div>`;
     } else {
-      dlContainer.innerHTML = downloadItems.map(m => {
+      dlContainer.innerHTML = downloadItems.map((m, idx) => {
         const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(m.color) ? m.color : "c1";
         const langStr = m.language ? " • " + m.language : "";
         return `
           <div class="item">
             <div class="poster ${safeColor}">${renderPosterContent(m)}</div>
-            <div><b>${m.title}</b><br><small style="color:#4ade80;">Downloaded${langStr}</small></div>
+            <div style="flex:1;min-width:0"><b>${m.title}</b><br><small style="color:#4ade80;">Downloaded${langStr}</small></div>
+            <button type="button" class="rembtn" onclick="removeSavedItem('downloads', ${idx})">Remove</button>
             <button type="button" class="playbtn" onclick="openVideoById('${m.id || ""}','${m.title.replace(/'/g,"\\'")}')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
           </div>
         `;
@@ -598,6 +684,15 @@ function cyclePlaybackSpeed() {
     if (seekEl) seekEl.max = vidEl.duration || 100;
     if (durEl) durEl.textContent = formatTime(vidEl.duration);
     applyPlaybackSpeed();
+
+    const pMap = loadWatchProgress();
+    const saved = activePlayingMovieKey ? pMap[activePlayingMovieKey] : null;
+    if (saved && saved.time > 0 && (!vidEl.duration || saved.time < vidEl.duration - 2)) {
+      try { vidEl.currentTime = saved.time; } catch (e) {}
+      if (statusEl) {
+        statusEl.textContent = "Resumed at " + formatTime(saved.time);
+      }
+    }
   });
 
   vidEl.addEventListener("timeupdate", function() {
@@ -606,15 +701,18 @@ function cyclePlaybackSpeed() {
     }
     if (curEl) curEl.textContent = formatTime(vidEl.currentTime);
     if (durEl && vidEl.duration) durEl.textContent = formatTime(vidEl.duration);
+    recordPlaybackPosition(vidEl.currentTime, vidEl.duration);
+  });
+
+  vidEl.addEventListener("pause", function() {
+    if (playBtn) playBtn.textContent = "Play";
+    recordPlaybackPosition(vidEl.currentTime, vidEl.duration);
+    renderContinueWatchingRail();
   });
 
   vidEl.addEventListener("play", function() {
     if (playBtn) playBtn.textContent = "Pause";
     applyPlaybackSpeed();
-  });
-
-  vidEl.addEventListener("pause", function() {
-    if (playBtn) playBtn.textContent = "Play";
   });
 
   vidEl.addEventListener("error", function() {
@@ -782,6 +880,7 @@ async function openVideoById(id, fallbackTitle) {
     color: "c1"
   };
   const targetId = id || (movie.title === document.getElementById("app-hero-title")?.textContent ? currentHeroMovieId : "");
+  activePlayingMovieKey = getMovieProgressKey(movie);
 
   if (targetId && !getCardImageSrc(movie)) {
     await loadCardImagesForMovies([movie]);
@@ -851,6 +950,9 @@ function playHeroVideo() {
 function closePlayer() {
   const modal = document.getElementById("player-modal");
   const vidEl = document.getElementById("player-video");
+  if (vidEl) {
+    recordPlaybackPosition(vidEl.currentTime, vidEl.duration);
+  }
   if (document.fullscreenElement) {
     document.exitFullscreen().catch(() => {});
   }
@@ -859,11 +961,13 @@ function closePlayer() {
     vidEl.removeAttribute("src");
     vidEl.load();
   }
+  activePlayingMovieKey = "";
   if (activeObjectUrl) {
     URL.revokeObjectURL(activeObjectUrl);
     activeObjectUrl = "";
   }
   if (modal) modal.classList.remove("open");
+  renderContinueWatchingRail();
 }
 
 (function initSecretAdminTap() {
@@ -1046,6 +1150,7 @@ function renderLiveState(data) {
         `<span class="pill" onclick="quickSearchPill('${m.title.replace(/'/g,"\\'")}')">${m.title}</span>`
       ).join("");
     }
+    renderContinueWatchingRail();
     filterSearchCatalog();
     setCiaoMood("crime", document.querySelector("#ciao-chips .chip"));
     renderSavedSections();
@@ -1055,6 +1160,7 @@ function renderLiveState(data) {
 
 (function initFirebaseIndex() {
   renderSavedSections();
+  renderContinueWatchingRail();
   setCiaoMood("crime", document.querySelector("#ciao-chips .chip"));
   filterSearchCatalog();
   try {
