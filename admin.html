@@ -4,218 +4,155 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#000;color:#fff;padding-bottom:95px}
-a{text-decoration:none;color:inherit}
-.page{display:none;padding:15px}
-.page:target{display:block}
-#dash{display:block}
-.page:target ~ #dash{display:none}
-.icon{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-.icon-sm{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-.icon-fill{fill:currentColor;stroke:none}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:6px}
-.logo{text-align:center;padding:8px 0;font-size:32px;font-weight:900;line-height:1}
+body{background:#090b10;color:#fff;padding:16px 16px 84px}
+a{color:inherit;text-decoration:none}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
+.logo{font-size:28px;font-weight:900;line-height:1}
 .logo b{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.logo small{display:block;font-size:10px;letter-spacing:5px;color:#fff;font-weight:400;margin-top:3px}
-.admin{font-size:11px;letter-spacing:3px;color:#f97316;text-align:center;font-weight:bold;margin-bottom:10px}
-.jump-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;font-weight:bold;font-size:12.5px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;border:none;cursor:pointer}
-.line{height:2px;background:linear-gradient(90deg,#3b82f6,#f97316);margin:8px 0 14px;border-radius:10px}
-h2{font-size:24px;margin:10px 0}
-h3{font-size:17px;margin:15px 0 8px}
-.stat{display:inline-block;width:48%;background:#111;border:1px solid #222;border-radius:12px;padding:14px;margin:3px 1%;box-sizing:border-box}
-.stat b{font-size:24px;display:block}.stat small{color:#888;font-size:12px}.stat span{font-size:12px;color:#4ade80}
-.box{background:#111;border:1px solid #222;border-radius:12px;padding:13px;margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.poster{width:55px;height:65px;border-radius:8px;display:flex;align-items:flex-end;padding:5px;font-size:9px;font-weight:900;flex-shrink:0;overflow:hidden;background-size:cover;background-position:center;position:relative}
-.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:8px}
-.poster span{position:relative;z-index:1;text-shadow:0 1px 4px rgba(0,0,0,0.9)}
-.c1{background:#1e3a8a}.c2{background:#14532d}.c3{background:#7c2d12}.c4{background:#4c1d95}.c5{background:#831843}.c6{background:#713f12}.c7{background:#0f766e}.c8{background:#9a3412}
-.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:8px;font-weight:bold;font-size:12px;color:#fff;border:none;cursor:pointer}
-.add{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316)}
-.edit{background:#222;border:1px solid #555}
-.del{background:#222;border:1px solid #555;color:#ff6b6b}
-.act-group{display:flex;gap:6px;flex-wrap:wrap}
-.inline-edit-panel{width:100%;margin-top:8px;padding-top:10px;border-top:1px solid #252a3d}
-.inline-edit-panel input{padding:10px;margin:4px 0 10px;font-size:13px}
-input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#111;color:#fff;margin:6px 0 12px;font-size:14px;outline:none}
-label{font-size:12px;color:#aaa;font-weight:bold}
-.sug-row{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
-.sug-btn{padding:6px 11px;border-radius:16px;background:#141826;border:1px solid #2c334b;color:#d1d5db;font-size:11.5px;font-weight:bold;cursor:pointer}
-.sug-btn:hover,.sug-btn.pick{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;border-color:transparent}
-.file-box{background:#111;border:1px dashed #444;border-radius:12px;padding:12px;margin:6px 0 12px}
-.gallery-pick-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;font-size:12.5px;font-weight:bold;border:none;cursor:pointer}
-.file-name{font-size:12px;color:#4ade80;margin-top:6px;word-break:break-all}
-.preview-vid{width:100%;max-height:200px;border-radius:10px;margin-top:8px;background:#000;display:none}
-.preview-img{width:110px;height:140px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid #333;display:none}
-.user{display:flex;gap:10px;align-items:center;background:#111;border:1px solid #222;padding:12px;border-radius:12px;margin-bottom:8px}
-.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#f97316);display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
-.chip{display:inline-block;padding:7px 13px;border-radius:18px;background:#111;border:1px solid #333;color:#ccc;font-size:12px;font-weight:bold;margin:0 4px 8px 0;cursor:pointer}
-.chip.on{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;border:none}
-.evt-row{background:#111;border:1px solid #222;border-radius:12px;padding:11px 13px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.evt-badge{font-size:10px;font-weight:bold;padding:3px 8px;border-radius:6px;background:#181d2e;color:#f97316;border:1px solid #2b324a;flex-shrink:0}
-.notice{display:none;background:rgba(74,222,128,0.14);border:1px solid rgba(74,222,128,0.4);color:#4ade80;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:bold;margin-bottom:12px}
-.nav{position:fixed;bottom:0;left:0;right:0;height:68px;background:#0d0f16;display:flex;justify-content:space-around;align-items:center;border-top:2px solid #25293a;z-index:9999}
-.nav a{color:#888;font-size:11px;font-weight:bold;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 6px}
+.logo small{display:block;font-size:10px;letter-spacing:4px;color:#9da0b0;margin-top:2px}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:10px;background:#151926;border:1px solid #2b324a;font-size:12.5px;font-weight:bold;color:#fff;cursor:pointer}
+.line{height:2px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);margin:10px 0 14px;border-radius:10px}
+
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.tab{padding:9px 15px;border-radius:20px;background:#121622;border:1px solid #262d42;color:#b4b8c8;font-size:12.5px;font-weight:bold;cursor:pointer;white-space:nowrap}
+.tab.on{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;border:none}
+
+.panel{display:none}
+.panel.on{display:block}
+
+.box{background:#111521;border:1px solid #23293d;border-radius:14px;padding:14px;margin-bottom:14px}
+.box h3{font-size:16px;margin-bottom:4px}
+.sub-hint{font-size:12px;color:#8e94a8;display:block;margin-bottom:10px}
+
+label{display:block;font-size:12px;color:#b4b8c8;font-weight:bold;margin-top:8px}
+input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #2e364f;background:#161b2b;color:#fff;margin:5px 0 10px;font-size:14px;outline:none}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border-radius:10px;font-weight:bold;font-size:13.5px;border:none;cursor:pointer;color:#fff}
+.btn-grad{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316)}
+.btn-dark{background:#181e30;border:1px solid #303954}
+.btn-danger{background:#2a1419;border:1px solid #5c232f;color:#fca5a5}
+.btn-sm{padding:7px 11px;font-size:11.5px;border-radius:8px}
+
+.notice{display:none;background:rgba(74,222,128,0.14);border:1px solid rgba(74,222,128,0.45);color:#4ade80;padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:bold;margin-bottom:12px}
+
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.stat-card{background:#111521;border:1px solid #23293d;border-radius:12px;padding:12px}
+.stat-card small{color:#8e94a8;font-size:11px;display:block}
+.stat-card b{font-size:20px;color:#fff;display:block;margin-top:3px}
+
+.movie-row{display:flex;gap:10px;align-items:center;background:#151a29;border:1px solid #252c42;border-radius:12px;padding:10px;margin-bottom:9px}
+.badge{display:inline-block;font-size:10px;font-weight:bold;padding:3px 7px;border-radius:6px;background:#1e263d;color:#60a5fa;margin-top:4px;margin-right:4px}
+.badge.rail{color:#f97316}
+
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.filter-bar select,.filter-bar input{flex:1;min-width:130px;margin:0;padding:9px 11px;font-size:13px}
+.evt-item{background:#151a29;border:1px solid #252c42;border-radius:11px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.evt-tag{display:inline-block;font-size:10px;font-weight:bold;padding:2px 7px;border-radius:5px;text-transform:uppercase;margin-bottom:4px}
+.evt-logins{background:rgba(59,130,246,0.18);color:#93c5fd}
+.evt-posts{background:rgba(168,85,247,0.2);color:#d8b4fe}
+.evt-watches{background:rgba(74,222,128,0.16);color:#86efac}
+.evt-downloads{background:rgba(249,115,22,0.2);color:#fdba74}
+.evt-meta{font-size:11px;color:#8e94a8;text-align:right;flex-shrink:0}
 </style>
 </head>
 <body>
 
-<div class="topbar" style="padding:10px 15px 0;">
-  <div class="logo" style="text-align:left;padding:0;"><b>GMH</b><small>IN AFRICA</small></div>
-  <a href="index.html" class="jump-btn">
-    <svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-    Jump to Live App
-  </a>
-</div>
-<div class="admin">ADMIN PANEL</div>
-<div class="line" style="margin:0 15px 10px;"></div>
-<div id="notice" class="notice" style="margin:0 15px 12px;">Firebase status ready.</div>
-
-<!-- DASHBOARD -->
-<div id="dash" class="page">
-  <h2>Dashboard</h2>
-  <div class="stat"><small>Total Movies</small><b id="stat-movies">2</b><span id="fb-status">Checking Firebase...</span></div>
-  <div class="stat"><small>Hero Spotlight</small><b id="stat-hero" style="font-size:15px;padding:5px 0;">Nandi Hills Hustle</b><span>Featured</span></div>
-  <div class="stat"><small>User Posts</small><b id="stat-user-posts">0</b><span>Community</span></div>
-  <div class="stat"><small>Online Watches &amp; DLs</small><b id="stat-watch-dl">0</b><span>Tracked</span></div>
-  <h3>Quick Actions</h3>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-    <a href="#post" class="btn add">
-      <svg class="icon-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      Post Movie
-    </a>
-    <a href="#tracker" class="btn edit">User Tracker</a>
-    <a href="index.html" class="btn edit">Open Live App</a>
+  <div class="topbar">
+    <a href="index.html" class="back-btn">&larr; GMH App</a>
+    <div class="logo"><b>GMH</b><small>ADMIN PANEL</small></div>
+    <button type="button" class="btn btn-grad btn-sm" onclick="publishAllToGMH()">Sync Live</button>
   </div>
-</div>
+  <div class="line"></div>
 
-<!-- MOVIES -->
-<div id="movies" class="page">
-  <h2>All Movies</h2>
-  <div id="admin-movie-list"></div>
-</div>
+  <div id="admin-notice" class="notice">Saved.</div>
 
-<!-- POST MOVIE -->
-<div id="post" class="page">
-  <h2>Post Movie from Gallery</h2>
-  <label>Movie Title</label>
-  <input id="p-title" placeholder="E.g., Rift Gold">
-  <div class="sug-row" id="title-suggestions">
-    <button type="button" class="sug-btn" onclick="applySuggestion('title', 'Rift Gold', this)">Rift Gold</button>
-    <button type="button" class="sug-btn" onclick="applySuggestion('title', 'Nairobi Shadows', this)">Nairobi Shadows</button>
-    <button type="button" class="sug-btn" onclick="applySuggestion('title', 'Coastline Hustle', this)">Coastline Hustle</button>
-    <button type="button" class="sug-btn" onclick="applySuggestion('title', 'Savanna Echoes', this)">Savanna Echoes</button>
+  <div class="stats-grid">
+    <div class="stat-card"><small>Catalog Titles</small><b id="stat-movies">0</b></div>
+    <div class="stat-card"><small>Tracked Events</small><b id="stat-events">0</b></div>
   </div>
 
-  <label>Genre &amp; Year</label>
-  <input id="p-meta" placeholder="Crime &bull; 2026">
-  <div class="sug-row" id="meta-suggestions">
-    <button type="button" class="sug-btn" onclick="applySuggestion('meta', 'Crime • Thriller • 2026', this)">Crime • Thriller • 2026</button>
-    <button type="button" class="sug-btn" onclick="applySuggestion('meta', 'Drama • 2026', this)">Drama • 2026</button>
-    <button type="button" class="sug-btn" onclick="applySuggestion('meta', 'Action • Adventure • 2026', this)">Action • Adventure • 2026</button>
-    <button type="button" class="sug-btn" onclick="applySuggestion('meta', 'Comedy • Romance • 2026', this)">Comedy • Romance • 2026</button>
+  <div class="tabs">
+    <button type="button" class="tab on" onclick="switchTab('catalog', this)">Catalog &amp; Hero</button>
+    <button type="button" class="tab" onclick="switchTab('tracker', this)">Tracker</button>
   </div>
 
-  <label>Spoken Language</label>
-  <input id="p-lang" value="English / Swahili" placeholder="E.g., Swahili, English, Luo, Kikuyu">
-  <div class="sug-row" id="lang-suggestions">
-    <button type="button" class="sug-btn pick" onclick="applySuggestion('lang', 'English / Swahili', this)">English / Swahili</button>
-    <button type="button" class="sug-btn" onclick="applySuggestion('lang', 'Swahili', this)">Swahili</button>
-    <button type="button" class="sug-btn" onclick="applySuggestion('lang', 'English', this)">English</button>
-    <button type="button" class="sug-btn" onclick="applySuggestion('lang', 'Swahili / Sheng', this)">Swahili / Sheng</button>
-    <button type="button" class="sug-btn" onclick="applySuggestion('lang', 'Luo', this)">Luo</button>
-    <button type="button" class="sug-btn" onclick="applySuggestion('lang', 'Kikuyu', this)">Kikuyu</button>
-    <button type="button" class="sug-btn" onclick="applySuggestion('lang', 'Maa', this)">Maa</button>
+  <!-- CATALOG & HERO TAB -->
+  <div id="panel-catalog" class="panel on">
+    <div class="box">
+      <h3>Hero Banner</h3>
+      <span class="sub-hint">Update the main feature banner shown at the top of GMH Home.</span>
+      <label>Hero Title</label>
+      <input id="adm-hero-title" class="field" placeholder="Nandi Hills Hustle">
+      <label>Hero Metadata</label>
+      <input id="adm-hero-meta" class="field" placeholder="Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya">
+      <button type="button" class="btn btn-grad" onclick="saveHeroSettings()">Update Hero</button>
+    </div>
+
+    <div class="box">
+      <h3>Add Movie to Catalog</h3>
+      <span class="sub-hint">Publish directly to Kenyan Movies or Trending Now in Kenya.</span>
+      <label>Movie Title</label>
+      <input id="adm-m-title" class="field" placeholder="E.g., Rift Valley Run">
+      <label>Genre &amp; Year</label>
+      <input id="adm-m-meta" class="field" placeholder="Action &bull; 2026">
+      <label>Spoken Language</label>
+      <input id="adm-m-lang" class="field" value="English / Swahili">
+      <label>Home Rail</label>
+      <select id="adm-m-rail" class="field">
+        <option value="kenyan">Kenyan Movies</option>
+        <option value="trending">Trending Now in Kenya</option>
+      </select>
+      <label>Poster Color</label>
+      <select id="adm-m-color" class="field">
+        <option value="c1">Deep Blue</option>
+        <option value="c2">Forest Green</option>
+        <option value="c3">Rust Brown</option>
+        <option value="c4">Violet</option>
+        <option value="c5">Berry</option>
+        <option value="c6">Amber</option>
+        <option value="c7">Teal</option>
+        <option value="c8">Burnt Orange</option>
+      </select>
+      <button type="button" class="btn btn-grad" onclick="addAdminMovie()">Add &amp; Publish Movie</button>
+    </div>
+
+    <div class="box">
+      <h3>Current Catalog</h3>
+      <span class="sub-hint">Promote any movie to Hero or remove it from the catalog.</span>
+      <div id="adm-movie-list"></div>
+    </div>
   </div>
 
-  <label>Movie Card Image (From Gallery)</label>
-  <div class="file-box">
-    <button type="button" class="gallery-pick-btn" onclick="triggerGalleryCardPick()">
-      <svg class="icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-      Gallery: Pick Movie Card Image
-    </button>
-    <input id="p-card-file" type="file" accept="image/*" style="display:none;">
-    <div id="p-card-name" class="file-name">No card image picked yet (will use poster color).</div>
-    <img id="p-card-preview" class="preview-img" alt="Movie card preview">
+  <!-- TRACKER TAB -->
+  <div id="panel-tracker" class="panel">
+    <div class="box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+        <h3>User Activity Tracker</h3>
+        <button type="button" class="btn btn-danger btn-sm" onclick="clearActivityLog()">Clear Log</button>
+      </div>
+      <span class="sub-hint">Filter logins, movie posts, watch sessions, and downloads by viewer or event type.</span>
+
+      <div class="filter-bar">
+        <select id="trk-type" class="field" onchange="renderTrackerList()">
+          <option value="all">All Events</option>
+          <option value="logins">Logins &amp; Sessions</option>
+          <option value="posts">Movie Posts</option>
+          <option value="watches">Watch Sessions</option>
+          <option value="downloads">Downloads</option>
+        </select>
+        <select id="trk-user" class="field" onchange="renderTrackerList()">
+          <option value="all">All Viewers</option>
+        </select>
+      </div>
+      <input id="trk-search" class="field" placeholder="Search title, viewer, or device..." oninput="renderTrackerList()">
+
+      <div id="trk-list" style="margin-top:8px;"></div>
+    </div>
   </div>
-
-  <label>Choose Video from Gallery</label>
-  <div class="file-box">
-    <input id="p-video-file" type="file" accept="video/*" style="margin:0;padding:6px;border:none;background:none;">
-    <div id="p-video-name" class="file-name">No gallery video selected yet.</div>
-    <video id="p-video-preview" class="preview-vid" controls playsinline></video>
-  </div>
-
-  <label>Home Rail</label>
-  <select id="p-rail">
-    <option value="kenyan">Kenyan Movies</option>
-    <option value="trending">Trending Now in Kenya</option>
-  </select>
-  <label>Poster Style (Fallback if no card image)</label>
-  <select id="p-color">
-    <option value="c1">Deep Blue</option>
-    <option value="c2">Forest Green</option>
-    <option value="c3">Rust Brown</option>
-    <option value="c4">Violet</option>
-    <option value="c5">Berry</option>
-    <option value="c6">Amber</option>
-    <option value="c7">Teal</option>
-    <option value="c8">Burnt Orange</option>
-  </select>
-  <label>Set as Hero Spotlight?</label>
-  <select id="p-hero">
-    <option value="no">No, add to rail</option>
-    <option value="yes">Yes, feature in Hero</option>
-  </select>
-  <button id="publish-btn" class="btn add" onclick="postMovie()">Publish to Firebase</button>
-</div>
-
-<!-- USER TRACKER SCREEN -->
-<div id="tracker" class="page">
-  <h2>User Activity &amp; Login Tracker</h2>
-  <div id="tracker-tabs">
-    <span class="chip on" onclick="setTrackerTab('all', this)">All Activity</span>
-    <span class="chip" onclick="setTrackerTab('posts', this)">User Posts</span>
-    <span class="chip" onclick="setTrackerTab('watches', this)">Watched Online</span>
-    <span class="chip" onclick="setTrackerTab('downloads', this)">Downloads</span>
-    <span class="chip" onclick="setTrackerTab('logins', this)">Login Info</span>
-  </div>
-  <div id="tracker-feed"></div>
-</div>
-
-<!-- USERS -->
-<div id="users" class="page">
-  <h2>Team &amp; Viewers</h2>
-  <div class="user"><div class="avatar">H</div><div><b>Holmes</b><br><small style="color:#888">Admin &bull; Kenya</small></div></div>
-  <div class="user"><div class="avatar">G</div><div><b>GMH Studio</b><br><small style="color:#888">Content Manager</small></div></div>
-</div>
-
-<!-- FIXED BOTTOM BAR -->
-<nav class="nav">
-  <a href="#dash">
-    <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
-    <span>Dash</span>
-  </a>
-  <a href="#movies">
-    <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
-    <span>Movies</span>
-  </a>
-  <a href="#post">
-    <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-    <span>Post</span>
-  </a>
-  <a href="#tracker">
-    <svg class="icon" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-    <span>Tracker</span>
-  </a>
-  <a href="#users">
-    <svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-    <span>Users</span>
-  </a>
-</nav>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script>
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyAPr5ltkRoJTmTgTyZD2koRqfvTeLViszU",
@@ -229,632 +166,281 @@ const FIREBASE_CONFIG = {
 
 const DB_PATH = "gmh_live_stream_state";
 const ACTIVITY_DB_PATH = "gmh_user_activity_v1";
-const LOCAL_VIDEOS_KEY = "gmh_gallery_videos_v1";
-const VIDEO_DB_NAME = "GMH_VideoStoreDB";
-const VIDEO_STORE_NAME = "videos";
-const CARD_DB_NAME = "GMH_CardStoreDB";
-const CARD_STORE_NAME = "card_images";
 
-const DEFAULT_ADMIN_DATA = {
+const DEFAULT_MOVIES = [
+  { id: "m1", title: "Nandi Hills Hustle", meta: "Crime &bull; Drama &bull; 2024", language: "English / Swahili", rail: "kenyan", color: "c1" },
+  { id: "m2", title: "Nairobi Nights", meta: "Crime &bull; Thriller &bull; 2024", language: "Swahili / Sheng", rail: "kenyan", color: "c1" },
+  { id: "m3", title: "Safari Dreams", meta: "Adventure &bull; 2023", language: "English", rail: "kenyan", color: "c7" },
+  { id: "m4", title: "Maasai Warrior", meta: "Action &bull; 2023", language: "Maa / Swahili", rail: "trending", color: "c5" },
+  { id: "m5", title: "Shamba Secrets", meta: "Mystery &bull; 2024", language: "Swahili", rail: "trending", color: "c2" }
+];
+
+let dbInstance = null;
+let stateData = {
+  heroMovieId: "m1",
   heroTitle: "Nandi Hills Hustle",
-  heroMeta: "Crime • Drama • 2024 • 1h 52m • Kenya",
-  heroCardImageUrl: "",
-  movies: [
-    { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • 2024", language: "English / Swahili", rail: "kenyan", color: "c1" },
-    { id: "m2", title: "Nairobi Nights", meta: "Crime • 2024", language: "Swahili / Sheng", rail: "trending", color: "c2" }
-  ]
+  heroMeta: "Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya",
+  movies: DEFAULT_MOVIES.slice()
 };
 
-let selectedGalleryFile = null;
-let selectedPreviewUrl = "";
-let selectedCardImageFile = null;
-let selectedCardPreviewUrl = "";
-let localCardImageUrls = {};
-let editingMovieId = "";
-let activeTrackerTab = "all";
+let activityData = { logins: [], posts: [], watches: [], downloads: [] };
 
-let activityData = (() => {
-  try {
-    const raw = JSON.parse(localStorage.getItem(ACTIVITY_DB_PATH));
-    if (raw && typeof raw === "object") {
-      return {
-        logins: Array.isArray(raw.logins) ? raw.logins : [],
-        posts: Array.isArray(raw.posts) ? raw.posts : [],
-        watches: Array.isArray(raw.watches) ? raw.watches : [],
-        downloads: Array.isArray(raw.downloads) ? raw.downloads : []
-      };
-    }
-  } catch (e) {}
-  return { logins: [], posts: [], watches: [], downloads: [] };
-})();
-
-function setTrackerTab(tab, el) {
-  activeTrackerTab = tab;
-  document.querySelectorAll("#tracker-tabs .chip").forEach(c => c.classList.remove("on"));
-  if (el) el.classList.add("on");
-  renderTrackerFeed();
+function showNotice(msg) {
+  const el = document.getElementById("admin-notice");
+  if (!el) return;
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window.__admTimer);
+  window.__admTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
 }
 
-function renderTrackerFeed() {
-  const feedEl = document.getElementById("tracker-feed");
-  const postsStat = document.getElementById("stat-user-posts");
-  const watchDlStat = document.getElementById("stat-watch-dl");
+function switchTab(tabName, btnEl) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("on"));
+  if (btnEl) btnEl.classList.add("on");
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("on"));
+  const target = document.getElementById("panel-" + tabName);
+  if (target) target.classList.add("on");
+  if (tabName === "tracker") renderTrackerList();
+}
 
-  const posts = activityData.posts || [];
-  const watches = activityData.watches || [];
-  const downloads = activityData.downloads || [];
-  const logins = activityData.logins || [];
+function normalizeMovies(raw) {
+  if (Array.isArray(raw)) return raw.filter(Boolean);
+  if (raw && typeof raw === "object") return Object.values(raw).filter(Boolean);
+  return DEFAULT_MOVIES.slice();
+}
 
-  if (postsStat) postsStat.textContent = posts.length;
-  if (watchDlStat) watchDlStat.textContent = watches.length + downloads.length;
-  if (!feedEl) return;
-
-  const tagged = [];
-  if (activeTrackerTab === "all" || activeTrackerTab === "posts") {
-    posts.forEach(e => tagged.push(Object.assign({}, e, { kind: "User Post" })));
+function persistState(msg) {
+  try { localStorage.setItem(DB_PATH, JSON.stringify(stateData)); } catch (e) {}
+  if (dbInstance) {
+    dbInstance.ref(DB_PATH).set(stateData).catch(() => {});
   }
-  if (activeTrackerTab === "all" || activeTrackerTab === "watches") {
-    watches.forEach(e => tagged.push(Object.assign({}, e, { kind: "Watched Online" })));
-  }
-  if (activeTrackerTab === "all" || activeTrackerTab === "downloads") {
-    downloads.forEach(e => tagged.push(Object.assign({}, e, { kind: "Download" })));
-  }
-  if (activeTrackerTab === "all" || activeTrackerTab === "logins") {
-    logins.forEach(e => tagged.push(Object.assign({}, e, { kind: "Login Info" })));
-  }
+  renderAdminUI();
+  if (msg) showNotice(msg);
+}
 
-  tagged.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+function saveHeroSettings() {
+  const t = document.getElementById("adm-hero-title")?.value.trim();
+  const m = document.getElementById("adm-hero-meta")?.value.trim();
+  if (t) stateData.heroTitle = t;
+  if (m) stateData.heroMeta = m;
+  persistState("Hero banner updated and synced.");
+}
 
-  if (!tagged.length) {
-    feedEl.innerHTML = `<div class="box"><small style="color:#888">No user activity recorded yet. Open the live app or post a movie from Profile to log events.</small></div>`;
+function setHeroFromMovie(id) {
+  const found = stateData.movies.find(m => m.id === id);
+  if (!found) return;
+  stateData.heroMovieId = found.id;
+  stateData.heroTitle = found.title;
+  stateData.heroMeta = (found.meta || "Drama &bull; 2025") + " &bull; Kenya";
+  persistState('"' + found.title + '" set as Hero banner.');
+}
+
+function addAdminMovie() {
+  const titleEl = document.getElementById("adm-m-title");
+  const metaEl = document.getElementById("adm-m-meta");
+  const langEl = document.getElementById("adm-m-lang");
+  const railEl = document.getElementById("adm-m-rail");
+  const colorEl = document.getElementById("adm-m-color");
+
+  const title = titleEl?.value.trim() || "";
+  if (!title) {
+    showNotice("Please enter a movie title.");
+    titleEl?.focus();
     return;
   }
 
-  feedEl.innerHTML = tagged.map(e => `
-    <div class="evt-row">
+  const newMovie = {
+    id: "adm_" + Date.now(),
+    title,
+    meta: metaEl?.value.trim() || "Drama &bull; 2026",
+    language: langEl?.value.trim() || "English / Swahili",
+    rail: railEl?.value || "kenyan",
+    color: colorEl?.value || "c1",
+    postedBy: "Admin"
+  };
+
+  stateData.movies = [newMovie].concat(stateData.movies);
+  if (titleEl) titleEl.value = "";
+  if (metaEl) metaEl.value = "";
+  persistState('Published "' + title + '" to GMH.');
+}
+
+function removeAdminMovie(id) {
+  stateData.movies = stateData.movies.filter(m => m.id !== id);
+  persistState("Removed movie from catalog.");
+}
+
+function publishAllToGMH() {
+  saveHeroSettings();
+  persistState("All catalog changes synced to GMH.");
+}
+
+function renderAdminUI() {
+  const heroTitleInp = document.getElementById("adm-hero-title");
+  const heroMetaInp = document.getElementById("adm-hero-meta");
+  if (heroTitleInp && document.activeElement !== heroTitleInp) heroTitleInp.value = stateData.heroTitle || "";
+  if (heroMetaInp && document.activeElement !== heroMetaInp) heroMetaInp.value = stateData.heroMeta || "";
+
+  const listEl = document.getElementById("adm-movie-list");
+  if (listEl) {
+    if (!stateData.movies.length) {
+      listEl.innerHTML = '<small style="color:#888">No movies in catalog yet.</small>';
+    } else {
+      listEl.innerHTML = stateData.movies.map(m => `
+        <div class="movie-row">
+          <div style="flex:1;min-width:0">
+            <b style="font-size:14px;">${m.title}</b><br>
+            <small style="color:#8e94a8;font-size:11.5px;">${m.meta || ""} &bull; ${m.language || "English / Swahili"}</small><br>
+            <span class="badge rail">${m.rail === "trending" ? "Trending" : "Kenyan Movies"}</span>
+            ${m.postedBy ? `<span class="badge">By ${m.postedBy}</span>` : ""}
+          </div>
+          <button type="button" class="btn btn-dark btn-sm" onclick="setHeroFromMovie('${m.id}')">Hero</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="removeAdminMovie('${m.id}')">Delete</button>
+        </div>
+      `).join("");
+    }
+  }
+
+  const totalEvents =
+    (activityData.logins?.length || 0) +
+    (activityData.posts?.length || 0) +
+    (activityData.watches?.length || 0) +
+    (activityData.downloads?.length || 0);
+
+  const statMovies = document.getElementById("stat-movies");
+  const statEvents = document.getElementById("stat-events");
+  if (statMovies) statMovies.textContent = String(stateData.movies.length);
+  if (statEvents) statEvents.textContent = String(totalEvents);
+}
+
+function getAllEvents() {
+  const categories = ["logins", "posts", "watches", "downloads"];
+  const all = [];
+  categories.forEach(cat => {
+    const arr = Array.isArray(activityData[cat]) ? activityData[cat] : [];
+    arr.forEach(ev => {
+      all.push(Object.assign({}, ev, { category: cat }));
+    });
+  });
+  return all.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+}
+
+function populateViewerFilter(allEvents) {
+  const sel = document.getElementById("trk-user");
+  if (!sel) return;
+  const current = sel.value || "all";
+  const names = Array.from(new Set(allEvents.map(e => e.userName).filter(Boolean)));
+  sel.innerHTML = '<option value="all">All Viewers</option>' +
+    names.map(n => `<option value="${n.replace(/"/g, "&quot;")}">${n}</option>`).join("");
+  if (Array.from(sel.options).some(o => o.value === current)) {
+    sel.value = current;
+  }
+}
+
+function renderTrackerList() {
+  const allEvents = getAllEvents();
+  populateViewerFilter(allEvents);
+
+  const typeFilter = document.getElementById("trk-type")?.value || "all";
+  const userFilter = document.getElementById("trk-user")?.value || "all";
+  const searchQ = (document.getElementById("trk-search")?.value || "").trim().toLowerCase();
+  const listEl = document.getElementById("trk-list");
+  if (!listEl) return;
+
+  const filtered = allEvents.filter(ev => {
+    const matchesType = typeFilter === "all" || ev.category === typeFilter;
+    const matchesUser = userFilter === "all" || ev.userName === userFilter;
+    const hay = ((ev.userName || "") + " " + (ev.detail || "") + " " + (ev.device || "")).toLowerCase();
+    const matchesSearch = !searchQ || hay.includes(searchQ);
+    return matchesType && matchesUser && matchesSearch;
+  });
+
+  if (!filtered.length) {
+    listEl.innerHTML = '<small style="color:#888;display:block;padding:8px 0;">No tracked activity matches your current filter.</small>';
+    return;
+  }
+
+  const labelMap = {
+    logins: "Login / Session",
+    posts: "Movie Post",
+    watches: "Watch",
+    downloads: "Download"
+  };
+
+  listEl.innerHTML = filtered.slice(0, 60).map(ev => `
+    <div class="evt-item">
       <div style="flex:1;min-width:0">
-        <b>${e.userName || "Viewer"}</b> <small style="color:#888">&bull; ${e.device || "Device"} &bull; ${e.time || ""}</small><br>
-        <span style="font-size:13px;color:#e5e7eb;">${e.detail || ""}</span>
+        <span class="evt-tag evt-${ev.category}">${labelMap[ev.category] || ev.category}</span><br>
+        <b style="font-size:13px;">${ev.userName || "Viewer"}</b>
+        <span style="font-size:12.5px;color:#d1d5db;"> &mdash; ${ev.detail || ""}</span>
       </div>
-      <span class="evt-badge">${e.kind}</span>
+      <div class="evt-meta">
+        <div>${ev.time || ""}</div>
+        <div>${ev.device || ""}</div>
+      </div>
     </div>
   `).join("");
 }
 
-function triggerGalleryCardPick() {
-  const cardInput = document.getElementById("p-card-file");
-  if (cardInput) cardInput.click();
-}
-
-function applySuggestion(field, value, btnEl) {
-  const map = { title: "p-title", meta: "p-meta", lang: "p-lang" };
-  const inputEl = document.getElementById(map[field]);
-  if (inputEl) inputEl.value = value;
-  if (btnEl && btnEl.parentElement) {
-    btnEl.parentElement.querySelectorAll(".sug-btn").forEach(b => b.classList.remove("pick"));
-    btnEl.classList.add("pick");
+function clearActivityLog() {
+  activityData = { logins: [], posts: [], watches: [], downloads: [] };
+  try { localStorage.setItem(ACTIVITY_DB_PATH, JSON.stringify(activityData)); } catch (e) {}
+  if (dbInstance) {
+    dbInstance.ref(ACTIVITY_DB_PATH).set(activityData).catch(() => {});
   }
+  renderAdminUI();
+  renderTrackerList();
+  showNotice("Activity log cleared.");
 }
 
-function openVideoStore() {
-  return new Promise((resolve, reject) => {
-    if (!("indexedDB" in window)) {
-      reject(new Error("IndexedDB unavailable"));
-      return;
-    }
-    const req = indexedDB.open(VIDEO_DB_NAME, 1);
-    req.onupgradeneeded = function(ev) {
-      const db = ev.target.result;
-      if (!db.objectStoreNames.contains(VIDEO_STORE_NAME)) {
-        db.createObjectStore(VIDEO_STORE_NAME, { keyPath: "id" });
-      }
-    };
-    req.onsuccess = function(ev) { resolve(ev.target.result); };
-    req.onerror = function(ev) { reject(ev.target.error); };
-  });
-}
-
-function openCardImageStore() {
-  return new Promise((resolve, reject) => {
-    if (!("indexedDB" in window)) {
-      reject(new Error("IndexedDB unavailable"));
-      return;
-    }
-    const req = indexedDB.open(CARD_DB_NAME, 1);
-    req.onupgradeneeded = function(ev) {
-      const db = ev.target.result;
-      if (!db.objectStoreNames.contains(CARD_STORE_NAME)) {
-        db.createObjectStore(CARD_STORE_NAME, { keyPath: "id" });
-      }
-    };
-    req.onsuccess = function(ev) { resolve(ev.target.result); };
-    req.onerror = function(ev) { reject(ev.target.error); };
-  });
-}
-
-function saveVideoBlob(id, file) {
-  if (!id || !file) return Promise.resolve(false);
-  return openVideoStore().then(db => new Promise((resolve, reject) => {
-    const tx = db.transaction(VIDEO_STORE_NAME, "readwrite");
-    const store = tx.objectStore(VIDEO_STORE_NAME);
-    const req = store.put({ id, blob: file, name: file.name, type: file.type || "video/mp4" });
-    req.onsuccess = function() { resolve(true); };
-    req.onerror = function() { reject(req.error); };
-  })).catch(() => false);
-}
-
-function removeVideoBlob(id) {
-  if (!id) return Promise.resolve();
-  return openVideoStore().then(db => new Promise((resolve) => {
-    const tx = db.transaction(VIDEO_STORE_NAME, "readwrite");
-    const req = tx.objectStore(VIDEO_STORE_NAME).delete(id);
-    req.onsuccess = function() { resolve(); };
-    req.onerror = function() { resolve(); };
-  })).catch(() => {});
-}
-
-function saveCardImageBlob(id, file) {
-  if (!id || !file) return Promise.resolve(false);
-  return openCardImageStore().then(db => new Promise((resolve, reject) => {
-    const tx = db.transaction(CARD_STORE_NAME, "readwrite");
-    const req = tx.objectStore(CARD_STORE_NAME).put({ id, blob: file, name: file.name, type: file.type || "image/jpeg" });
-    req.onsuccess = function() { resolve(true); };
-    req.onerror = function() { reject(req.error); };
-  })).catch(() => false);
-}
-
-function removeCardImageBlob(id) {
-  if (!id) return Promise.resolve();
-  return openCardImageStore().then(db => new Promise((resolve) => {
-    const tx = db.transaction(CARD_STORE_NAME, "readwrite");
-    const req = tx.objectStore(CARD_STORE_NAME).delete(id);
-    req.onsuccess = function() { resolve(); };
-    req.onerror = function() { resolve(); };
-  })).catch(() => {});
-}
-
-async function uploadMediaToCloud(file, storagePath, onProgress) {
-  if (!firebaseReady || !firebase.storage || !file) return "";
+(function initAdmin() {
   try {
-    const safeName = (file.name || "file").replace(/[^\w.\-]+/g, "_");
-    const ref = firebase.storage().ref(storagePath + "_" + safeName);
-    const task = ref.put(file);
-    return await new Promise((resolve) => {
-      task.on("state_changed", snap => {
-        if (onProgress && snap.totalBytes > 0) {
-          const pct = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
-          onProgress(pct);
-        }
-      }, () => resolve(""), async () => {
-        try {
-          const url = await task.snapshot.ref.getDownloadURL();
-          resolve(url || "");
-        } catch (e) {
-          resolve("");
-        }
+    const cachedState = JSON.parse(localStorage.getItem(DB_PATH));
+    if (cachedState && typeof cachedState === "object") {
+      stateData = Object.assign({}, stateData, cachedState, {
+        movies: normalizeMovies(cachedState.movies)
       });
-    });
-  } catch (e) {
-    return "";
-  }
-}
-
-async function hydrateAdminCardImages(movies) {
-  if (!Array.isArray(movies) || !movies.length) return;
-  try {
-    const db = await openCardImageStore();
-    await Promise.all(movies.map(m => new Promise(resolve => {
-      if (!m || !m.id || m.cardImageUrl || localCardImageUrls[m.id]) return resolve();
-      const tx = db.transaction(CARD_STORE_NAME, "readonly");
-      const req = tx.objectStore(CARD_STORE_NAME).get(m.id);
-      req.onsuccess = function() {
-        if (req.result && req.result.blob) {
-          localCardImageUrls[m.id] = URL.createObjectURL(req.result.blob);
-        }
-        resolve();
-      };
-      req.onerror = function() { resolve(); };
-    })));
-  } catch (e) {}
-}
-
-function normalizeMovies(rawMovies) {
-  if (Array.isArray(rawMovies)) return rawMovies.filter(Boolean);
-  if (rawMovies && typeof rawMovies === "object") return Object.values(rawMovies).filter(Boolean);
-  return [];
-}
-
-function hasRealFirebaseConfig(cfg) {
-  return Boolean(
-    cfg &&
-    cfg.apiKey && !cfg.apiKey.startsWith("YOUR_") &&
-    cfg.databaseURL && !cfg.databaseURL.includes("YOUR_PROJECT_ID")
-  );
-}
-
-function loadLocalVideoMap() {
-  try {
-    return JSON.parse(localStorage.getItem(LOCAL_VIDEOS_KEY)) || {};
-  } catch (e) {
-    return {};
-  }
-}
-
-function saveLocalVideoMap(map) {
-  try {
-    localStorage.setItem(LOCAL_VIDEOS_KEY, JSON.stringify(map));
-  } catch (e) {}
-}
-
-let adminData = (() => {
-  try {
-    const cached = JSON.parse(localStorage.getItem(DB_PATH));
-    if (cached && typeof cached === "object") {
-      return {
-        heroTitle: cached.heroTitle || DEFAULT_ADMIN_DATA.heroTitle,
-        heroMeta: cached.heroMeta || DEFAULT_ADMIN_DATA.heroMeta,
-        heroMovieId: cached.heroMovieId || "",
-        heroCardImageUrl: cached.heroCardImageUrl || "",
-        movies: normalizeMovies(cached.movies)
-      };
+    }
+    const cachedAct = JSON.parse(localStorage.getItem(ACTIVITY_DB_PATH));
+    if (cachedAct && typeof cachedAct === "object") {
+      activityData = Object.assign({}, activityData, cachedAct);
     }
   } catch (e) {}
-  return Object.assign({}, DEFAULT_ADMIN_DATA, { movies: DEFAULT_ADMIN_DATA.movies.slice() });
-})();
 
-let dbRef = null;
-let firebaseReady = false;
+  renderAdminUI();
+  renderTrackerList();
 
-(function bindGalleryPickers() {
-  const fileInput = document.getElementById("p-video-file");
-  const nameEl = document.getElementById("p-video-name");
-  const previewEl = document.getElementById("p-video-preview");
-  if (fileInput) {
-    fileInput.addEventListener("change", function() {
-      const file = fileInput.files && fileInput.files[0];
-      if (!file) {
-        selectedGalleryFile = null;
-        if (nameEl) nameEl.textContent = "No gallery video selected yet.";
-        if (previewEl) { previewEl.style.display = "none"; previewEl.removeAttribute("src"); }
-        return;
-      }
-      selectedGalleryFile = file;
-      if (selectedPreviewUrl) URL.revokeObjectURL(selectedPreviewUrl);
-      selectedPreviewUrl = URL.createObjectURL(file);
-      if (nameEl) nameEl.textContent = "Selected: " + file.name + " (" + Math.max(1, Math.round(file.size / 1048576)) + " MB)";
-      if (previewEl) {
-        previewEl.src = selectedPreviewUrl;
-        previewEl.style.display = "block";
-      }
-    });
-  }
-
-  const cardInput = document.getElementById("p-card-file");
-  const cardNameEl = document.getElementById("p-card-name");
-  const cardPreviewEl = document.getElementById("p-card-preview");
-  if (cardInput) {
-    cardInput.addEventListener("change", function() {
-      const file = cardInput.files && cardInput.files[0];
-      if (!file) {
-        selectedCardImageFile = null;
-        if (cardNameEl) cardNameEl.textContent = "No card image picked yet (will use poster color).";
-        if (cardPreviewEl) { cardPreviewEl.style.display = "none"; cardPreviewEl.removeAttribute("src"); }
-        return;
-      }
-      selectedCardImageFile = file;
-      if (selectedCardPreviewUrl) URL.revokeObjectURL(selectedCardPreviewUrl);
-      selectedCardPreviewUrl = URL.createObjectURL(file);
-      if (cardNameEl) cardNameEl.textContent = "Card image picked: " + file.name;
-      if (cardPreviewEl) {
-        cardPreviewEl.src = selectedCardPreviewUrl;
-        cardPreviewEl.style.display = "block";
-      }
-    });
-  }
-})();
-
-function setStatusText(text, isError) {
-  const el = document.getElementById("fb-status");
-  if (!el) return;
-  el.textContent = text;
-  el.style.color = isError ? "#f87171" : "#4ade80";
-}
-
-function showNotice(msg) {
-  const n = document.getElementById("notice");
-  if (!n) return;
-  n.textContent = msg;
-  n.style.display = "block";
-  clearTimeout(window.__gmhNoticeTimer);
-  window.__gmhNoticeTimer = setTimeout(() => { n.style.display = "none"; }, 3200);
-}
-
-function saveToCloud(msg) {
-  localStorage.setItem(DB_PATH, JSON.stringify(adminData));
-  renderAdminMovies();
-
-  if (!firebaseReady || !dbRef) {
-    showNotice(msg + " (Saved locally)");
-    return;
-  }
-
-  dbRef.set(adminData)
-    .then(() => {
-      setStatusText("Firebase Connected", false);
-      showNotice(msg);
-    })
-    .catch(err => {
-      setStatusText("Firebase Rule/Net Issue", true);
-      showNotice("Saved locally. Firebase error: " + (err && err.message ? err.message : "check rules"));
-    });
-}
-
-async function postMovie() {
-  const titleEl = document.getElementById("p-title");
-  const metaEl = document.getElementById("p-meta");
-  const langEl = document.getElementById("p-lang");
-  const pubBtn = document.getElementById("publish-btn");
-  const title = titleEl.value.trim();
-  if (!title) {
-    showNotice("Enter a movie title first.");
-    return;
-  }
-
-  if (pubBtn) { pubBtn.disabled = true; pubBtn.textContent = "Publishing..."; }
-
-  const meta = metaEl.value.trim() || "Drama • 2026";
-  const language = (langEl && langEl.value.trim()) || "English / Swahili";
-  const rail = document.getElementById("p-rail").value;
-  const color = document.getElementById("p-color").value;
-  const setHero = document.getElementById("p-hero").value === "yes";
-  const movieId = "m_" + Date.now();
-  const fileToSave = selectedGalleryFile;
-  const cardFileToSave = selectedCardImageFile;
-
-  let cloudCardUrl = "";
-  let cloudVideoUrl = "";
-
-  if (cardFileToSave) {
-    await saveCardImageBlob(movieId, cardFileToSave);
-    localCardImageUrls[movieId] = URL.createObjectURL(cardFileToSave);
-    showNotice("Uploading card image to cloud...");
-    cloudCardUrl = await uploadMediaToCloud(cardFileToSave, "gmh_cards/" + movieId);
-  }
-
-  if (fileToSave) {
-    await saveVideoBlob(movieId, fileToSave);
-    if (setHero) {
-      await saveVideoBlob("hero", fileToSave);
-    }
-    const blobUrl = URL.createObjectURL(fileToSave);
-    const vMap = loadLocalVideoMap();
-    vMap[movieId] = { url: blobUrl, name: fileToSave.name };
-    if (setHero) {
-      vMap.hero = { url: blobUrl, name: fileToSave.name };
-    }
-    saveLocalVideoMap(vMap);
-
-    cloudVideoUrl = await uploadMediaToCloud(fileToSave, "gmh_videos/" + movieId, pct => {
-      if (pubBtn) pubBtn.textContent = "Uploading " + pct + "%...";
-    });
-  }
-
-  const movieEntry = {
-    id: movieId,
-    title,
-    meta,
-    language,
-    rail,
-    color,
-    cardImageName: cardFileToSave ? cardFileToSave.name : "",
-    cardImageUrl: cloudCardUrl,
-    videoName: fileToSave ? fileToSave.name : "",
-    videoUrl: cloudVideoUrl
-  };
-
-  adminData.movies.unshift(movieEntry);
-  if (setHero) {
-    adminData.heroTitle = title;
-    adminData.heroMeta = meta + " • " + language + " • Kenya";
-    adminData.heroMovieId = movieId;
-    adminData.heroCardImageUrl = cloudCardUrl;
-  }
-
-  titleEl.value = "";
-  metaEl.value = "";
-  if (langEl) langEl.value = "English / Swahili";
-  selectedGalleryFile = null;
-  selectedCardImageFile = null;
-  const fileInput = document.getElementById("p-video-file");
-  const nameEl = document.getElementById("p-video-name");
-  const previewEl = document.getElementById("p-video-preview");
-  const cardInput = document.getElementById("p-card-file");
-  const cardNameEl = document.getElementById("p-card-name");
-  const cardPreviewEl = document.getElementById("p-card-preview");
-  if (fileInput) fileInput.value = "";
-  if (nameEl) nameEl.textContent = "No gallery video selected yet.";
-  if (previewEl) { previewEl.style.display = "none"; previewEl.removeAttribute("src"); }
-  if (cardInput) cardInput.value = "";
-  if (cardNameEl) cardNameEl.textContent = "No card image picked yet (will use poster color).";
-  if (cardPreviewEl) { cardPreviewEl.style.display = "none"; cardPreviewEl.removeAttribute("src"); }
-  if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = "Publish to Firebase"; }
-
-  const syncTag = (cloudCardUrl || cloudVideoUrl) ? " + Cloud Storage" : "";
-  saveToCloud('Published "' + title + '"' + syncTag + ' to live stream.');
-}
-
-function toggleMovieRail(id) {
-  const found = adminData.movies.find(m => m.id === id);
-  if (!found) return;
-  found.rail = found.rail === "trending" ? "kenyan" : "trending";
-  const label = found.rail === "trending" ? "Trending Now in Kenya" : "Kenyan Movies";
-  saveToCloud('Moved "' + found.title + '" to ' + label + '.');
-}
-
-function openInlineEdit(id) {
-  editingMovieId = editingMovieId === id ? "" : id;
-  renderAdminMovies();
-}
-
-function saveInlineEdit(id) {
-  const found = adminData.movies.find(m => m.id === id);
-  if (!found) return;
-  const titleInput = document.getElementById("edit-title-" + id);
-  const metaInput = document.getElementById("edit-meta-" + id);
-  const langInput = document.getElementById("edit-lang-" + id);
-  const trimmedTitle = titleInput ? titleInput.value.trim() : "";
-  if (!trimmedTitle) {
-    showNotice("Movie title cannot be empty.");
-    return;
-  }
-
-  found.title = trimmedTitle;
-  found.meta = (metaInput ? metaInput.value.trim() : "") || "Drama • 2026";
-  found.language = (langInput ? langInput.value.trim() : "") || "English / Swahili";
-
-  if (adminData.heroMovieId === id || adminData.heroTitle === found.title) {
-    adminData.heroTitle = found.title;
-    adminData.heroMeta = found.meta + (found.language ? " • " + found.language : "") + " • Kenya";
-  }
-
-  editingMovieId = "";
-  saveToCloud('Updated "' + found.title + '".');
-}
-
-async function makeHero(id) {
-  const found = adminData.movies.find(m => m.id === id);
-  if (!found) return;
-  adminData.heroTitle = found.title;
-  adminData.heroMeta = found.meta + (found.language ? " • " + found.language : "") + " • Kenya";
-  adminData.heroMovieId = found.id;
-  adminData.heroCardImageUrl = found.cardImageUrl || "";
-
-  const vMap = loadLocalVideoMap();
-  if (vMap[id]) {
-    vMap.hero = vMap[id];
-    saveLocalVideoMap(vMap);
-  }
-
-  saveToCloud('Set "' + found.title + '" as Hero spotlight.');
-}
-
-async function deleteAdminMovie(id) {
-  if (editingMovieId === id) editingMovieId = "";
-  adminData.movies = adminData.movies.filter(m => m.id !== id);
-  await removeVideoBlob(id);
-  await removeCardImageBlob(id);
-  if (localCardImageUrls[id]) {
-    URL.revokeObjectURL(localCardImageUrls[id]);
-    delete localCardImageUrls[id];
-  }
-  const vMap = loadLocalVideoMap();
-  if (vMap[id]) {
-    delete vMap[id];
-    saveLocalVideoMap(vMap);
-  }
-  saveToCloud("Removed movie from catalog.");
-}
-
-function escapeAttr(str) {
-  return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-}
-
-function renderAdminMovies() {
-  const list = normalizeMovies(adminData.movies);
-  const vMap = loadLocalVideoMap();
-  document.getElementById("stat-movies").textContent = list.length;
-  document.getElementById("stat-hero").textContent = adminData.heroTitle || "Nandi Hills Hustle";
-  document.getElementById("admin-movie-list").innerHTML = list.map(m => {
-    const hasVid = Boolean(vMap[m.id] || m.videoName || m.videoUrl);
-    const cardImgUrl = m.cardImageUrl || localCardImageUrls[m.id] || "";
-    const posterInner = cardImgUrl
-      ? `<img src="${cardImgUrl}" alt="${m.title}"><span>${m.title}</span>`
-      : `<span>${m.title}</span>`;
-    const byTag = m.postedBy ? " • By " + m.postedBy : "";
-    const langTag = m.language ? " • " + m.language : "";
-    const railLabel = m.rail === "trending" ? "Trending" : "Kenyan Movies";
-    const isEditing = editingMovieId === m.id;
-    const editorHtml = isEditing ? `
-      <div class="inline-edit-panel">
-        <label>Title</label>
-        <input id="edit-title-${m.id}" value="${escapeAttr(m.title)}">
-        <label>Genre &amp; Year</label>
-        <input id="edit-meta-${m.id}" value="${escapeAttr(m.meta || "")}">
-        <label>Spoken Language</label>
-        <input id="edit-lang-${m.id}" value="${escapeAttr(m.language || "English / Swahili")}">
-        <div class="act-group">
-          <button type="button" class="btn add" onclick="saveInlineEdit('${m.id}')">Save Changes</button>
-          <button type="button" class="btn edit" onclick="openInlineEdit('${m.id}')">Cancel</button>
-        </div>
-      </div>
-    ` : "";
-
-    return `
-      <div class="box">
-        <div class="poster ${m.color || 'c1'}">${posterInner}</div>
-        <div style="flex:1;min-width:160px"><b>${m.title}</b><br><small style="color:#888">${m.meta}${langTag} • ${railLabel}${byTag}${hasVid ? " • Video Ready" : ""}</small></div>
-        <div class="act-group">
-          <button class="btn edit" onclick="toggleMovieRail('${m.id}')">Rail: ${m.rail === "trending" ? "Kenyan" : "Trending"}</button>
-          <button class="btn edit" onclick="openInlineEdit('${m.id}')">${isEditing ? "Close" : "Edit"}</button>
-          <button class="btn edit" onclick="makeHero('${m.id}')">Hero</button>
-          <button class="btn del" onclick="deleteAdminMovie('${m.id}')">Delete</button>
-        </div>
-        ${editorHtml}
-      </div>
-    `;
-  }).join("");
-}
-
-(function initFirebaseAdmin() {
-  renderTrackerFeed();
-  hydrateAdminCardImages(adminData.movies).then(() => renderAdminMovies());
-  if (!hasRealFirebaseConfig(FIREBASE_CONFIG)) {
-    setStatusText("Local Only (Set Keys)", true);
-    return;
-  }
+  if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith("YOUR_")) return;
   try {
-    if (!firebase.apps.length) {
-      firebase.initializeApp(FIREBASE_CONFIG);
-    }
-    dbRef = firebase.database().ref(DB_PATH);
-    firebaseReady = true;
-    setStatusText("Firebase Connected", false);
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    dbInstance = firebase.database();
 
-    firebase.database().ref(ACTIVITY_DB_PATH).on("value", snap => {
-      const cloudAct = snap.val();
-      if (cloudAct && typeof cloudAct === "object") {
+    dbInstance.ref(DB_PATH).on("value", snap => {
+      const val = snap.val();
+      if (val && typeof val === "object") {
+        stateData = Object.assign({}, stateData, val, {
+          movies: normalizeMovies(val.movies)
+        });
+        try { localStorage.setItem(DB_PATH, JSON.stringify(stateData)); } catch (e) {}
+        renderAdminUI();
+      }
+    });
+
+    dbInstance.ref(ACTIVITY_DB_PATH).on("value", snap => {
+      const val = snap.val();
+      if (val && typeof val === "object") {
         activityData = {
-          logins: Array.isArray(cloudAct.logins) ? cloudAct.logins : [],
-          posts: Array.isArray(cloudAct.posts) ? cloudAct.posts : [],
-          watches: Array.isArray(cloudAct.watches) ? cloudAct.watches : [],
-          downloads: Array.isArray(cloudAct.downloads) ? cloudAct.downloads : []
+          logins: Array.isArray(val.logins) ? val.logins : [],
+          posts: Array.isArray(val.posts) ? val.posts : [],
+          watches: Array.isArray(val.watches) ? val.watches : [],
+          downloads: Array.isArray(val.downloads) ? val.downloads : []
         };
         try { localStorage.setItem(ACTIVITY_DB_PATH, JSON.stringify(activityData)); } catch (e) {}
-        renderTrackerFeed();
+        renderAdminUI();
+        renderTrackerList();
       }
     });
-
-    dbRef.on("value", async snap => {
-      const cloudVal = snap.val();
-      if (cloudVal && typeof cloudVal === "object") {
-        adminData = {
-          heroTitle: cloudVal.heroTitle || adminData.heroTitle || DEFAULT_ADMIN_DATA.heroTitle,
-          heroMeta: cloudVal.heroMeta || adminData.heroMeta || DEFAULT_ADMIN_DATA.heroMeta,
-          heroMovieId: cloudVal.heroMovieId || adminData.heroMovieId || "",
-          heroCardImageUrl: cloudVal.heroCardImageUrl || adminData.heroCardImageUrl || "",
-          movies: normalizeMovies(cloudVal.movies)
-        };
-        localStorage.setItem(DB_PATH, JSON.stringify(adminData));
-        await hydrateAdminCardImages(adminData.movies);
-        renderAdminMovies();
-      }
-    }, err => {
-      setStatusText("Firebase Sync Error", true);
-      if (err) console.warn(err.message);
-    });
-  } catch (e) {
-    setStatusText("Firebase Init Error", true);
-  }
+  } catch (e) {}
 })();
 </script>
 </body>
