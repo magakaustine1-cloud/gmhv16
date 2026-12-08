@@ -136,14 +136,16 @@ label{font-size:12px;color:#aaa;font-weight:bold}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 const FIREBASE_CONFIG = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyAPr5ltkRoJTmTgTyZD2koRqfvTeLViszU",
+  authDomain: "gmh-in-africa.firebaseapp.com",
+  databaseURL: "https://gmh-in-africa-default-rtdb.firebaseio.com",
+  projectId: "gmh-in-africa",
+  storageBucket: "gmh-in-africa.firebasestorage.app",
+  messagingSenderId: "774198981307",
+  appId: "1:774198981307:web:7d1c8e9b7267c38fc6ef9e"
 };
+
+const DB_PATH = "gmh_live_stream_state";
 
 const DEFAULT_ADMIN_DATA = {
   heroTitle: "Nandi Hills Hustle",
@@ -170,7 +172,7 @@ function hasRealFirebaseConfig(cfg) {
 
 let adminData = (() => {
   try {
-    const cached = JSON.parse(localStorage.getItem("gmh_live_stream_state"));
+    const cached = JSON.parse(localStorage.getItem(DB_PATH));
     if (cached && typeof cached === "object") {
       return {
         heroTitle: cached.heroTitle || DEFAULT_ADMIN_DATA.heroTitle,
@@ -202,11 +204,11 @@ function showNotice(msg) {
 }
 
 function saveToCloud(msg) {
-  localStorage.setItem("gmh_live_stream_state", JSON.stringify(adminData));
+  localStorage.setItem(DB_PATH, JSON.stringify(adminData));
   renderAdminMovies();
 
   if (!firebaseReady || !dbRef) {
-    showNotice(msg + " (Saved locally — add real Firebase keys to sync cloud)");
+    showNotice(msg + " (Saved locally)");
     return;
   }
 
@@ -282,7 +284,7 @@ function renderAdminMovies() {
     if (!firebase.apps.length) {
       firebase.initializeApp(FIREBASE_CONFIG);
     }
-    dbRef = firebase.database().ref("gmh_live_stream_state");
+    dbRef = firebase.database().ref(DB_PATH);
     firebaseReady = true;
     setStatusText("Firebase Connected", false);
 
@@ -294,7 +296,7 @@ function renderAdminMovies() {
           heroMeta: cloudVal.heroMeta || adminData.heroMeta || DEFAULT_ADMIN_DATA.heroMeta,
           movies: normalizeMovies(cloudVal.movies)
         };
-        localStorage.setItem("gmh_live_stream_state", JSON.stringify(adminData));
+        localStorage.setItem(DB_PATH, JSON.stringify(adminData));
         renderAdminMovies();
       }
     }, err => {
