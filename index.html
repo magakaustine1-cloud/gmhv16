@@ -35,20 +35,19 @@ h2{font-size:26px}
 .pill{display:inline-block;padding:7px 13px;border-radius:15px;background:#1a1a1a;color:#ccc;font-size:12px;margin:4px 4px 0 0}
 .sub{font-size:16px;font-weight:bold;margin:16px 0 8px}
 .item{display:flex;gap:12px;align-items:center;background:#111;padding:10px;border-radius:12px;margin-bottom:10px}
-.poster{width:55px;height:65px;border-radius:8px;display:flex;align-items:flex-end;padding:5px;font-size:9px;font-weight:900;text-align:center;flex-shrink:0;background-size:cover;background-position:center;overflow:hidden;position:relative}
-.poster span{position:relative;z-index:1;text-shadow:0 1px 3px rgba(0,0,0,0.95)}
+.poster{width:55px;height:65px;border-radius:8px;display:flex;align-items:flex-end;padding:5px;font-size:9px;font-weight:900;text-align:center;flex-shrink:0}
 .item b{font-size:15px}.item small{color:#888;font-size:12px}
 .playbtn{margin-left:auto;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#a855f7,#f97316);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;flex-shrink:0;border:none;cursor:pointer}
 
 .hero{border-radius:15px;overflow:hidden;background:#1e1e2e;margin-bottom:10px}
-.hero-top{height:220px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(180deg,transparent,#000),#1e3a8a;background-size:cover;background-position:center}
+.hero-top{height:220px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(180deg,transparent,#000),#1e3a8a}
 .hero-top small{color:#ccc;font-size:12px}.hero-top h1{font-size:28px}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:11px 20px;border-radius:10px;font-weight:bold;font-size:14px;color:#fff;margin-top:10px;border:none;cursor:pointer}
 .btn-play{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316)}
 .btn-info{background:#222;border:1px solid #555;margin-left:6px}
 .tag{display:inline-block;font-size:10px;padding:4px 8px;border-radius:6px;background:#222;margin-top:8px;color:#f97316}
 
-/* UPDATED VIDEO PLAY SCREEN + CUSTOM GMH CONTROLS + MOVIE CARD */
+/* VIDEO PLAY SCREEN + CUSTOM GMH CONTROLS + MOVIE CARD */
 .player-modal{display:none;position:fixed;inset:0;background:radial-gradient(circle at top,rgba(59,130,246,0.22),rgba(168,85,247,0.08) 38%,rgba(0,0,0,0.96) 75%);z-index:10000;padding:16px;flex-direction:column;justify-content:center;overflow-y:auto}
 .player-modal.open{display:flex}
 .player-box{background:#0d0f16;border:1px solid #2c3248;border-radius:18px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,0.85)}
@@ -67,7 +66,7 @@ h2{font-size:26px}
 .gmh-ctl-btn.primary{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);border:none;padding:8px 14px}
 
 .movie-detail-card{margin-top:12px;background:#111420;border:1px solid #252b40;border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center}
-.movie-detail-poster{width:62px;height:78px;border-radius:10px;display:flex;align-items:flex-end;padding:6px;font-size:10px;font-weight:900;text-align:center;flex-shrink:0;background-size:cover;background-position:center}
+.movie-detail-poster{width:62px;height:78px;border-radius:10px;display:flex;align-items:flex-end;padding:6px;font-size:10px;font-weight:900;text-align:center;flex-shrink:0}
 .movie-detail-body{flex:1;min-width:0}
 .movie-detail-title{font-size:15px;font-weight:900;display:block}
 .movie-detail-meta{font-size:12px;color:#9da0b0;display:block;margin-top:2px}
@@ -88,7 +87,7 @@ h2{font-size:26px}
 .card p{font-size:12px;margin-top:6px}.card small{color:#888;font-size:11px;display:block}
 .card .card-lang{color:#60a5fa;font-size:10px;font-weight:bold;margin-top:2px}
 
-.c1{background-color:#1e3a8a}.c2{background-color:#14532d}.c3{background-color:#7c2d12}.c4{background-color:#4c1d95}.c5{background-color:#831843}.c6{background-color:#713f12}.c7{background-color:#0f766e}.c8{background-color:#9a3412}
+.c1{background:#1e3a8a}.c2{background:#14532d}.c3{background:#7c2d12}.c4{background:#4c1d95}.c5{background:#831843}.c6{background:#713f12}.c7{background:#0f766e}.c8{background:#9a3412}
 .ciao-title{text-align:center;font-size:36px;font-weight:900;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .ciao-ask{display:flex;gap:8px;margin:12px 0}
 .ciao-ask input{flex:1;background:#1a1a1a;border:1px solid #333;border-radius:12px;padding:12px;color:#fff;font-size:14px;outline:none}
@@ -179,7 +178,7 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
     <div class="line"></div>
 
     <div class="hero">
-      <div id="app-hero-top" class="hero-top">
+      <div class="hero-top">
         <small id="app-hero-meta">Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya</small>
         <h1 id="app-hero-title">Nandi Hills Hustle</h1>
         <div>
@@ -242,12 +241,12 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
     </div>
     <div class="sub">Recent Searches</div>
     <div class="item">
-      <div class="poster c1"><span>Nandi Hills</span></div>
+      <div class="poster c1">Nandi Hills</div>
       <div><b>Nandi Hills Hustle</b><br><small>Thriller / 2024</small></div>
       <button type="button" class="playbtn" onclick="openVideoByTitle('Nandi Hills Hustle')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
     </div>
     <div class="item">
-      <div class="poster c3"><span>Nairobi Nights</span></div>
+      <div class="poster c3">Nairobi Nights</div>
       <div><b>Nairobi Nights</b><br><small>Crime / 2023</small></div>
       <button type="button" class="playbtn" onclick="openVideoByTitle('Nairobi Nights')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
     </div>
@@ -298,7 +297,7 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
     <div class="line"></div>
     <h2>Downloads</h2>
     <div class="item" style="margin-top:12px;">
-      <div class="poster c1"><span>Nandi Hills</span></div>
+      <div class="poster c1">Nandi Hills</div>
       <div><b>Nandi Hills Hustle</b><br><small style="color:#4ade80;">Downloaded</small></div>
       <button type="button" class="playbtn" onclick="openVideoByTitle('Nandi Hills Hustle')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
     </div>
@@ -310,4 +309,174 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
       <div class="slot"></div>
       <div class="logo"><b>GMH</b><small>IN AFRICA</small></div>
       <a href="#profile" class="profile-btn" aria-label="Profile">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="
+        <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </a>
+    </div>
+    <div class="line"></div>
+    <h2>My List</h2>
+    <div class="item" style="margin-top:12px;">
+      <div class="poster c3">Nairobi Nights</div>
+      <div><b>Nairobi Nights</b><br><small>Crime &bull; Thriller</small></div>
+      <button type="button" class="playbtn" onclick="openVideoByTitle('Nairobi Nights')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div id="profile" class="page subpage">
+    <div class="topbar">
+      <a href="#home" class="profile-btn" aria-label="Back">
+        <svg class="icon" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </a>
+      <div class="logo"><b>GMH</b><small>PROFILE</small></div>
+      <div class="slot"></div>
+    </div>
+    <div class="line"></div>
+    <div class="box">
+      <div style="font-size:18px;font-weight:bold;">Holmes</div>
+      <small style="color:#888;">GMH IN AFRICA &bull; Kenya</small>
+    </div>
+    <div class="box">
+      <div class="pref"><span style="color:#888;">Region</span><b>Kenya</b></div>
+      <div class="pref"><span style="color:#888;">Quality</span><b>Auto</b></div>
+    </div>
+  </div>
+
+  <!-- FIXED BOTTOM BAR -->
+  <nav class="bottom-bar" aria-label="Navigation">
+    <a href="#home">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="#search">
+      <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>Search</span>
+    </a>
+    <a href="#ciao">
+      <svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span>Ciao AI</span>
+    </a>
+    <a href="#downloads">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Downloads</span>
+    </a>
+    <a href="#mylist">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      <span>My List</span>
+    </a>
+  </nav>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAPr5ltkRoJTmTgTyZD2koRqfvTeLViszU",
+  authDomain: "gmh-in-africa.firebaseapp.com",
+  databaseURL: "https://gmh-in-africa-default-rtdb.firebaseio.com",
+  projectId: "gmh-in-africa",
+  storageBucket: "gmh-in-africa.firebasestorage.app",
+  messagingSenderId: "774198981307",
+  appId: "1:774198981307:web:7d1c8e9b7267c38fc6ef9e"
+};
+
+const DB_PATH = "gmh_live_stream_state";
+const LOCAL_VIDEOS_KEY = "gmh_gallery_videos_v1";
+const VIDEO_DB_NAME = "GMH_VideoStoreDB";
+const VIDEO_STORE_NAME = "videos";
+
+let currentHeroMovieId = "";
+let activeObjectUrl = "";
+let activeCardMovie = null;
+let liveCatalog = [
+  { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • Drama • 2024", language: "English / Swahili", rail: "kenyan", color: "c1", showCard: true },
+  { id: "m2", title: "Nairobi Nights", meta: "Crime • Thriller • 2024", language: "Swahili / Sheng", rail: "kenyan", color: "c1", showCard: true },
+  { id: "m3", title: "Safari Dreams", meta: "Adventure • 2023", language: "English", rail: "kenyan", color: "c7", showCard: true },
+  { id: "m4", title: "Maasai Warrior", meta: "Action • 2023", language: "Maa / Swahili", rail: "trending", color: "c5", showCard: true },
+  { id: "m5", title: "Shamba Secrets", meta: "Mystery • 2024", language: "Swahili", rail: "trending", color: "c2", showCard: true }
+];
+
+function openVideoStore() {
+  return new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) {
+      reject(new Error("IndexedDB unavailable"));
+      return;
+    }
+    const req = indexedDB.open(VIDEO_DB_NAME, 1);
+    req.onupgradeneeded = function(ev) {
+      const db = ev.target.result;
+      if (!db.objectStoreNames.contains(VIDEO_STORE_NAME)) {
+        db.createObjectStore(VIDEO_STORE_NAME, { keyPath: "id" });
+      }
+    };
+    req.onsuccess = function(ev) { resolve(ev.target.result); };
+    req.onerror = function(ev) { reject(ev.target.error); };
+  });
+}
+
+function getStoredVideoRecord(id) {
+  if (!id) return Promise.resolve(null);
+  return openVideoStore().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(VIDEO_STORE_NAME, "readonly");
+    const store = tx.objectStore(VIDEO_STORE_NAME);
+    const req = store.get(id);
+    req.onsuccess = function() { resolve(req.result || null); };
+    req.onerror = function() { reject(req.error); };
+  })).catch(() => null);
+}
+
+function formatTime(sec) {
+  if (!isFinite(sec) || sec < 0) return "0:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
+
+(function bindCustomPlayerControls() {
+  const vidEl = document.getElementById("player-video");
+  const seekEl = document.getElementById("gmh-seek");
+  const curEl = document.getElementById("gmh-time-cur");
+  const durEl = document.getElementById("gmh-time-dur");
+  const playBtn = document.getElementById("gmh-play-btn");
+  const statusEl = document.getElementById("player-status");
+  if (!vidEl) return;
+
+  vidEl.addEventListener("loadedmetadata", function() {
+    if (seekEl) seekEl.max = vidEl.duration || 100;
+    if (durEl) durEl.textContent = formatTime(vidEl.duration);
+  });
+
+  vidEl.addEventListener("timeupdate", function() {
+    if (seekEl && !seekEl.matches(":active")) {
+      seekEl.value = vidEl.currentTime || 0;
+    }
+    if (curEl) curEl.textContent = formatTime(vidEl.currentTime);
+    if (durEl && vidEl.duration) durEl.textContent = formatTime(vidEl.duration);
+  });
+
+  vidEl.addEventListener("play", function() {
+    if (playBtn) playBtn.textContent = "Pause";
+  });
+
+  vidEl.addEventListener("pause", function() {
+    if (playBtn) playBtn.textContent = "Play";
+  });
+
+  vidEl.addEventListener("error", function() {
+    if (statusEl && vidEl.getAttribute("src")) {
+      statusEl.textContent = "Unable to play this video format in the browser—try an MP4 clip from your gallery.";
+    }
+    if (playBtn) playBtn.textContent = "Play";
+  });
+})();
+
+function togglePlayPause() {
+  const vidEl = document.getElementById("player-video");
+  if (!vidEl || !vidEl.src) return;
+  if (vidEl.paused) vidEl.play();
+  else vidEl.pause();
+}
+
+function skipVideo(delta) {
+  const vidEl = document.getElementById("player-video");
+  if (!vidEl || !vidEl.src) return;
+  const maxT = vidEl.duration || 0;
+  vidEl.currentTime = Math.max
