@@ -32,7 +32,7 @@ h2{font-size:26px}
 .searchbar input{background:none;border:none;color:#fff;width:100%;font-size:14px;outline:none}
 .chip{display:inline-flex;align-items:center;gap:5px;padding:8px 15px;border-radius:20px;background:#111;border:1px solid #333;color:#ccc;font-size:13px;margin:0 4px 6px 0;cursor:pointer}
 .chip.on{background:linear-gradient(90deg,#3b82f6,#f97316);color:#fff;border:none}
-.pill{display:inline-block;padding:7px 13px;border-radius:15px;background:#1a1a1a;color:#ccc;font-size:12px;margin:4px 4px 0 0}
+.pill{display:inline-block;padding:7px 13px;border-radius:15px;background:#1a1a1a;color:#ccc;font-size:12px;margin:4px 4px 0 0;cursor:pointer}
 .sub{font-size:16px;font-weight:bold;margin:16px 0 8px}
 .item{display:flex;gap:12px;align-items:center;background:#111;padding:10px;border-radius:12px;margin-bottom:10px}
 .poster{width:55px;height:65px;border-radius:8px;display:flex;align-items:flex-end;padding:5px;font-size:9px;font-weight:900;text-align:center;flex-shrink:0;overflow:hidden;position:relative}
@@ -42,12 +42,13 @@ h2{font-size:26px}
 .playbtn{margin-left:auto;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#a855f7,#f97316);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;flex-shrink:0;border:none;cursor:pointer}
 
 .hero{border-radius:15px;overflow:hidden;background:#1e1e2e;margin-bottom:10px}
-.hero-top{height:220px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(180deg,transparent,#000),#1e3a8a}
-.hero-top small{color:#ccc;font-size:12px}.hero-top h1{font-size:28px}
+.hero-top{height:230px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(180deg,rgba(0,0,0,0.12),rgba(0,0,0,0.92)),#1e3a8a;background-size:cover;background-position:center}
+.hero-top small{color:#e5e7eb;font-size:12px;text-shadow:0 1px 4px rgba(0,0,0,0.85)}
+.hero-top h1{font-size:28px;text-shadow:0 2px 8px rgba(0,0,0,0.9)}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:11px 20px;border-radius:10px;font-weight:bold;font-size:14px;color:#fff;margin-top:10px;border:none;cursor:pointer}
 .btn-play{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316)}
 .btn-info{background:#222;border:1px solid #555;margin-left:6px}
-.tag{display:inline-block;font-size:10px;padding:4px 8px;border-radius:6px;background:#222;margin-top:8px;color:#f97316}
+.tag{display:inline-block;font-size:10px;padding:4px 8px;border-radius:6px;background:rgba(20,20,28,0.85);margin-top:8px;color:#f97316}
 
 /* UPDATED VIDEO PLAY SCREEN + CUSTOM GMH CONTROLS + MOVIE CARD */
 .player-modal{display:none;position:fixed;inset:0;background:radial-gradient(circle at top,rgba(59,130,246,0.22),rgba(168,85,247,0.08) 38%,rgba(0,0,0,0.96) 75%);z-index:10000;padding:16px;flex-direction:column;justify-content:center;overflow-y:auto}
@@ -184,7 +185,7 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
     <div class="line"></div>
 
     <div class="hero">
-      <div class="hero-top">
+      <div id="app-hero-banner" class="hero-top">
         <small id="app-hero-meta">Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya</small>
         <h1 id="app-hero-title">Nandi Hills Hustle</h1>
         <div>
@@ -230,32 +231,23 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
     <h2>Search</h2>
     <div class="searchbar">
       <svg class="icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input placeholder="Search movies, series, documentaries...">
+      <input id="search-input" placeholder="Search movies, language, genre..." oninput="filterSearchCatalog()">
     </div>
-    <div>
-      <span class="chip on">All</span>
-      <span class="chip">Crime</span>
-      <span class="chip">Drama</span>
-      <span class="chip">Action</span>
-      <span class="chip">Romance</span>
+    <div id="search-chips">
+      <span class="chip on" onclick="setSearchGenre('All', this)">All</span>
+      <span class="chip" onclick="setSearchGenre('Crime', this)">Crime</span>
+      <span class="chip" onclick="setSearchGenre('Drama', this)">Drama</span>
+      <span class="chip" onclick="setSearchGenre('Action', this)">Action</span>
+      <span class="chip" onclick="setSearchGenre('Romance', this)">Romance</span>
     </div>
     <div class="sub">Popular Searches</div>
-    <div>
-      <a href="#home" class="pill">Nandi Hills Hustle</a>
-      <a href="#home" class="pill">Nairobi Nights</a>
-      <a href="#home" class="pill">Maasai Warrior</a>
+    <div id="popular-pills">
+      <span class="pill" onclick="quickSearchPill('Nandi Hills Hustle')">Nandi Hills Hustle</span>
+      <span class="pill" onclick="quickSearchPill('Nairobi Nights')">Nairobi Nights</span>
+      <span class="pill" onclick="quickSearchPill('Maasai Warrior')">Maasai Warrior</span>
     </div>
-    <div class="sub">Recent Searches</div>
-    <div class="item">
-      <div class="poster c1"><span>Nandi Hills</span></div>
-      <div><b>Nandi Hills Hustle</b><br><small>Thriller / 2024</small></div>
-      <button type="button" class="playbtn" onclick="openVideoByTitle('Nandi Hills Hustle')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
-    </div>
-    <div class="item">
-      <div class="poster c3"><span>Nairobi Nights</span></div>
-      <div><b>Nairobi Nights</b><br><small>Crime / 2023</small></div>
-      <button type="button" class="playbtn" onclick="openVideoByTitle('Nairobi Nights')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
-    </div>
+    <div class="sub" id="search-results-label">Catalog Results</div>
+    <div id="search-results"></div>
   </div>
 
   <!-- CIAO AI -->
@@ -395,6 +387,7 @@ let currentHeroMovieId = "";
 let activeObjectUrl = "";
 let activeCardMovie = null;
 let cardImageUrlMap = {};
+let activeSearchGenre = "All";
 let liveCatalog = [
   { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • Drama • 2024", language: "English / Swahili", rail: "kenyan", color: "c1" },
   { id: "m2", title: "Nairobi Nights", meta: "Crime • Thriller • 2024", language: "Swahili / Sheng", rail: "kenyan", color: "c1" },
@@ -444,7 +437,7 @@ async function loadCardImagesForMovies(movies) {
   try {
     const db = await openCardImageStore();
     await Promise.all(movies.map(m => new Promise(resolve => {
-      if (!m || !m.id || cardImageUrlMap[m.id]) return resolve();
+      if (!m || !m.id || m.cardImageUrl || cardImageUrlMap[m.id]) return resolve();
       const tx = db.transaction(CARD_STORE_NAME, "readonly");
       const req = tx.objectStore(CARD_STORE_NAME).get(m.id);
       req.onsuccess = function() {
@@ -458,13 +451,33 @@ async function loadCardImagesForMovies(movies) {
   } catch (e) {}
 }
 
+function getCardImageSrc(movie) {
+  if (!movie) return "";
+  return movie.cardImageUrl || (movie.id && cardImageUrlMap[movie.id]) || "";
+}
+
 function renderPosterContent(movie) {
-  const imgUrl = (movie && movie.id && cardImageUrlMap[movie.id]) || "";
+  const imgUrl = getCardImageSrc(movie);
   const label = (movie && movie.title) || "GMH";
   if (imgUrl) {
     return `<img src="${imgUrl}" alt="${label}"><span>${label}</span>`;
   }
   return `<span>${label}</span>`;
+}
+
+function updateHeroBannerImage(data) {
+  const bannerEl = document.getElementById("app-hero-banner");
+  if (!bannerEl) return;
+  const heroMatch = liveCatalog.find(m =>
+    (data && data.heroMovieId && m.id === data.heroMovieId) ||
+    (data && data.heroTitle && m.title === data.heroTitle)
+  );
+  const heroImgUrl = (data && data.heroCardImageUrl) || getCardImageSrc(heroMatch);
+  if (heroImgUrl) {
+    bannerEl.style.backgroundImage = `linear-gradient(180deg,rgba(0,0,0,0.18),rgba(0,0,0,0.94)), url("${heroImgUrl}")`;
+  } else {
+    bannerEl.style.backgroundImage = "";
+  }
 }
 
 function getStoredVideoRecord(id) {
@@ -581,7 +594,8 @@ function renderMovieDetailCard(movie) {
     meta: movie.meta || "Crime • Drama • 2024",
     language: spokenLang,
     rail: movie.rail || "kenyan",
-    color: safeColor
+    color: safeColor,
+    cardImageUrl: movie.cardImageUrl || ""
   };
 
   if (posterEl) {
@@ -645,7 +659,7 @@ function attachStreamSource(vidEl, statusEl, playBtn, srcUrl, labelText) {
   }
   vidEl.src = srcUrl;
   vidEl.load();
-  statusEl.textContent = "Playing gallery file: " + labelText;
+  statusEl.textContent = "Playing: " + labelText;
   const playPromise = vidEl.play();
   if (playPromise && playPromise.catch) {
     playPromise.catch(() => {
@@ -667,7 +681,7 @@ async function openVideoById(id, fallbackTitle) {
   };
   const targetId = id || (movie.title === document.getElementById("app-hero-title")?.textContent ? currentHeroMovieId : "");
 
-  if (targetId && !cardImageUrlMap[targetId]) {
+  if (targetId && !getCardImageSrc(movie)) {
     await loadCardImagesForMovies([movie]);
   }
   renderMovieDetailCard(movie);
@@ -690,7 +704,7 @@ async function openVideoById(id, fallbackTitle) {
   if (modal) modal.classList.add("open");
   if (!vidEl || !statusEl) return;
 
-  statusEl.textContent = "Loading gallery video...";
+  statusEl.textContent = "Loading video...";
 
   const dbRecord =
     (targetId ? await getStoredVideoRecord(targetId) : null) ||
@@ -708,9 +722,14 @@ async function openVideoById(id, fallbackTitle) {
     return;
   }
 
+  if (movie.videoUrl) {
+    attachStreamSource(vidEl, statusEl, playBtn, movie.videoUrl, movie.videoName || movie.title);
+    return;
+  }
+
   vidEl.removeAttribute("src");
   statusEl.textContent = movie.videoName
-    ? 'Gallery file "' + movie.videoName + '" was posted on another device or session—re-select it in Admin on this device to play locally.'
+    ? 'Gallery file "' + movie.videoName + '" has no cloud URL yet—enable Firebase Storage rules or play on the device that posted it.'
     : "No gallery video attached to this title yet.";
 }
 
@@ -762,6 +781,54 @@ function closePlayer() {
     }, 2500);
   });
 })();
+
+/* LIVE SEARCH & GENRE FILTERING */
+function setSearchGenre(genre, chipEl) {
+  activeSearchGenre = genre;
+  document.querySelectorAll("#search-chips .chip").forEach(c => c.classList.remove("on"));
+  if (chipEl) chipEl.classList.add("on");
+  filterSearchCatalog();
+}
+
+function quickSearchPill(term) {
+  const input = document.getElementById("search-input");
+  if (input) input.value = term;
+  setSearchGenre("All", document.querySelector("#search-chips .chip"));
+}
+
+function filterSearchCatalog() {
+  const resultsEl = document.getElementById("search-results");
+  const labelEl = document.getElementById("search-results-label");
+  if (!resultsEl) return;
+  const query = (document.getElementById("search-input")?.value || "").trim().toLowerCase();
+
+  const filtered = liveCatalog.filter(m => {
+    const haystack = (m.title + " " + (m.meta || "") + " " + (m.language || "") + " " + (m.rail || "")).toLowerCase();
+    const matchesGenre = activeSearchGenre === "All" || haystack.includes(activeSearchGenre.toLowerCase());
+    const matchesQuery = !query || haystack.includes(query);
+    return matchesGenre && matchesQuery;
+  });
+
+  if (labelEl) {
+    labelEl.textContent = filtered.length
+      ? `Showing ${filtered.length} title(s)`
+      : "No matching movies found";
+  }
+
+  resultsEl.innerHTML = filtered.map(m => {
+    const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(m.color) ? m.color : "c1";
+    const langText = m.language ? " • " + m.language : "";
+    return `
+      <div class="item">
+        <div class="poster ${safeColor}">${renderPosterContent(m)}</div>
+        <div><b>${m.title}</b><br><small>${m.meta || ""}${langText}</small></div>
+        <button type="button" class="playbtn" onclick="openVideoById('${m.id}','${m.title.replace(/'/g,"\\'")}')">
+          <svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+      </div>
+    `;
+  }).join("");
+}
 
 function renderCiaoPicks(items, message) {
   const replyEl = document.getElementById("ciao-reply");
@@ -860,12 +927,21 @@ function renderLiveState(data) {
         else kenyan.insertAdjacentHTML("beforeend", card);
       });
     }
+    const pillsEl = document.getElementById("popular-pills");
+    if (pillsEl) {
+      pillsEl.innerHTML = movies.slice(0, 4).map(m =>
+        `<span class="pill" onclick="quickSearchPill('${m.title.replace(/'/g,"\\'")}')">${m.title}</span>`
+      ).join("");
+    }
+    filterSearchCatalog();
     setCiaoMood("crime", document.querySelector("#ciao-chips .chip"));
   }
+  updateHeroBannerImage(data);
 }
 
 (function initFirebaseIndex() {
   setCiaoMood("crime", document.querySelector("#ciao-chips .chip"));
+  filterSearchCatalog();
   try {
     const localCache = JSON.parse(localStorage.getItem(DB_PATH));
     const initialMovies = normalizeMovies(localCache && localCache.movies) || liveCatalog;
