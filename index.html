@@ -30,7 +30,7 @@ body:has(.subpage:target) #home{display:none}
 h2{font-size:26px}
 .searchbar{display:flex;align-items:center;gap:8px;background:#1a1a1a;border-radius:12px;padding:13px;margin:12px 0;color:#888}
 .searchbar input{background:none;border:none;color:#fff;width:100%;font-size:14px;outline:none}
-.chip{display:inline-flex;align-items:center;gap:5px;padding:8px 15px;border-radius:20px;background:#111;border:1px solid #333;color:#ccc;font-size:13px;margin:0 4px 6px 0}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:8px 15px;border-radius:20px;background:#111;border:1px solid #333;color:#ccc;font-size:13px;margin:0 4px 6px 0;cursor:pointer}
 .chip.on{background:linear-gradient(90deg,#3b82f6,#f97316);color:#fff;border:none}
 .pill{display:inline-block;padding:7px 13px;border-radius:15px;background:#1a1a1a;color:#ccc;font-size:12px;margin:4px 4px 0 0}
 .sub{font-size:16px;font-weight:bold;margin:16px 0 8px}
@@ -56,6 +56,9 @@ h2{font-size:26px}
 
 .c1{background:#1e3a8a}.c2{background:#14532d}.c3{background:#7c2d12}.c4{background:#4c1d95}.c5{background:#831843}.c6{background:#713f12}.c7{background:#0f766e}.c8{background:#9a3412}
 .ciao-title{text-align:center;font-size:36px;font-weight:900;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ciao-ask{display:flex;gap:8px;margin:12px 0}
+.ciao-ask input{flex:1;background:#1a1a1a;border:1px solid #333;border-radius:12px;padding:12px;color:#fff;font-size:14px;outline:none}
+.ciao-ask button{padding:0 16px;border-radius:12px;border:none;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;font-weight:bold;font-size:13px;cursor:pointer}
 
 .box{background:#111;border:1px solid #242838;border-radius:14px;padding:14px;margin-bottom:12px}
 .pref{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #202434;font-size:13px}
@@ -217,19 +220,27 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
       </a>
     </div>
     <div class="line"></div>
-    <div>
-      <span class="chip on">Kenyan Crime &amp; Thrillers</span>
-      <span class="chip">Weekend Binge</span>
-      <span class="chip">
+    <div id="ciao-chips">
+      <span class="chip on" onclick="setCiaoMood('crime', this)">Kenyan Crime &amp; Thrillers</span>
+      <span class="chip" onclick="setCiaoMood('binge', this)">Weekend Binge</span>
+      <span class="chip" onclick="setCiaoMood('gems', this)">
         <svg class="icon-sm" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
         Hidden Gems
       </span>
-      <span class="chip">Under 2 Hours</span>
+      <span class="chip" onclick="setCiaoMood('short', this)">Under 2 Hours</span>
     </div>
-    <div class="box" style="margin-top:12px;">
+
+    <div class="ciao-ask">
+      <input id="ciao-input" placeholder="Ask Ciao AI for a movie mood or genre...">
+      <button onclick="askCiaoAI()">Ask</button>
+    </div>
+
+    <div class="box">
       <div style="font-weight:bold;margin-bottom:6px;">Ciao AI</div>
-      <small style="color:#ccc;">Welcome back, Holmes! Try Nandi Hills Hustle or Maasai Warrior tonight.</small>
+      <small id="ciao-reply" style="color:#ccc;">Welcome back, Holmes! Tap a mood above or ask what to watch tonight.</small>
     </div>
+
+    <div id="ciao-results"></div>
   </div>
 
   <!-- DOWNLOADS -->
@@ -317,4 +328,164 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
 <script>
 const FIREBASE_CONFIG = {
   apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+let liveCatalog = [
+  { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • Drama • 2024", rail: "kenyan", color: "c1" },
+  { id: "m2", title: "Nairobi Nights", meta: "Crime • Thriller • 2024", rail: "kenyan", color: "c1" },
+  { id: "m3", title: "Safari Dreams", meta: "Adventure • 2023", rail: "kenyan", color: "c7" },
+  { id: "m4", title: "Maasai Warrior", meta: "Action • 2023", rail: "trending", color: "c5" },
+  { id: "m5", title: "Shamba Secrets", meta: "Mystery • 2024", rail: "trending", color: "c2" }
+];
+
+(function initSecretAdminTap() {
+  const logoEl = document.getElementById("gmh-secret-logo");
+  if (!logoEl) return;
+  let tapCount = 0;
+  let resetTimer = null;
+
+  logoEl.addEventListener("click", function() {
+    tapCount += 1;
+    clearTimeout(resetTimer);
+    if (tapCount >= 5) {
+      tapCount = 0;
+      window.location.href = "admin.html";
+      return;
+    }
+    resetTimer = setTimeout(function() {
+      tapCount = 0;
+    }, 2500);
+  });
+})();
+
+function renderCiaoPicks(items, message) {
+  const replyEl = document.getElementById("ciao-reply");
+  const resultsEl = document.getElementById("ciao-results");
+  if (replyEl) replyEl.textContent = message;
+  if (!resultsEl) return;
+  resultsEl.innerHTML = items.map(m => {
+    const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(m.color) ? m.color : "c1";
+    return `<div class="item"><div class="poster ${safeColor}">${m.title}</div><div><b>${m.title}</b><br><small>${m.meta || ""}</small></div><a href="#home" class="playbtn"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></a></div>`;
+  }).join("");
+}
+
+function setCiaoMood(mood, chipEl) {
+  document.querySelectorAll("#ciao-chips .chip").forEach(c => c.classList.remove("on"));
+  if (chipEl) chipEl.classList.add("on");
+
+  let matches = liveCatalog;
+  let label = "Top picks from your live catalog:";
+
+  if (mood === "crime") {
+    matches = liveCatalog.filter(m => /crime|thriller|mystery|hustle/i.test((m.title + " " + m.meta)));
+    label = "High-tension Kenyan crime and thriller picks:";
+  } else if (mood === "binge") {
+    matches = liveCatalog.slice(0, 4);
+    label = "Best back-to-back titles for a weekend binge:";
+  } else if (mood === "gems") {
+    matches = liveCatalog.filter(m => m.rail === "trending");
+    label = "Standout trending titles worth queuing next:";
+  } else if (mood === "short") {
+    matches = liveCatalog.slice(0, 3);
+    label = "Fast-paced watches you can finish under 2 hours:";
+  }
+
+  if (!matches.length) matches = liveCatalog.slice(0, 3);
+  renderCiaoPicks(matches, label);
+}
+
+function askCiaoAI() {
+  const input = document.getElementById("ciao-input");
+  const q = (input ? input.value : "").trim().toLowerCase();
+  if (!q) {
+    setCiaoMood("crime", document.querySelector("#ciao-chips .chip"));
+    return;
+  }
+  const matches = liveCatalog.filter(m =>
+    (m.title + " " + m.meta + " " + m.rail).toLowerCase().includes(q)
+  );
+  if (matches.length) {
+    renderCiaoPicks(matches, 'Found ' + matches.length + ' match(es) for "' + input.value.trim() + '":');
+  } else {
+    renderCiaoPicks(liveCatalog.slice(0, 3), 'No exact match for "' + input.value.trim() + '"—here are top picks from your catalog:');
+  }
+}
+
+function normalizeMovies(rawMovies) {
+  if (Array.isArray(rawMovies)) return rawMovies.filter(Boolean);
+  if (rawMovies && typeof rawMovies === "object") return Object.values(rawMovies).filter(Boolean);
+  return null;
+}
+
+function hasRealFirebaseConfig(cfg) {
+  return Boolean(
+    cfg &&
+    cfg.apiKey && !cfg.apiKey.startsWith("YOUR_") &&
+    cfg.databaseURL && !cfg.databaseURL.includes("YOUR_PROJECT_ID")
+  );
+}
+
+function renderLiveState(data) {
+  if (!data || typeof data !== "object") return;
+  if (data.heroTitle) {
+    const heroTitleEl = document.getElementById("app-hero-title");
+    if (heroTitleEl) heroTitleEl.textContent = data.heroTitle;
+  }
+  if (data.heroMeta) {
+    const heroMetaEl = document.getElementById("app-hero-meta");
+    if (heroMetaEl) heroMetaEl.textContent = data.heroMeta;
+  }
+
+  const movies = normalizeMovies(data.movies);
+  if (movies && movies.length) {
+    liveCatalog = movies;
+    const kenyan = document.getElementById("app-rail-kenyan");
+    const trending = document.getElementById("app-rail-trending");
+    if (kenyan && trending) {
+      kenyan.innerHTML = "";
+      trending.innerHTML = "";
+      movies.forEach(m => {
+        if (!m || !m.title) return;
+        const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(m.color) ? m.color : "c1";
+        const card = `<a href="#search" class="card"><div class="poster ${safeColor}">${m.title}</div><p>${m.title}</p><small>${m.meta || ""}</small></a>`;
+        if (m.rail === "kenyan") kenyan.insertAdjacentHTML("beforeend", card);
+        else trending.insertAdjacentHTML("beforeend", card);
+      });
+    }
+    setCiaoMood("crime", document.querySelector("#ciao-chips .chip"));
+  }
+}
+
+(function initFirebaseIndex() {
+  setCiaoMood("crime", document.querySelector("#ciao-chips .chip"));
+  try {
+    const localCache = JSON.parse(localStorage.getItem("gmh_live_stream_state"));
+    if (localCache) renderLiveState(localCache);
+  } catch (e) {}
+
+  if (!hasRealFirebaseConfig(FIREBASE_CONFIG)) return;
+
+  try {
+    if (!firebase.apps.length) {
+      firebase.initializeApp(FIREBASE_CONFIG);
+    }
+    firebase.database().ref("gmh_live_stream_state").on("value", snap => {
+      const val = snap.val();
+      if (val && typeof val === "object") {
+        try {
+          localStorage.setItem("gmh_live_stream_state", JSON.stringify(val));
+        } catch (e) {}
+        renderLiveState(val);
+      }
+    });
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
