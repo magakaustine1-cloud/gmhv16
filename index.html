@@ -47,9 +47,16 @@ h2{font-size:26px}
 .btn-info{background:#222;border:1px solid #555;margin-left:6px}
 .tag{display:inline-block;font-size:10px;padding:4px 8px;border-radius:6px;background:#222;margin-top:8px;color:#f97316}
 
-.player-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:10000;padding:18px;flex-direction:column;justify-content:center;gap:12px}
+/* UPDATED VIDEO PLAY SCREEN */
+.player-modal{display:none;position:fixed;inset:0;background:radial-gradient(circle at top,rgba(59,130,246,0.22),rgba(168,85,247,0.08) 38%,rgba(0,0,0,0.96) 75%);z-index:10000;padding:16px;flex-direction:column;justify-content:center}
 .player-modal.open{display:flex}
-.player-modal video{width:100%;max-height:55vh;border-radius:12px;background:#000}
+.player-box{background:#0d0f16;border:1px solid #2c3248;border-radius:18px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,0.85)}
+.player-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.player-kicker{font-size:10px;font-weight:900;letter-spacing:3px;text-transform:uppercase;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block;margin-bottom:2px}
+.player-line{height:2px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);border-radius:10px;margin-bottom:12px}
+.player-close{display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border-radius:10px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;font-weight:bold;font-size:12.5px;border:none;cursor:pointer}
+.player-modal video{width:100%;max-height:54vh;border-radius:12px;background:#05060b;border:1px solid #23283b;display:block}
+.player-footer{margin-top:10px;background:#111420;border:1px solid #222738;border-radius:10px;padding:10px 12px;color:#b4b8c8;font-size:12px}
 
 .title{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px}
 .title h3{font-size:18px}.title a{color:#f97316;text-decoration:none;font-size:13px;display:inline-flex;align-items:center;gap:3px}
@@ -83,12 +90,20 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
 
   <!-- VIDEO PLAYER MODAL -->
   <div id="player-modal" class="player-modal">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <b id="player-title" style="font-size:18px;">Now Playing</b>
-      <button class="btn" style="margin:0;background:#222;border:1px solid #555;" onclick="closePlayer()">Close</button>
+    <div class="player-box">
+      <div class="player-head">
+        <div>
+          <span class="player-kicker">GMH IN AFRICA</span>
+          <b id="player-title" style="font-size:19px;">Now Playing</b>
+        </div>
+        <button type="button" class="player-close" onclick="closePlayer()">Close</button>
+      </div>
+      <div class="player-line"></div>
+      <video id="player-video" controls autoplay playsinline></video>
+      <div class="player-footer">
+        <small id="player-status"></small>
+      </div>
     </div>
-    <video id="player-video" controls autoplay playsinline></video>
-    <small id="player-status" style="color:#aaa;"></small>
   </div>
 
   <!-- HOME -->
