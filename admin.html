@@ -36,6 +36,9 @@ label{font-size:12px;color:#aaa;font-weight:bold}
 .sug-row{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
 .sug-btn{padding:6px 11px;border-radius:16px;background:#141826;border:1px solid #2c334b;color:#d1d5db;font-size:11.5px;font-weight:bold;cursor:pointer}
 .sug-btn:hover,.sug-btn.pick{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;border-color:transparent}
+.card-toggle-box{background:#111420;border:1px solid #28304a;border-radius:12px;padding:12px;margin:6px 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card-toggle-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;font-size:12.5px;font-weight:bold;border:none;cursor:pointer;flex-shrink:0}
+.card-toggle-btn.off{background:#1d2233;border:1px solid #384161;color:#cbd5e1}
 .file-box{background:#111;border:1px dashed #444;border-radius:12px;padding:12px;margin:6px 0 12px}
 .file-name{font-size:12px;color:#4ade80;margin-top:6px;word-break:break-all}
 .preview-vid{width:100%;max-height:200px;border-radius:10px;margin-top:8px;background:#000;display:none}
@@ -113,6 +116,18 @@ label{font-size:12px;color:#aaa;font-weight:bold}
     <button type="button" class="sug-btn" onclick="applySuggestion('lang', 'Maa', this)">Maa</button>
   </div>
 
+  <label>Movie Card in Livestream</label>
+  <div class="card-toggle-box">
+    <div>
+      <b style="font-size:13.5px;display:block;">Put a Movie Card</b>
+      <small id="p-card-status" style="color:#4ade80;font-size:11.5px;">Card enabled: will appear in selected rail on livestream.</small>
+    </div>
+    <button type="button" id="p-card-btn" class="card-toggle-btn" onclick="toggleMovieCardOption()">
+      <svg class="icon-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
+      Put a Movie Card: ON
+    </button>
+  </div>
+
   <label>Choose Video from Gallery</label>
   <div class="file-box">
     <input id="p-video-file" type="file" accept="video/*" style="margin:0;padding:6px;border:none;background:none;">
@@ -120,7 +135,7 @@ label{font-size:12px;color:#aaa;font-weight:bold}
     <video id="p-video-preview" class="preview-vid" controls playsinline></video>
   </div>
 
-  <label>Home Rail</label>
+  <label>Home Rail (Kenyan Movies or Trending)</label>
   <select id="p-rail">
     <option value="kenyan">Kenyan Movies</option>
     <option value="trending">Trending Now in Kenya</option>
@@ -193,13 +208,36 @@ const DEFAULT_ADMIN_DATA = {
   heroTitle: "Nandi Hills Hustle",
   heroMeta: "Crime • Drama • 2024 • 1h 52m • Kenya",
   movies: [
-    { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • 2024", language: "English / Swahili", rail: "kenyan", color: "c1" },
-    { id: "m2", title: "Nairobi Nights", meta: "Crime • 2024", language: "Swahili / Sheng", rail: "trending", color: "c2" }
+    { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • 2024", language: "English / Swahili", rail: "kenyan", color: "c1", showCard: true },
+    { id: "m2", title: "Nairobi Nights", meta: "Crime • 2024", language: "Swahili / Sheng", rail: "trending", color: "c2", showCard: true }
   ]
 };
 
 let selectedGalleryFile = null;
 let selectedPreviewUrl = "";
+let putMovieCardEnabled = true;
+
+function updateMovieCardButtonUI() {
+  const btn = document.getElementById("p-card-btn");
+  const statusEl = document.getElementById("p-card-status");
+  if (!btn || !statusEl) return;
+  if (putMovieCardEnabled) {
+    btn.classList.remove("off");
+    btn.innerHTML = `<svg class="icon-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="9" y1="12" x2="15" y2="12"/></svg> Put a Movie Card: ON`;
+    statusEl.textContent = "Card enabled: will appear in selected rail on livestream.";
+    statusEl.style.color = "#4ade80";
+  } else {
+    btn.classList.add("off");
+    btn.innerHTML = `<svg class="icon-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="8" y1="12" x2="16" y2="12"/></svg> Put a Movie Card: OFF`;
+    statusEl.textContent = "Card off: video still saves without adding a rail card.";
+    statusEl.style.color = "#9da0b0";
+  }
+}
+
+function toggleMovieCardOption() {
+  putMovieCardEnabled = !putMovieCardEnabled;
+  updateMovieCardButtonUI();
+}
 
 function applySuggestion(field, value, btnEl) {
   const map = { title: "p-title", meta: "p-meta", lang: "p-lang" };
@@ -371,6 +409,7 @@ async function postMovie() {
   const rail = document.getElementById("p-rail").value;
   const color = document.getElementById("p-color").value;
   const setHero = document.getElementById("p-hero").value === "yes";
+  const showCard = Boolean(putMovieCardEnabled);
   const movieId = "m_" + Date.now();
   const fileToSave = selectedGalleryFile;
 
@@ -381,6 +420,7 @@ async function postMovie() {
     language,
     rail,
     color,
+    showCard,
     videoName: fileToSave ? fileToSave.name : ""
   };
 
@@ -408,6 +448,8 @@ async function postMovie() {
   titleEl.value = "";
   metaEl.value = "";
   if (langEl) langEl.value = "English / Swahili";
+  putMovieCardEnabled = true;
+  updateMovieCardButtonUI();
   selectedGalleryFile = null;
   const fileInput = document.getElementById("p-video-file");
   const nameEl = document.getElementById("p-video-name");
@@ -416,7 +458,12 @@ async function postMovie() {
   if (nameEl) nameEl.textContent = "No gallery video selected yet.";
   if (previewEl) { previewEl.style.display = "none"; previewEl.removeAttribute("src"); }
 
-  saveToCloud('Published "' + title + '" to live stream.');
+  const railLabel = rail === "trending" ? "Trending Now in Kenya" : "Kenyan Movies";
+  saveToCloud(
+    showCard
+      ? 'Published "' + title + '" card to ' + railLabel + '.'
+      : 'Published "' + title + '" video without rail card.'
+  );
 }
 
 async function makeHero(id) {
@@ -454,10 +501,12 @@ function renderAdminMovies() {
   document.getElementById("admin-movie-list").innerHTML = list.map(m => {
     const hasVid = Boolean(vMap[m.id] || m.videoName);
     const langTag = m.language ? " • " + m.language : "";
+    const railTag = " • " + (m.rail === "trending" ? "Trending" : "Kenyan Movies");
+    const cardTag = m.showCard === false ? " • No Card" : " • Card";
     return `
       <div class="box">
         <div class="poster ${m.color || 'c1'}">${m.title}</div>
-        <div style="flex:1"><b>${m.title}</b><br><small style="color:#888">${m.meta}${langTag}${hasVid ? " • Gallery Video" : ""}</small></div>
+        <div style="flex:1"><b>${m.title}</b><br><small style="color:#888">${m.meta}${langTag}${railTag}${cardTag}${hasVid ? " • Video" : ""}</small></div>
         <button class="btn edit" onclick="makeHero('${m.id}')">Hero</button>
         <button class="btn del" onclick="deleteAdminMovie('${m.id}')">Delete</button>
       </div>
@@ -466,6 +515,7 @@ function renderAdminMovies() {
 }
 
 (function initFirebaseAdmin() {
+  updateMovieCardButtonUI();
   renderAdminMovies();
   if (!hasRealFirebaseConfig(FIREBASE_CONFIG)) {
     setStatusText("Local Only (Set Keys)", true);
