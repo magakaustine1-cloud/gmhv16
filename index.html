@@ -52,12 +52,15 @@ h3{font-size:18px}
 .btn-info{background:#222;border:1px solid #555;margin-left:6px}
 .tag{display:inline-block;font-size:10px;padding:4px 8px;border-radius:6px;background:rgba(20,20,28,0.85);margin-top:8px;color:#f97316}
 
-/* AUTO-SCROLLING TOP TRENDING-ONLY PROFILE CARD */
+/* AUTO-SCROLLING TOP TRENDING CARD (HOME + PROFILE) */
 .trending-ticker-card{background:linear-gradient(135deg,#131829,#0f121d);border:1px solid #2b334d;border-radius:14px;padding:12px;margin-bottom:12px;overflow:hidden}
 .trending-ticker-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .trending-ticker-label{font-size:10px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:#f97316}
-.trending-ticker-count{font-size:11px;font-weight:bold;color:#9da0b0}
-.trending-ticker-viewport{overflow:hidden;border-radius:12px}
+.trending-ticker-nav{display:flex;align-items:center;gap:6px}
+.trending-ticker-count{font-size:11px;font-weight:bold;color:#9da0b0;margin-right:2px}
+.trending-nav-btn{width:28px;height:28px;border-radius:8px;background:#181d2e;border:1px solid #2f3650;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.trending-nav-btn:active{background:linear-gradient(90deg,#3b82f6,#f97316);border-color:transparent}
+.trending-ticker-viewport{overflow:hidden;border-radius:12px;touch-action:pan-y}
 .trending-ticker-track{display:flex;transition:transform 0.45s ease;will-change:transform}
 .trending-slide{min-width:100%;display:flex;gap:12px;align-items:center;background:#161b2c;border:1px solid #262e47;border-radius:12px;padding:10px;cursor:pointer}
 .trending-slide-poster{width:58px;height:74px;border-radius:9px;display:flex;align-items:flex-end;padding:5px;font-size:9px;font-weight:900;text-align:center;flex-shrink:0;overflow:hidden;position:relative}
@@ -217,6 +220,26 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
     </div>
     <div class="line"></div>
 
+    <!-- HOME TOP AUTO-SCROLLING TRENDING CARD -->
+    <div id="home-trending-ticker" class="trending-ticker-card">
+      <div class="trending-ticker-head">
+        <span class="trending-ticker-label">Trending Now in Kenya</span>
+        <div class="trending-ticker-nav">
+          <span id="home-trending-counter" class="trending-ticker-count">1 / 1</span>
+          <button type="button" class="trending-nav-btn" aria-label="Previous trending movie" onclick="stepTrendingTicker(-1)">
+            <svg class="icon-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button type="button" class="trending-nav-btn" aria-label="Next trending movie" onclick="stepTrendingTicker(1)">
+            <svg class="icon-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="trending-ticker-viewport">
+        <div id="home-trending-track" class="trending-ticker-track"></div>
+      </div>
+      <div id="home-trending-dots" class="trending-dots"></div>
+    </div>
+
     <div class="hero">
       <div id="app-hero-banner" class="hero-top">
         <small id="app-hero-meta">Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya</small>
@@ -372,11 +395,19 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
     </div>
     <div class="line"></div>
 
-    <!-- TOP AUTO-SCROLLING TRENDING-ONLY CARD -->
+    <!-- PROFILE TOP AUTO-SCROLLING TRENDING-ONLY CARD -->
     <div id="profile-trending-ticker" class="trending-ticker-card">
       <div class="trending-ticker-head">
         <span class="trending-ticker-label">Trending Now in Kenya</span>
-        <span id="trending-ticker-counter" class="trending-ticker-count">1 / 1</span>
+        <div class="trending-ticker-nav">
+          <span id="trending-ticker-counter" class="trending-ticker-count">1 / 1</span>
+          <button type="button" class="trending-nav-btn" aria-label="Previous trending movie" onclick="stepTrendingTicker(-1)">
+            <svg class="icon-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button type="button" class="trending-nav-btn" aria-label="Next trending movie" onclick="stepTrendingTicker(1)">
+            <svg class="icon-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
       </div>
       <div class="trending-ticker-viewport">
         <div id="trending-ticker-track" class="trending-ticker-track"></div>
@@ -530,6 +561,24 @@ let trendingTickerIndex = 0;
 let trendingTickerItems = [];
 let trendingTickerTimer = null;
 let trendingTickerPaused = false;
+let swipeStartX = 0;
+let swipeStartY = 0;
+let suppressNextSlideClick = false;
+
+const TRENDING_TICKER_SLOTS = [
+  {
+    cardId: "home-trending-ticker",
+    trackId: "home-trending-track",
+    counterId: "home-trending-counter",
+    dotsId: "home-trending-dots"
+  },
+  {
+    cardId: "profile-trending-ticker",
+    trackId: "trending-ticker-track",
+    counterId: "trending-ticker-counter",
+    dotsId: "trending-ticker-dots"
+  }
+];
 
 let liveCatalog = [
   { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • Drama • 2024", language: "English / Swahili", rail: "kenyan", color: "c1" },
@@ -544,83 +593,126 @@ function getTrendingSlides() {
 }
 
 function applyTrendingTickerPosition() {
-  const track = document.getElementById("trending-ticker-track");
-  const counter = document.getElementById("trending-ticker-counter");
-  const dotsWrap = document.getElementById("trending-ticker-dots");
   const total = trendingTickerItems.length;
-  if (!track || !total) return;
+  if (!total) return;
 
   if (trendingTickerIndex >= total) trendingTickerIndex = 0;
   if (trendingTickerIndex < 0) trendingTickerIndex = 0;
 
-  track.style.transform = `translate3d(-${trendingTickerIndex * 100}%, 0, 0)`;
-  if (counter) counter.textContent = `${trendingTickerIndex + 1} / ${total}`;
-  if (dotsWrap) {
-    dotsWrap.querySelectorAll(".trending-dot").forEach((dot, idx) => {
-      dot.classList.toggle("on", idx === trendingTickerIndex);
-    });
+  TRENDING_TICKER_SLOTS.forEach(slot => {
+    const track = document.getElementById(slot.trackId);
+    const counter = document.getElementById(slot.counterId);
+    const dotsWrap = document.getElementById(slot.dotsId);
+    if (track) track.style.transform = `translate3d(-${trendingTickerIndex * 100}%, 0, 0)`;
+    if (counter) counter.textContent = `${trendingTickerIndex + 1} / ${total}`;
+    if (dotsWrap) {
+      dotsWrap.querySelectorAll(".trending-dot").forEach((dot, idx) => {
+        dot.classList.toggle("on", idx === trendingTickerIndex);
+      });
+    }
+  });
+}
+
+function stepTrendingTicker(delta) {
+  const total = trendingTickerItems.length;
+  if (total <= 1) return;
+  trendingTickerIndex = (trendingTickerIndex + delta + total) % total;
+  applyTrendingTickerPosition();
+}
+
+function handleTrendingSlideTap(id, title) {
+  if (suppressNextSlideClick) {
+    suppressNextSlideClick = false;
+    return;
   }
+  openVideoById(id, title);
 }
 
 function renderTrendingTicker() {
-  const card = document.getElementById("profile-trending-ticker");
-  const track = document.getElementById("trending-ticker-track");
-  const dotsWrap = document.getElementById("trending-ticker-dots");
-  if (!track) return;
-
   trendingTickerItems = getTrendingSlides();
+
   if (!trendingTickerItems.length) {
-    if (card) card.style.display = "none";
-    track.innerHTML = "";
-    if (dotsWrap) dotsWrap.innerHTML = "";
+    TRENDING_TICKER_SLOTS.forEach(slot => {
+      const card = document.getElementById(slot.cardId);
+      const track = document.getElementById(slot.trackId);
+      const dotsWrap = document.getElementById(slot.dotsId);
+      if (card) card.style.display = "none";
+      if (track) track.innerHTML = "";
+      if (dotsWrap) dotsWrap.innerHTML = "";
+    });
     return;
   }
 
-  if (card) card.style.display = "block";
   if (trendingTickerIndex >= trendingTickerItems.length) {
     trendingTickerIndex = 0;
   }
 
-  track.innerHTML = trendingTickerItems.map((m, idx) => {
+  const slidesMarkup = trendingTickerItems.map((m, idx) => {
     const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(m.color) ? m.color : "c1";
+    const escapedTitle = m.title.replace(/'/g,"\\'");
     return `
-      <div class="trending-slide" onclick="openVideoById('${m.id}','${m.title.replace(/'/g,"\\'")}')">
+      <div class="trending-slide" onclick="handleTrendingSlideTap('${m.id}','${escapedTitle}')">
         <div class="trending-slide-poster ${safeColor}">${renderPosterContent(m)}</div>
         <div class="trending-slide-body">
           <b class="trending-slide-title">#${idx + 1} ${m.title}</b>
           <small class="trending-slide-meta">${m.meta || "Trending • Kenya"}</small>
           <span class="trending-slide-lang">${m.language || "English / Swahili"}</span>
         </div>
-        <button type="button" class="playbtn" onclick="event.stopPropagation();openVideoById('${m.id}','${m.title.replace(/'/g,"\\'")}')">
+        <button type="button" class="playbtn" onclick="event.stopPropagation();openVideoById('${m.id}','${escapedTitle}')">
           <svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
         </button>
       </div>
     `;
   }).join("");
 
-  if (dotsWrap) {
-    dotsWrap.innerHTML = trendingTickerItems.map((_, idx) =>
-      `<span class="trending-dot ${idx === trendingTickerIndex ? "on" : ""}"></span>`
-    ).join("");
-  }
+  const dotsMarkup = trendingTickerItems.map((_, idx) =>
+    `<span class="trending-dot ${idx === trendingTickerIndex ? "on" : ""}"></span>`
+  ).join("");
+
+  TRENDING_TICKER_SLOTS.forEach(slot => {
+    const card = document.getElementById(slot.cardId);
+    const track = document.getElementById(slot.trackId);
+    const dotsWrap = document.getElementById(slot.dotsId);
+    if (card) card.style.display = "block";
+    if (track) track.innerHTML = slidesMarkup;
+    if (dotsWrap) dotsWrap.innerHTML = dotsMarkup;
+  });
 
   applyTrendingTickerPosition();
 }
 
 function advanceTrendingTicker() {
   if (trendingTickerPaused || trendingTickerItems.length <= 1) return;
-  trendingTickerIndex = (trendingTickerIndex + 1) % trendingTickerItems.length;
-  applyTrendingTickerPosition();
+  stepTrendingTicker(1);
 }
 
 (function startTrendingTickerLoop() {
-  const cardEl = document.getElementById("profile-trending-ticker");
-  if (cardEl) {
-    cardEl.addEventListener("touchstart", () => { trendingTickerPaused = true; }, { passive: true });
-    cardEl.addEventListener("touchend", () => { trendingTickerPaused = false; }, { passive: true });
-    cardEl.addEventListener("mouseenter", () => { trendingTickerPaused = true; });
-    cardEl.addEventListener("mouseleave", () => { trendingTickerPaused = false; });
-  }
+  TRENDING_TICKER_SLOTS.forEach(slot => {
+    const cardEl = document.getElementById(slot.cardId);
+    if (cardEl) {
+      cardEl.addEventListener("touchstart", (e) => {
+        trendingTickerPaused = true;
+        if (e.touches && e.touches.length) {
+          swipeStartX = e.touches[0].clientX;
+          swipeStartY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+      cardEl.addEventListener("touchend", (e) => {
+        if (e.changedTouches && e.changedTouches.length) {
+          const dx = e.changedTouches[0].clientX - swipeStartX;
+          const dy = e.changedTouches[0].clientY - swipeStartY;
+          if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+            suppressNextSlideClick = true;
+            stepTrendingTicker(dx < 0 ? 1 : -1);
+            setTimeout(() => { suppressNextSlideClick = false; }, 120);
+          }
+        }
+        trendingTickerPaused = false;
+      }, { passive: true });
+      cardEl.addEventListener("mouseenter", () => { trendingTickerPaused = true; });
+      cardEl.addEventListener("mouseleave", () => { trendingTickerPaused = false; });
+    }
+  });
   clearInterval(trendingTickerTimer);
   trendingTickerTimer = setInterval(advanceTrendingTicker, 3200);
 })();
@@ -1355,7 +1447,7 @@ function toggleCardList(type) {
   const updated = exists
     ? targetList.filter(item =>
         !((activeCardMovie.id && item.id === activeCardMovie.id) ||
-          item.title.toLowerCase() === activeCardMovie.title.toLowerCase())
+          item.title.toLowerCase() === (activeCardMovie.title || "").toLowerCase())
       )
     : [Object.assign({}, activeCardMovie)].concat(targetList);
 
@@ -1378,6 +1470,12 @@ function loadLocalVideoMap() {
   } catch (e) {
     return {};
   }
+}
+
+function saveLocalVideoMap(map) {
+  try {
+    localStorage.setItem(LOCAL_VIDEOS_KEY, JSON.stringify(map));
+  } catch (e) {}
 }
 
 function attachStreamSource(vidEl, statusEl, playBtn, srcUrl, labelText) {
