@@ -158,6 +158,8 @@ const FIREBASE_CONFIG = {
 
 const DB_PATH = "gmh_live_stream_state";
 const LOCAL_VIDEOS_KEY = "gmh_gallery_videos_v1";
+const VIDEO_DB_NAME = "GMH_VideoStoreDB";
+const VIDEO_STORE_NAME = "videos";
 
 const DEFAULT_ADMIN_DATA = {
   heroTitle: "Nandi Hills Hustle",
@@ -170,6 +172,46 @@ const DEFAULT_ADMIN_DATA = {
 
 let selectedGalleryFile = null;
 let selectedPreviewUrl = "";
+
+function openVideoStore() {
+  return new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) {
+      reject(new Error("IndexedDB unavailable"));
+      return;
+    }
+    const req = indexedDB.open(VIDEO_DB_NAME, 1);
+    req.onupgradeneeded = function(ev) {
+      const db = ev.target.result;
+      if (!db.objectStoreNames.contains(VIDEO_STORE_NAME)) {
+        db.createObjectStore(VIDEO_STORE_NAME, { keyPath: "id" });
+      }
+    };
+    req.onsuccess = function(ev) { resolve(ev.target.result); };
+    req.onerror = function(ev) { reject(ev.target.error); };
+  });
+}
+
+function saveVideoBlob(id, file) {
+  if (!id || !file) return Promise.resolve(false);
+  return openVideoStore().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(VIDEO_STORE_NAME, "readwrite");
+    const store = tx.objectStore(VIDEO_STORE_NAME);
+    const req = store.put({ id, blob: file, name: file.name, type: file.type || "video/mp4" });
+    req.onsuccess = function() { resolve(true); };
+    req.onerror = function() { reject(req.error); };
+  })).catch(() => false);
+}
+
+function removeVideoBlob(id) {
+  if (!id) return Promise.resolve();
+  return openVideoStore().then(db => new Promise((resolve) => {
+    const tx = db.transaction(VIDEO_STORE_NAME, "readwrite");
+    const store = tx.objectStore(VIDEO_STORE_NAME);
+    const req = store.delete(id);
+    req.onsuccess = function() { resolve(); };
+    req.onerror = function() { resolve(); };
+  })).catch(() => {});
+}
 
 function normalizeMovies(rawMovies) {
   if (Array.isArray(rawMovies)) return rawMovies.filter(Boolean);
@@ -206,6 +248,7 @@ let adminData = (() => {
       return {
         heroTitle: cached.heroTitle || DEFAULT_ADMIN_DATA.heroTitle,
         heroMeta: cached.heroMeta || DEFAULT_ADMIN_DATA.heroMeta,
+        heroMovieId: cached.heroMovieId || "",
         movies: normalizeMovies(cached.movies)
       };
     }
@@ -277,7 +320,7 @@ function saveToCloud(msg) {
     });
 }
 
-function postMovie() {
+async function postMovie() {
   const titleEl = document.getElementById("p-title");
   const metaEl = document.getElementById("p-meta");
   const title = titleEl.value.trim();
@@ -290,6 +333,7 @@ function postMovie() {
   const color = document.getElementById("p-color").value;
   const setHero = document.getElementById("p-hero").value === "yes";
   const movieId = "m_" + Date.now();
+  const fileToSave = selectedGalleryFile;
 
   const movieEntry = {
     id: movieId,
@@ -297,18 +341,21 @@ function postMovie() {
     meta,
     rail,
     color,
-    videoName: selectedGalleryFile ? selectedGalleryFile.name : ""
+    videoName: fileToSave ? fileToSave.name : ""
   };
 
-  if (selectedGalleryFile) {
-    const blobUrl = URL.createObjectURL(selectedGalleryFile);
-    const vMap = loadLocalVideoMap();
-    vMap[movieId] = { url: blobUrl, name: selectedGalleryFile.name };
-    saveLocalVideoMap(vMap);
+  if (fileToSave) {
+    await saveVideoBlob(movieId, fileToSave);
     if (setHero) {
-      vMap.hero = { url: blobUrl, name: selectedGalleryFile.name };
-      saveLocalVideoMap(vMap);
+      await saveVideoBlob("hero", fileToSave);
     }
+    const blobUrl = URL.createObjectURL(fileToSave);
+    const vMap = loadLocalVideoMap();
+    vMap[movieId] = { url: blobUrl, name: fileToSave.name };
+    if (setHero) {
+      vMap.hero = { url: blobUrl, name: fileToSave.name };
+    }
+    saveLocalVideoMap(vMap);
   }
 
   adminData.movies.unshift(movieEntry);
@@ -331,17 +378,25 @@ function postMovie() {
   saveToCloud('Published "' + title + '" to live stream.');
 }
 
-function makeHero(id) {
+async function makeHero(id) {
   const found = adminData.movies.find(m => m.id === id);
   if (!found) return;
   adminData.heroTitle = found.title;
   adminData.heroMeta = found.meta + " • Kenya";
   adminData.heroMovieId = found.id;
+
+  const vMap = loadLocalVideoMap();
+  if (vMap[id]) {
+    vMap.hero = vMap[id];
+    saveLocalVideoMap(vMap);
+  }
+
   saveToCloud('Set "' + found.title + '" as Hero spotlight.');
 }
 
-function deleteAdminMovie(id) {
+async function deleteAdminMovie(id) {
   adminData.movies = adminData.movies.filter(m => m.id !== id);
+  await removeVideoBlob(id);
   const vMap = loadLocalVideoMap();
   if (vMap[id]) {
     delete vMap[id];
