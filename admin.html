@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#090b10;color:#fff;padding:16px 16px 84px}
+body{background:#090b10;color:#fff;padding:16px 16px 88px}
 a{color:inherit;text-decoration:none}
 
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
@@ -14,12 +14,12 @@ a{color:inherit;text-decoration:none}
 .back-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:10px;background:#151926;border:1px solid #2b324a;font-size:12.5px;font-weight:bold;color:#fff;cursor:pointer}
 .line{height:2px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);margin:10px 0 14px;border-radius:10px}
 
-.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
-.tab{padding:9px 15px;border-radius:20px;background:#121622;border:1px solid #262d42;color:#b4b8c8;font-size:12.5px;font-weight:bold;cursor:pointer;white-space:nowrap}
-.tab.on{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;border:none}
+.screens-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.scr-tab{padding:9px 6px;border-radius:11px;background:#121622;border:1px solid #262d42;color:#b4b8c8;font-size:12px;font-weight:bold;cursor:pointer;text-align:center}
+.scr-tab.on{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;border:none}
 
-.panel{display:none}
-.panel.on{display:block}
+.screen{display:none}
+.screen.on{display:block}
 
 .box{background:#111521;border:1px solid #23293d;border-radius:14px;padding:14px;margin-bottom:14px}
 .box h3{font-size:16px;margin-bottom:4px}
@@ -37,9 +37,14 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
 .notice{display:none;background:rgba(74,222,128,0.14);border:1px solid rgba(74,222,128,0.45);color:#4ade80;padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:bold;margin-bottom:12px}
 
 .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
-.stat-card{background:#111521;border:1px solid #23293d;border-radius:12px;padding:12px}
+.stat-card{background:#151a29;border:1px solid #252c42;border-radius:12px;padding:12px}
 .stat-card small{color:#8e94a8;font-size:11px;display:block}
 .stat-card b{font-size:20px;color:#fff;display:block;margin-top:3px}
+
+.hero-preview{background:linear-gradient(180deg,rgba(59,130,246,0.18),rgba(17,21,33,0.96));border:1px solid #2b334d;border-radius:12px;padding:14px;margin-bottom:12px}
+.hero-preview small{color:#f97316;font-size:10px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;display:block;margin-bottom:4px}
+.hero-preview b{font-size:18px;display:block}
+.hero-preview span{color:#b4b8c8;font-size:12px;display:block;margin-top:4px}
 
 .movie-row{display:flex;gap:10px;align-items:center;background:#151a29;border:1px solid #252c42;border-radius:12px;padding:10px;margin-bottom:9px}
 .badge{display:inline-block;font-size:10px;font-weight:bold;padding:3px 7px;border-radius:6px;background:#1e263d;color:#60a5fa;margin-top:4px;margin-right:4px}
@@ -67,28 +72,52 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
 
   <div id="admin-notice" class="notice">Saved.</div>
 
-  <div class="stats-grid">
-    <div class="stat-card"><small>Catalog Titles</small><b id="stat-movies">0</b></div>
-    <div class="stat-card"><small>Tracked Events</small><b id="stat-events">0</b></div>
+  <!-- 4 SCREENS BAR -->
+  <nav class="screens-nav" aria-label="Admin Screens">
+    <button type="button" id="tab-catalog" class="scr-tab on" onclick="switchScreen('catalog', this)">Catalog</button>
+    <button type="button" id="tab-hero" class="scr-tab" onclick="switchScreen('hero', this)">Hero</button>
+    <button type="button" id="tab-movies" class="scr-tab" onclick="switchScreen('movies', this)">Movies</button>
+    <button type="button" id="tab-tracker" class="scr-tab" onclick="switchScreen('tracker', this)">Tracker</button>
+  </nav>
+
+  <!-- SCREEN 1: CATALOG -->
+  <div id="screen-catalog" class="screen on">
+    <div class="box">
+      <h3>Catalog Overview</h3>
+      <span class="sub-hint">Quick snapshot of live titles, rails, and user activity.</span>
+      <div class="stats-grid">
+        <div class="stat-card"><small>Total Titles</small><b id="stat-movies">0</b></div>
+        <div class="stat-card"><small>Tracked Events</small><b id="stat-events">0</b></div>
+        <div class="stat-card"><small>Kenyan Rail</small><b id="stat-kenyan">0</b></div>
+        <div class="stat-card"><small>Trending Rail</small><b id="stat-trending">0</b></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-grad" onclick="switchScreen('movies', document.getElementById('tab-movies'))">+ Add Movie</button>
+        <button type="button" class="btn btn-dark" onclick="switchScreen('hero', document.getElementById('tab-hero'))">Edit Hero</button>
+      </div>
+    </div>
   </div>
 
-  <div class="tabs">
-    <button type="button" class="tab on" onclick="switchTab('catalog', this)">Catalog &amp; Hero</button>
-    <button type="button" class="tab" onclick="switchTab('tracker', this)">Tracker</button>
-  </div>
-
-  <!-- CATALOG & HERO TAB -->
-  <div id="panel-catalog" class="panel on">
+  <!-- SCREEN 2: HERO -->
+  <div id="screen-hero" class="screen">
     <div class="box">
       <h3>Hero Banner</h3>
-      <span class="sub-hint">Update the main feature banner shown at the top of GMH Home.</span>
+      <span class="sub-hint">Update the main spotlight banner at the top of GMH Home.</span>
+      <div class="hero-preview">
+        <small>Active Spotlight</small>
+        <b id="hero-prev-title">Nandi Hills Hustle</b>
+        <span id="hero-prev-meta">Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya</span>
+      </div>
       <label>Hero Title</label>
-      <input id="adm-hero-title" class="field" placeholder="Nandi Hills Hustle">
+      <input id="adm-hero-title" class="field" placeholder="Nandi Hills Hustle" oninput="syncHeroPreview()">
       <label>Hero Metadata</label>
-      <input id="adm-hero-meta" class="field" placeholder="Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya">
-      <button type="button" class="btn btn-grad" onclick="saveHeroSettings()">Update Hero</button>
+      <input id="adm-hero-meta" class="field" placeholder="Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya" oninput="syncHeroPreview()">
+      <button type="button" class="btn btn-grad" onclick="saveHeroSettings()">Save Hero Banner</button>
     </div>
+  </div>
 
+  <!-- SCREEN 3: MOVIES -->
+  <div id="screen-movies" class="screen">
     <div class="box">
       <h3>Add Movie to Catalog</h3>
       <span class="sub-hint">Publish directly to Kenyan Movies or Trending Now in Kenya.</span>
@@ -124,8 +153,8 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
     </div>
   </div>
 
-  <!-- TRACKER TAB -->
-  <div id="panel-tracker" class="panel">
+  <!-- SCREEN 4: TRACKER -->
+  <div id="screen-tracker" class="screen">
     <div class="box">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
         <h3>User Activity Tracker</h3>
@@ -194,13 +223,23 @@ function showNotice(msg) {
   window.__admTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
 }
 
-function switchTab(tabName, btnEl) {
-  document.querySelectorAll(".tab").forEach(t => t.classList.remove("on"));
+function switchScreen(screenName, btnEl) {
+  document.querySelectorAll(".scr-tab").forEach(t => t.classList.remove("on"));
   if (btnEl) btnEl.classList.add("on");
-  document.querySelectorAll(".panel").forEach(p => p.classList.remove("on"));
-  const target = document.getElementById("panel-" + tabName);
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("on"));
+  const target = document.getElementById("screen-" + screenName);
   if (target) target.classList.add("on");
-  if (tabName === "tracker") renderTrackerList();
+  if (screenName === "tracker") renderTrackerList();
+  if (screenName === "hero") syncHeroPreview();
+}
+
+function syncHeroPreview() {
+  const tInp = document.getElementById("adm-hero-title");
+  const mInp = document.getElementById("adm-hero-meta");
+  const prevT = document.getElementById("hero-prev-title");
+  const prevM = document.getElementById("hero-prev-meta");
+  if (prevT) prevT.textContent = (tInp && tInp.value.trim()) || stateData.heroTitle || "Nandi Hills Hustle";
+  if (prevM) prevM.textContent = (mInp && mInp.value.trim()) || stateData.heroMeta || "Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya";
 }
 
 function normalizeMovies(raw) {
@@ -271,7 +310,10 @@ function removeAdminMovie(id) {
 }
 
 function publishAllToGMH() {
-  saveHeroSettings();
+  const t = document.getElementById("adm-hero-title")?.value.trim();
+  const m = document.getElementById("adm-hero-meta")?.value.trim();
+  if (t) stateData.heroTitle = t;
+  if (m) stateData.heroMeta = m;
   persistState("All catalog changes synced to GMH.");
 }
 
@@ -280,6 +322,7 @@ function renderAdminUI() {
   const heroMetaInp = document.getElementById("adm-hero-meta");
   if (heroTitleInp && document.activeElement !== heroTitleInp) heroTitleInp.value = stateData.heroTitle || "";
   if (heroMetaInp && document.activeElement !== heroMetaInp) heroMetaInp.value = stateData.heroMeta || "";
+  syncHeroPreview();
 
   const listEl = document.getElementById("adm-movie-list");
   if (listEl) {
@@ -307,10 +350,17 @@ function renderAdminUI() {
     (activityData.watches?.length || 0) +
     (activityData.downloads?.length || 0);
 
+  const kenyanCount = stateData.movies.filter(m => m.rail !== "trending").length;
+  const trendingCount = stateData.movies.filter(m => m.rail === "trending").length;
+
   const statMovies = document.getElementById("stat-movies");
   const statEvents = document.getElementById("stat-events");
+  const statKenyan = document.getElementById("stat-kenyan");
+  const statTrending = document.getElementById("stat-trending");
   if (statMovies) statMovies.textContent = String(stateData.movies.length);
   if (statEvents) statEvents.textContent = String(totalEvents);
+  if (statKenyan) statKenyan.textContent = String(kenyanCount);
+  if (statTrending) statTrending.textContent = String(trendingCount);
 }
 
 function getAllEvents() {
