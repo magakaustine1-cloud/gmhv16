@@ -327,14 +327,16 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 const FIREBASE_CONFIG = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyAPr5ltkRoJTmTgTyZD2koRqfvTeLViszU",
+  authDomain: "gmh-in-africa.firebaseapp.com",
+  databaseURL: "https://gmh-in-africa-default-rtdb.firebaseio.com",
+  projectId: "gmh-in-africa",
+  storageBucket: "gmh-in-africa.firebasestorage.app",
+  messagingSenderId: "774198981307",
+  appId: "1:774198981307:web:7d1c8e9b7267c38fc6ef9e"
 };
+
+const DB_PATH = "gmh_live_stream_state";
 
 let liveCatalog = [
   { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • Drama • 2024", rail: "kenyan", color: "c1" },
@@ -465,7 +467,7 @@ function renderLiveState(data) {
 (function initFirebaseIndex() {
   setCiaoMood("crime", document.querySelector("#ciao-chips .chip"));
   try {
-    const localCache = JSON.parse(localStorage.getItem("gmh_live_stream_state"));
+    const localCache = JSON.parse(localStorage.getItem(DB_PATH));
     if (localCache) renderLiveState(localCache);
   } catch (e) {}
 
@@ -475,11 +477,11 @@ function renderLiveState(data) {
     if (!firebase.apps.length) {
       firebase.initializeApp(FIREBASE_CONFIG);
     }
-    firebase.database().ref("gmh_live_stream_state").on("value", snap => {
+    firebase.database().ref(DB_PATH).on("value", snap => {
       const val = snap.val();
       if (val && typeof val === "object") {
         try {
-          localStorage.setItem("gmh_live_stream_state", JSON.stringify(val));
+          localStorage.setItem(DB_PATH, JSON.stringify(val));
         } catch (e) {}
         renderLiveState(val);
       }
