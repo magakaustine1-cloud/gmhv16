@@ -25,9 +25,8 @@ h3{font-size:17px;margin:15px 0 8px}
 .stat{display:inline-block;width:48%;background:#111;border:1px solid #222;border-radius:12px;padding:14px;margin:3px 1%;box-sizing:border-box}
 .stat b{font-size:24px;display:block}.stat small{color:#888;font-size:12px}.stat span{font-size:12px;color:#4ade80}
 .box{background:#111;border:1px solid #222;border-radius:12px;padding:13px;margin-bottom:10px;display:flex;gap:12px;align-items:center}
-.poster{width:55px;height:65px;border-radius:8px;display:flex;align-items:flex-end;padding:5px;font-size:9px;font-weight:900;flex-shrink:0;background-size:cover;background-position:center;overflow:hidden;position:relative}
-.poster span{position:relative;z-index:1;text-shadow:0 1px 3px rgba(0,0,0,0.9)}
-.c1{background-color:#1e3a8a}.c2{background-color:#14532d}.c3{background-color:#7c2d12}.c4{background-color:#4c1d95}.c5{background-color:#831843}.c6{background-color:#713f12}.c7{background-color:#0f766e}.c8{background-color:#9a3412}
+.poster{width:55px;height:65px;border-radius:8px;display:flex;align-items:flex-end;padding:5px;font-size:9px;font-weight:900;flex-shrink:0}
+.c1{background:#1e3a8a}.c2{background:#14532d}.c3{background:#7c2d12}.c4{background:#4c1d95}.c5{background:#831843}.c6{background:#713f12}.c7{background:#0f766e}.c8{background:#9a3412}
 .btn{display:inline-flex;align-items:center;gap:5px;padding:9px 14px;border-radius:8px;font-weight:bold;font-size:13px;color:#fff;border:none;cursor:pointer}
 .add{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316)}
 .edit{background:#222;border:1px solid #555}
@@ -37,14 +36,9 @@ label{font-size:12px;color:#aaa;font-weight:bold}
 .sug-row{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
 .sug-btn{padding:6px 11px;border-radius:16px;background:#141826;border:1px solid #2c334b;color:#d1d5db;font-size:11.5px;font-weight:bold;cursor:pointer}
 .sug-btn:hover,.sug-btn.pick{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;border-color:transparent}
-.card-toggle-box{background:#111420;border:1px solid #28304a;border-radius:12px;padding:12px;margin:6px 0 12px}
-.card-toggle-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card-toggle-box{background:#111420;border:1px solid #28304a;border-radius:12px;padding:12px;margin:6px 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .card-toggle-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;font-size:12.5px;font-weight:bold;border:none;cursor:pointer;flex-shrink:0}
 .card-toggle-btn.off{background:#1d2233;border:1px solid #384161;color:#cbd5e1}
-.card-photo-area{margin-top:12px;padding-top:10px;border-top:1px dashed #2e3754}
-.photo-pick-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;background:#181e30;border:1px solid #3b82f6;color:#93c5fd;font-size:12.5px;font-weight:bold;cursor:pointer;margin-top:6px}
-.photo-preview-wrap{display:none;margin-top:10px;align-items:center;gap:12px;background:#0b0e17;border:1px solid #252d45;border-radius:10px;padding:8px}
-.photo-preview-img{width:64px;height:84px;object-fit:cover;border-radius:8px;flex-shrink:0}
 .file-box{background:#111;border:1px dashed #444;border-radius:12px;padding:12px;margin:6px 0 12px}
 .file-name{font-size:12px;color:#4ade80;margin-top:6px;word-break:break-all}
 .preview-vid{width:100%;max-height:200px;border-radius:10px;margin-top:8px;background:#000;display:none}
@@ -124,36 +118,14 @@ label{font-size:12px;color:#aaa;font-weight:bold}
 
   <label>Movie Card in Livestream</label>
   <div class="card-toggle-box">
-    <div class="card-toggle-top">
-      <div>
-        <b style="font-size:13.5px;display:block;">Put a Movie Card</b>
-        <small id="p-card-status" style="color:#4ade80;font-size:11.5px;">Card enabled: will appear in selected rail on livestream.</small>
-      </div>
-      <button type="button" id="p-card-btn" class="card-toggle-btn" onclick="toggleMovieCardOption()">
-        <svg class="icon-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
-        Put a Movie Card: ON
-      </button>
+    <div>
+      <b style="font-size:13.5px;display:block;">Put a Movie Card</b>
+      <small id="p-card-status" style="color:#4ade80;font-size:11.5px;">Card enabled: will appear in selected rail on livestream.</small>
     </div>
-
-    <div id="p-card-photo-area" class="card-photo-area">
-      <label style="display:block;color:#cbd5e1;">Card Picture for Home Section</label>
-      <input id="p-card-photo" type="file" accept="image/*" style="display:none;">
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <button type="button" class="photo-pick-btn" onclick="document.getElementById('p-card-photo').click()">
-          <svg class="icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-          Choose Photo from Gallery
-        </button>
-        <button type="button" id="p-card-photo-clear" class="btn del" style="display:none;padding:8px 11px;font-size:12px;" onclick="clearSelectedCardPhoto()">Remove Photo</button>
-      </div>
-      <div id="p-card-photo-name" class="file-name" style="color:#9da0b0;">No card photo chosen (will use poster color if skipped).</div>
-      <div id="p-photo-preview-wrap" class="photo-preview-wrap">
-        <img id="p-photo-preview" class="photo-preview-img" alt="Card preview">
-        <div>
-          <b style="font-size:12.5px;display:block;">Home Card Preview</b>
-          <small style="color:#4ade80;font-size:11px;">This picture will show on your movie card in the Home section.</small>
-        </div>
-      </div>
-    </div>
+    <button type="button" id="p-card-btn" class="card-toggle-btn" onclick="toggleMovieCardOption()">
+      <svg class="icon-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
+      Put a Movie Card: ON
+    </button>
   </div>
 
   <label>Choose Video from Gallery</label>
@@ -168,7 +140,7 @@ label{font-size:12px;color:#aaa;font-weight:bold}
     <option value="kenyan">Kenyan Movies</option>
     <option value="trending">Trending Now in Kenya</option>
   </select>
-  <label>Fallback Poster Style (if no photo chosen)</label>
+  <label>Poster Style</label>
   <select id="p-color">
     <option value="c1">Deep Blue</option>
     <option value="c2">Forest Green</option>
@@ -236,104 +208,29 @@ const DEFAULT_ADMIN_DATA = {
   heroTitle: "Nandi Hills Hustle",
   heroMeta: "Crime • Drama • 2024 • 1h 52m • Kenya",
   movies: [
-    { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • 2024", language: "English / Swahili", rail: "kenyan", color: "c1", showCard: true, posterImage: "" },
-    { id: "m2", title: "Nairobi Nights", meta: "Crime • 2024", language: "Swahili / Sheng", rail: "trending", color: "c2", showCard: true, posterImage: "" }
+    { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • 2024", language: "English / Swahili", rail: "kenyan", color: "c1", showCard: true },
+    { id: "m2", title: "Nairobi Nights", meta: "Crime • 2024", language: "Swahili / Sheng", rail: "trending", color: "c2", showCard: true }
   ]
 };
 
 let selectedGalleryFile = null;
 let selectedPreviewUrl = "";
-let selectedCardPhotoDataUrl = "";
 let putMovieCardEnabled = true;
-
-function compressImageToDataUrl(file, maxWidth, quality) {
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = function(ev) {
-      const img = new Image();
-      img.onload = function() {
-        const scale = Math.min(1, maxWidth / (img.width || maxWidth));
-        const w = Math.max(1, Math.round((img.width || maxWidth) * scale));
-        const h = Math.max(1, Math.round((img.height || maxWidth) * scale));
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL("image/jpeg", quality));
-      };
-      img.onerror = function() { resolve(ev.target.result || ""); };
-      img.src = ev.target.result;
-    };
-    reader.onerror = function() { resolve(""); };
-    reader.readAsDataURL(file);
-  });
-}
-
-function clearSelectedCardPhoto() {
-  selectedCardPhotoDataUrl = "";
-  const photoInput = document.getElementById("p-card-photo");
-  const photoNameEl = document.getElementById("p-card-photo-name");
-  const previewWrap = document.getElementById("p-photo-preview-wrap");
-  const previewImg = document.getElementById("p-photo-preview");
-  const clearBtn = document.getElementById("p-card-photo-clear");
-  if (photoInput) photoInput.value = "";
-  if (photoNameEl) {
-    photoNameEl.textContent = "No card photo chosen (will use poster color if skipped).";
-    photoNameEl.style.color = "#9da0b0";
-  }
-  if (previewWrap) previewWrap.style.display = "none";
-  if (previewImg) previewImg.removeAttribute("src");
-  if (clearBtn) clearBtn.style.display = "none";
-}
-
-(function bindCardPhotoPicker() {
-  const photoInput = document.getElementById("p-card-photo");
-  const photoNameEl = document.getElementById("p-card-photo-name");
-  const previewWrap = document.getElementById("p-photo-preview-wrap");
-  const previewImg = document.getElementById("p-photo-preview");
-  const clearBtn = document.getElementById("p-card-photo-clear");
-  if (!photoInput) return;
-
-  photoInput.addEventListener("change", async function() {
-    const file = photoInput.files && photoInput.files[0];
-    if (!file) {
-      clearSelectedCardPhoto();
-      return;
-    }
-    if (photoNameEl) {
-      photoNameEl.textContent = "Preparing photo: " + file.name + "...";
-      photoNameEl.style.color = "#60a5fa";
-    }
-    const dataUrl = await compressImageToDataUrl(file, 420, 0.78);
-    selectedCardPhotoDataUrl = dataUrl;
-    if (photoNameEl) {
-      photoNameEl.textContent = "Photo ready: " + file.name;
-      photoNameEl.style.color = "#4ade80";
-    }
-    if (previewImg && dataUrl) previewImg.src = dataUrl;
-    if (previewWrap && dataUrl) previewWrap.style.display = "flex";
-    if (clearBtn) clearBtn.style.display = "inline-flex";
-  });
-})();
 
 function updateMovieCardButtonUI() {
   const btn = document.getElementById("p-card-btn");
   const statusEl = document.getElementById("p-card-status");
-  const photoArea = document.getElementById("p-card-photo-area");
   if (!btn || !statusEl) return;
   if (putMovieCardEnabled) {
     btn.classList.remove("off");
     btn.innerHTML = `<svg class="icon-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="9" y1="12" x2="15" y2="12"/></svg> Put a Movie Card: ON`;
     statusEl.textContent = "Card enabled: will appear in selected rail on livestream.";
     statusEl.style.color = "#4ade80";
-    if (photoArea) photoArea.style.display = "block";
   } else {
     btn.classList.add("off");
     btn.innerHTML = `<svg class="icon-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="8" y1="12" x2="16" y2="12"/></svg> Put a Movie Card: OFF`;
     statusEl.textContent = "Card off: video still saves without adding a rail card.";
     statusEl.style.color = "#9da0b0";
-    if (photoArea) photoArea.style.display = "none";
   }
 }
 
@@ -427,7 +324,6 @@ let adminData = (() => {
       return {
         heroTitle: cached.heroTitle || DEFAULT_ADMIN_DATA.heroTitle,
         heroMeta: cached.heroMeta || DEFAULT_ADMIN_DATA.heroMeta,
-        heroImage: cached.heroImage || "",
         heroMovieId: cached.heroMovieId || "",
         movies: normalizeMovies(cached.movies)
       };
@@ -515,7 +411,6 @@ async function postMovie() {
   const color = document.getElementById("p-color").value;
   const setHero = document.getElementById("p-hero").value === "yes";
   const showCard = Boolean(putMovieCardEnabled);
-  const posterImage = showCard ? (selectedCardPhotoDataUrl || "") : "";
   const movieId = "m_" + Date.now();
   const fileToSave = selectedGalleryFile;
 
@@ -527,7 +422,6 @@ async function postMovie() {
     rail,
     color,
     showCard,
-    posterImage,
     videoName: fileToSave ? fileToSave.name : ""
   };
 
@@ -550,14 +444,12 @@ async function postMovie() {
     adminData.heroTitle = title;
     adminData.heroMeta = meta + " • " + language + " • Kenya";
     adminData.heroMovieId = movieId;
-    adminData.heroImage = posterImage;
   }
 
   titleEl.value = "";
   metaEl.value = "";
   if (langEl) langEl.value = "English / Swahili";
   putMovieCardEnabled = true;
-  clearSelectedCardPhoto();
   updateMovieCardButtonUI();
   selectedGalleryFile = null;
   const fileInput = document.getElementById("p-video-file");
@@ -570,7 +462,7 @@ async function postMovie() {
   const railLabel = rail === "trending" ? "Trending Now in Kenya" : "Kenyan Movies";
   saveToCloud(
     showCard
-      ? 'Published "' + title + '"' + (posterImage ? " with gallery photo" : "") + " to " + railLabel + "."
+      ? 'Published "' + title + '" card to ' + railLabel + '.'
       : 'Published "' + title + '" video without rail card.'
   );
 }
@@ -581,7 +473,6 @@ async function makeHero(id) {
   adminData.heroTitle = found.title;
   adminData.heroMeta = found.meta + (found.language ? " • " + found.language : "") + " • Kenya";
   adminData.heroMovieId = found.id;
-  adminData.heroImage = found.posterImage || "";
 
   const vMap = loadLocalVideoMap();
   if (vMap[id]) {
@@ -612,13 +503,10 @@ function renderAdminMovies() {
     const hasVid = Boolean(vMap[m.id] || m.videoName);
     const langTag = m.language ? " • " + m.language : "";
     const railTag = " • " + (m.rail === "trending" ? "Trending" : "Kenyan Movies");
-    const cardTag = m.showCard === false ? " • No Card" : (m.posterImage ? " • Photo Card" : " • Card");
-    const posterStyle = m.posterImage
-      ? `style="background-image:linear-gradient(180deg,transparent 35%,rgba(0,0,0,0.85)),url('${m.posterImage}')"`
-      : "";
+    const cardTag = m.showCard === false ? " • No Card" : " • Card";
     return `
       <div class="box">
-        <div class="poster ${m.color || 'c1'}" ${posterStyle}><span>${m.title}</span></div>
+        <div class="poster ${m.color || 'c1'}">${m.title}</div>
         <div style="flex:1"><b>${m.title}</b><br><small style="color:#888">${m.meta}${langTag}${railTag}${cardTag}${hasVid ? " • Video" : ""}</small></div>
         <button class="btn edit" onclick="makeHero('${m.id}')">Hero</button>
         <button class="btn del" onclick="deleteAdminMovie('${m.id}')">Delete</button>
@@ -648,7 +536,6 @@ function renderAdminMovies() {
         adminData = {
           heroTitle: cloudVal.heroTitle || adminData.heroTitle || DEFAULT_ADMIN_DATA.heroTitle,
           heroMeta: cloudVal.heroMeta || adminData.heroMeta || DEFAULT_ADMIN_DATA.heroMeta,
-          heroImage: cloudVal.heroImage || adminData.heroImage || "",
           heroMovieId: cloudVal.heroMovieId || adminData.heroMovieId || "",
           movies: normalizeMovies(cloudVal.movies)
         };
