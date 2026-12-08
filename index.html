@@ -37,20 +37,24 @@ h2{font-size:26px}
 .item{display:flex;gap:12px;align-items:center;background:#111;padding:10px;border-radius:12px;margin-bottom:10px}
 .poster{width:55px;height:65px;border-radius:8px;display:flex;align-items:flex-end;padding:5px;font-size:9px;font-weight:900;text-align:center;flex-shrink:0}
 .item b{font-size:15px}.item small{color:#888;font-size:12px}
-.playbtn{margin-left:auto;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#a855f7,#f97316);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;flex-shrink:0;text-decoration:none}
+.playbtn{margin-left:auto;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#a855f7,#f97316);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;flex-shrink:0;border:none;cursor:pointer}
 
 .hero{border-radius:15px;overflow:hidden;background:#1e1e2e;margin-bottom:10px}
 .hero-top{height:220px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(180deg,transparent,#000),#1e3a8a}
 .hero-top small{color:#ccc;font-size:12px}.hero-top h1{font-size:28px}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 20px;border-radius:10px;font-weight:bold;font-size:14px;text-decoration:none;color:#fff;margin-top:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 20px;border-radius:10px;font-weight:bold;font-size:14px;color:#fff;margin-top:10px;border:none;cursor:pointer}
 .btn-play{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316)}
 .btn-info{background:#222;border:1px solid #555;margin-left:6px}
 .tag{display:inline-block;font-size:10px;padding:4px 8px;border-radius:6px;background:#222;margin-top:8px;color:#f97316}
 
+.player-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:10000;padding:18px;flex-direction:column;justify-content:center;gap:12px}
+.player-modal.open{display:flex}
+.player-modal video{width:100%;max-height:55vh;border-radius:12px;background:#000}
+
 .title{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px}
 .title h3{font-size:18px}.title a{color:#f97316;text-decoration:none;font-size:13px;display:inline-flex;align-items:center;gap:3px}
 .row{display:flex;gap:11px;overflow-x:auto}
-.card{min-width:115px}
+.card{min-width:115px;cursor:pointer}
 .card .poster{width:115px;height:150px;font-size:12px}
 .card p{font-size:12px;margin-top:6px}.card small{color:#888;font-size:11px}
 
@@ -77,6 +81,16 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
 </head>
 <body>
 
+  <!-- VIDEO PLAYER MODAL -->
+  <div id="player-modal" class="player-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <b id="player-title" style="font-size:18px;">Now Playing</b>
+      <button class="btn" style="margin:0;background:#222;border:1px solid #555;" onclick="closePlayer()">Close</button>
+    </div>
+    <video id="player-video" controls autoplay playsinline></video>
+    <small id="player-status" style="color:#aaa;"></small>
+  </div>
+
   <!-- HOME -->
   <div id="home" class="page">
     <div class="topbar">
@@ -93,10 +107,10 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
         <small id="app-hero-meta">Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya</small>
         <h1 id="app-hero-title">Nandi Hills Hustle</h1>
         <div>
-          <a href="#search" class="btn btn-play">
+          <button type="button" class="btn btn-play" onclick="playHeroVideo()">
             <svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
             Play
-          </a>
+          </button>
           <a href="#search" class="btn btn-info">
             <svg class="icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
             More Info
@@ -113,60 +127,13 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
       <h3>Kenyan Movies</h3>
       <a href="#search">See all <svg class="icon-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
     </div>
-    <div class="row" id="app-rail-kenyan">
-      <a href="#search" class="card">
-        <div class="poster c1">Nairobi Nights</div>
-        <p>Nairobi Nights</p>
-        <small>Crime, Thriller &bull; 2024</small>
-      </a>
-      <a href="#search" class="card">
-        <div class="poster c7">Safari Dreams</div>
-        <p>Safari Dreams</p>
-        <small>Adventure &bull; 2023</small>
-      </a>
-      <a href="#search" class="card">
-        <div class="poster c3">Mombasa 254</div>
-        <p>Mombasa 254</p>
-        <small>Romance &bull; 2024</small>
-      </a>
-      <a href="#search" class="card">
-        <div class="poster c4">Rift Valley</div>
-        <p>Rift Valley</p>
-        <small>Drama &bull; 2023</small>
-      </a>
-      <a href="#search" class="card">
-        <div class="poster c6">The Matatu</div>
-        <p>The Matatu</p>
-        <small>Comedy &bull; 2024</small>
-      </a>
-    </div>
+    <div class="row" id="app-rail-kenyan"></div>
 
     <div class="title">
       <h3>Trending Now in Kenya</h3>
       <a href="#search">See all <svg class="icon-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
     </div>
-    <div class="row" id="app-rail-trending">
-      <a href="#search" class="card">
-        <div class="poster c2">Shamba Secrets</div>
-        <p>Shamba Secrets</p>
-        <small>Mystery &bull; 2024</small>
-      </a>
-      <a href="#search" class="card">
-        <div class="poster c8">Kisumu Love</div>
-        <p>Kisumu Love</p>
-        <small>Romance &bull; 2024</small>
-      </a>
-      <a href="#search" class="card">
-        <div class="poster c5">Maasai Warrior</div>
-        <p>Maasai Warrior</p>
-        <small>Action &bull; 2023</small>
-      </a>
-      <a href="#search" class="card">
-        <div class="poster c1">City Hustle</div>
-        <p>City Hustle</p>
-        <small>Drama &bull; 2024</small>
-      </a>
-    </div>
+    <div class="row" id="app-rail-trending"></div>
   </div>
 
   <!-- SEARCH -->
@@ -201,12 +168,12 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
     <div class="item">
       <div class="poster c1">Nandi Hills</div>
       <div><b>Nandi Hills Hustle</b><br><small>Thriller / 2024</small></div>
-      <a href="#home" class="playbtn"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></a>
+      <button type="button" class="playbtn" onclick="openVideoByTitle('Nandi Hills Hustle')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
     </div>
     <div class="item">
       <div class="poster c3">Nairobi Nights</div>
       <div><b>Nairobi Nights</b><br><small>Crime / 2023</small></div>
-      <a href="#home" class="playbtn"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></a>
+      <button type="button" class="playbtn" onclick="openVideoByTitle('Nairobi Nights')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
     </div>
   </div>
 
@@ -257,7 +224,7 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
     <div class="item" style="margin-top:12px;">
       <div class="poster c1">Nandi Hills</div>
       <div><b>Nandi Hills Hustle</b><br><small style="color:#4ade80;">Downloaded</small></div>
-      <a href="#home" class="playbtn"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></a>
+      <button type="button" class="playbtn" onclick="openVideoByTitle('Nandi Hills Hustle')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
     </div>
   </div>
 
@@ -275,7 +242,7 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
     <div class="item" style="margin-top:12px;">
       <div class="poster c3">Nairobi Nights</div>
       <div><b>Nairobi Nights</b><br><small>Crime &bull; Thriller</small></div>
-      <a href="#home" class="playbtn"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></a>
+      <button type="button" class="playbtn" onclick="openVideoByTitle('Nairobi Nights')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
     </div>
   </div>
 
@@ -337,7 +304,9 @@ const FIREBASE_CONFIG = {
 };
 
 const DB_PATH = "gmh_live_stream_state";
+const LOCAL_VIDEOS_KEY = "gmh_gallery_videos_v1";
 
+let currentHeroMovieId = "";
 let liveCatalog = [
   { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • Drama • 2024", rail: "kenyan", color: "c1" },
   { id: "m2", title: "Nairobi Nights", meta: "Crime • Thriller • 2024", rail: "kenyan", color: "c1" },
@@ -345,6 +314,59 @@ let liveCatalog = [
   { id: "m4", title: "Maasai Warrior", meta: "Action • 2023", rail: "trending", color: "c5" },
   { id: "m5", title: "Shamba Secrets", meta: "Mystery • 2024", rail: "trending", color: "c2" }
 ];
+
+function loadLocalVideoMap() {
+  try {
+    return JSON.parse(localStorage.getItem(LOCAL_VIDEOS_KEY)) || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function openVideoById(id, fallbackTitle) {
+  const vMap = loadLocalVideoMap();
+  const movie = liveCatalog.find(m => m.id === id) || { title: fallbackTitle || "Movie" };
+  const vidEntry = vMap[id] || (id === currentHeroMovieId ? vMap.hero : null);
+
+  const modal = document.getElementById("player-modal");
+  const titleEl = document.getElementById("player-title");
+  const vidEl = document.getElementById("player-video");
+  const statusEl = document.getElementById("player-status");
+
+  if (titleEl) titleEl.textContent = movie.title;
+  if (vidEl && statusEl) {
+    if (vidEntry && vidEntry.url) {
+      vidEl.src = vidEntry.url;
+      statusEl.textContent = "Playing gallery file: " + (vidEntry.name || movie.title);
+    } else {
+      vidEl.removeAttribute("src");
+      statusEl.textContent = movie.videoName
+        ? 'Gallery file "' + movie.videoName + '" was selected on this device—re-select it in Admin if the page/browser was restarted.'
+        : "No gallery video attached to this title yet.";
+    }
+  }
+  if (modal) modal.classList.add("open");
+}
+
+function openVideoByTitle(title) {
+  const found = liveCatalog.find(m => m.title === title);
+  openVideoById(found ? found.id : "", title);
+}
+
+function playHeroVideo() {
+  const heroTitle = document.getElementById("app-hero-title")?.textContent || "Nandi Hills Hustle";
+  openVideoById(currentHeroMovieId, heroTitle);
+}
+
+function closePlayer() {
+  const modal = document.getElementById("player-modal");
+  const vidEl = document.getElementById("player-video");
+  if (vidEl) {
+    vidEl.pause();
+    vidEl.removeAttribute("src");
+  }
+  if (modal) modal.classList.remove("open");
+}
 
 (function initSecretAdminTap() {
   const logoEl = document.getElementById("gmh-secret-logo");
@@ -373,7 +395,7 @@ function renderCiaoPicks(items, message) {
   if (!resultsEl) return;
   resultsEl.innerHTML = items.map(m => {
     const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(m.color) ? m.color : "c1";
-    return `<div class="item"><div class="poster ${safeColor}">${m.title}</div><div><b>${m.title}</b><br><small>${m.meta || ""}</small></div><a href="#home" class="playbtn"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></a></div>`;
+    return `<div class="item"><div class="poster ${safeColor}">${m.title}</div><div><b>${m.title}</b><br><small>${m.meta || ""}</small></div><button type="button" class="playbtn" onclick="openVideoById('${m.id}','${m.title.replace(/'/g,"\\'")}')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button></div>`;
   }).join("");
 }
 
@@ -435,6 +457,7 @@ function hasRealFirebaseConfig(cfg) {
 
 function renderLiveState(data) {
   if (!data || typeof data !== "object") return;
+  if (data.heroMovieId) currentHeroMovieId = data.heroMovieId;
   if (data.heroTitle) {
     const heroTitleEl = document.getElementById("app-hero-title");
     if (heroTitleEl) heroTitleEl.textContent = data.heroTitle;
@@ -455,7 +478,7 @@ function renderLiveState(data) {
       movies.forEach(m => {
         if (!m || !m.title) return;
         const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(m.color) ? m.color : "c1";
-        const card = `<a href="#search" class="card"><div class="poster ${safeColor}">${m.title}</div><p>${m.title}</p><small>${m.meta || ""}</small></a>`;
+        const card = `<div class="card" onclick="openVideoById('${m.id}','${m.title.replace(/'/g,"\\'")}')"><div class="poster ${safeColor}">${m.title}</div><p>${m.title}</p><small>${m.meta || ""}</small></div>`;
         if (m.rail === "kenyan") kenyan.insertAdjacentHTML("beforeend", card);
         else trending.insertAdjacentHTML("beforeend", card);
       });
@@ -469,7 +492,10 @@ function renderLiveState(data) {
   try {
     const localCache = JSON.parse(localStorage.getItem(DB_PATH));
     if (localCache) renderLiveState(localCache);
-  } catch (e) {}
+    else renderLiveState({ movies: liveCatalog });
+  } catch (e) {
+    renderLiveState({ movies: liveCatalog });
+  }
 
   if (!hasRealFirebaseConfig(FIREBASE_CONFIG)) return;
 
