@@ -156,7 +156,7 @@ label{font-size:12px;color:#aaa;font-weight:bold}
     <option value="no">No, add to rail</option>
     <option value="yes">Yes, feature in Hero</option>
   </select>
-  <button class="btn add" onclick="postMovie()">Publish to Firebase</button>
+  <button id="publish-btn" class="btn add" onclick="postMovie()">Publish to Firebase</button>
 </div>
 
 <!-- USERS -->
@@ -188,6 +188,7 @@ label{font-size:12px;color:#aaa;font-weight:bold}
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script>
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyAPr5ltkRoJTmTgTyZD2koRqfvTeLViszU",
@@ -209,6 +210,7 @@ const CARD_STORE_NAME = "card_images";
 const DEFAULT_ADMIN_DATA = {
   heroTitle: "Nandi Hills Hustle",
   heroMeta: "Crime • Drama • 2024 • 1h 52m • Kenya",
+  heroCardImageUrl: "",
   movies: [
     { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • 2024", language: "English / Swahili", rail: "kenyan", color: "c1" },
     { id: "m2", title: "Nairobi Nights", meta: "Crime • 2024", language: "Swahili / Sheng", rail: "trending", color: "c2" }
@@ -316,12 +318,38 @@ function removeCardImageBlob(id) {
   })).catch(() => {});
 }
 
+async function uploadMediaToCloud(file, storagePath, onProgress) {
+  if (!firebaseReady || !firebase.storage || !file) return "";
+  try {
+    const safeName = (file.name || "file").replace(/[^\w.\-]+/g, "_");
+    const ref = firebase.storage().ref(storagePath + "_" + safeName);
+    const task = ref.put(file);
+    return await new Promise((resolve) => {
+      task.on("state_changed", snap => {
+        if (onProgress && snap.totalBytes > 0) {
+          const pct = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
+          onProgress(pct);
+        }
+      }, () => resolve(""), async () => {
+        try {
+          const url = await task.snapshot.ref.getDownloadURL();
+          resolve(url || "");
+        } catch (e) {
+          resolve("");
+        }
+      });
+    });
+  } catch (e) {
+    return "";
+  }
+}
+
 async function hydrateAdminCardImages(movies) {
   if (!Array.isArray(movies) || !movies.length) return;
   try {
     const db = await openCardImageStore();
     await Promise.all(movies.map(m => new Promise(resolve => {
-      if (!m || !m.id || localCardImageUrls[m.id]) return resolve();
+      if (!m || !m.id || m.cardImageUrl || localCardImageUrls[m.id]) return resolve();
       const tx = db.transaction(CARD_STORE_NAME, "readonly");
       const req = tx.objectStore(CARD_STORE_NAME).get(m.id);
       req.onsuccess = function() {
@@ -370,6 +398,8 @@ let adminData = (() => {
       return {
         heroTitle: cached.heroTitle || DEFAULT_ADMIN_DATA.heroTitle,
         heroMeta: cached.heroMeta || DEFAULT_ADMIN_DATA.heroMeta,
+        heroMovieId: cached.heroMovieId || "",
+        heroCardImageUrl: cached.heroCardImageUrl || "",
         movies: normalizeMovies(cached.movies)
       };
     }
@@ -441,7 +471,7 @@ function showNotice(msg) {
   n.textContent = msg;
   n.style.display = "block";
   clearTimeout(window.__gmhNoticeTimer);
-  window.__gmhNoticeTimer = setTimeout(() => { n.style.display = "none"; }, 2800);
+  window.__gmhNoticeTimer = setTimeout(() => { n.style.display = "none"; }, 3200);
 }
 
 function saveToCloud(msg) {
@@ -468,11 +498,15 @@ async function postMovie() {
   const titleEl = document.getElementById("p-title");
   const metaEl = document.getElementById("p-meta");
   const langEl = document.getElementById("p-lang");
+  const pubBtn = document.getElementById("publish-btn");
   const title = titleEl.value.trim();
   if (!title) {
     showNotice("Enter a movie title first.");
     return;
   }
+
+  if (pubBtn) { pubBtn.disabled = true; pubBtn.textContent = "Publishing..."; }
+
   const meta = metaEl.value.trim() || "Drama • 2026";
   const language = (langEl && langEl.value.trim()) || "English / Swahili";
   const rail = document.getElementById("p-rail").value;
@@ -482,21 +516,15 @@ async function postMovie() {
   const fileToSave = selectedGalleryFile;
   const cardFileToSave = selectedCardImageFile;
 
+  let cloudCardUrl = "";
+  let cloudVideoUrl = "";
+
   if (cardFileToSave) {
     await saveCardImageBlob(movieId, cardFileToSave);
     localCardImageUrls[movieId] = URL.createObjectURL(cardFileToSave);
+    showNotice("Uploading card image to cloud...");
+    cloudCardUrl = await uploadMediaToCloud(cardFileToSave, "gmh_cards/" + movieId);
   }
-
-  const movieEntry = {
-    id: movieId,
-    title,
-    meta,
-    language,
-    rail,
-    color,
-    cardImageName: cardFileToSave ? cardFileToSave.name : "",
-    videoName: fileToSave ? fileToSave.name : ""
-  };
 
   if (fileToSave) {
     await saveVideoBlob(movieId, fileToSave);
@@ -510,13 +538,31 @@ async function postMovie() {
       vMap.hero = { url: blobUrl, name: fileToSave.name };
     }
     saveLocalVideoMap(vMap);
+
+    cloudVideoUrl = await uploadMediaToCloud(fileToSave, "gmh_videos/" + movieId, pct => {
+      if (pubBtn) pubBtn.textContent = "Uploading " + pct + "%...";
+    });
   }
+
+  const movieEntry = {
+    id: movieId,
+    title,
+    meta,
+    language,
+    rail,
+    color,
+    cardImageName: cardFileToSave ? cardFileToSave.name : "",
+    cardImageUrl: cloudCardUrl,
+    videoName: fileToSave ? fileToSave.name : "",
+    videoUrl: cloudVideoUrl
+  };
 
   adminData.movies.unshift(movieEntry);
   if (setHero) {
     adminData.heroTitle = title;
     adminData.heroMeta = meta + " • " + language + " • Kenya";
     adminData.heroMovieId = movieId;
+    adminData.heroCardImageUrl = cloudCardUrl;
   }
 
   titleEl.value = "";
@@ -536,8 +582,10 @@ async function postMovie() {
   if (cardInput) cardInput.value = "";
   if (cardNameEl) cardNameEl.textContent = "No card image picked yet (will use poster color).";
   if (cardPreviewEl) { cardPreviewEl.style.display = "none"; cardPreviewEl.removeAttribute("src"); }
+  if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = "Publish to Firebase"; }
 
-  saveToCloud('Published "' + title + '" card to live stream.');
+  const syncTag = (cloudCardUrl || cloudVideoUrl) ? " + Cloud Storage" : "";
+  saveToCloud('Published "' + title + '"' + syncTag + ' to live stream.');
 }
 
 async function makeHero(id) {
@@ -546,6 +594,7 @@ async function makeHero(id) {
   adminData.heroTitle = found.title;
   adminData.heroMeta = found.meta + (found.language ? " • " + found.language : "") + " • Kenya";
   adminData.heroMovieId = found.id;
+  adminData.heroCardImageUrl = found.cardImageUrl || "";
 
   const vMap = loadLocalVideoMap();
   if (vMap[id]) {
@@ -578,8 +627,8 @@ function renderAdminMovies() {
   document.getElementById("stat-movies").textContent = list.length;
   document.getElementById("stat-hero").textContent = adminData.heroTitle || "Nandi Hills Hustle";
   document.getElementById("admin-movie-list").innerHTML = list.map(m => {
-    const hasVid = Boolean(vMap[m.id] || m.videoName);
-    const cardImgUrl = localCardImageUrls[m.id] || "";
+    const hasVid = Boolean(vMap[m.id] || m.videoName || m.videoUrl);
+    const cardImgUrl = m.cardImageUrl || localCardImageUrls[m.id] || "";
     const posterInner = cardImgUrl
       ? `<img src="${cardImgUrl}" alt="${m.title}"><span>${m.title}</span>`
       : `<span>${m.title}</span>`;
@@ -588,7 +637,7 @@ function renderAdminMovies() {
     return `
       <div class="box">
         <div class="poster ${m.color || 'c1'}">${posterInner}</div>
-        <div style="flex:1"><b>${m.title}</b><br><small style="color:#888">${m.meta}${langTag}${railTag}${hasVid ? " • Gallery Video" : ""}</small></div>
+        <div style="flex:1"><b>${m.title}</b><br><small style="color:#888">${m.meta}${langTag}${railTag}${hasVid ? " • Video Ready" : ""}</small></div>
         <button class="btn edit" onclick="makeHero('${m.id}')">Hero</button>
         <button class="btn del" onclick="deleteAdminMovie('${m.id}')">Delete</button>
       </div>
@@ -617,6 +666,7 @@ function renderAdminMovies() {
           heroTitle: cloudVal.heroTitle || adminData.heroTitle || DEFAULT_ADMIN_DATA.heroTitle,
           heroMeta: cloudVal.heroMeta || adminData.heroMeta || DEFAULT_ADMIN_DATA.heroMeta,
           heroMovieId: cloudVal.heroMovieId || adminData.heroMovieId || "",
+          heroCardImageUrl: cloudVal.heroCardImageUrl || adminData.heroCardImageUrl || "",
           movies: normalizeMovies(cloudVal.movies)
         };
         localStorage.setItem(DB_PATH, JSON.stringify(adminData));
