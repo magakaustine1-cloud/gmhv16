@@ -114,6 +114,8 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
 .preview-vid{width:100%;max-height:180px;border-radius:10px;margin-top:8px;background:#000;display:none}
 .preview-img{width:96px;height:122px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid #333;display:none}
 .profile-notice{display:none;background:rgba(74,222,128,0.14);border:1px solid rgba(74,222,128,0.4);color:#4ade80;padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:bold;margin-bottom:12px}
+.post-key-btn{width:100%;justify-content:center;padding:13px 18px;font-size:15px;letter-spacing:0.3px;box-shadow:0 6px 18px rgba(59,130,246,0.25)}
+.jump-post-key{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 13px;border-radius:9px;background:#181d2e;border:1px solid #384163;color:#fff;font-size:12px;font-weight:bold;cursor:pointer}
 
 /* FIXED BOTTOM BAR */
 .bottom-bar{position:fixed;left:0;right:0;bottom:0;height:68px;background:#0d0f16;border-top:2px solid #25293a;display:flex;justify-content:space-around;align-items:center;z-index:9999}
@@ -358,11 +360,15 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
       <label>Viewer Name (for Login &amp; Activity Log)</label>
       <div style="display:flex;gap:8px;align-items:center;">
         <input id="u-profile-name" class="field" style="margin:6px 0 0;flex:1;" value="Holmes" placeholder="Your name or handle">
-        <button type="button" class="btn btn-play" style="margin-top:6px;padding:10px 14px;" onclick="updateViewerIdentity()">Save</button>
+        <button type="button" id="u-save-profile-key" class="btn btn-play" style="margin-top:6px;padding:10px 14px;">Save</button>
       </div>
+      <button type="button" id="u-jump-post-key" class="jump-post-key">
+        <svg class="icon-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        + Post Movie
+      </button>
     </div>
 
-    <div class="box">
+    <div id="user-post-movie-box" class="box">
       <h3 style="margin-bottom:4px;">Post Movie to GMH</h3>
       <small style="color:#888;display:block;margin-bottom:8px;">Share your film or clip directly to the live catalog and log your post to Admin.</small>
 
@@ -377,7 +383,7 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
 
       <label>Movie Card Image (From Gallery)</label>
       <div class="file-box">
-        <button type="button" class="gallery-pick-btn" onclick="triggerUserCardPick()">
+        <button type="button" id="u-card-pick-key" class="gallery-pick-btn">
           <svg class="icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
           Gallery: Pick Card Image
         </button>
@@ -411,7 +417,10 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
         <option value="c8">Burnt Orange</option>
       </select>
 
-      <button type="button" id="u-publish-btn" class="btn btn-play" style="width:100%;justify-content:center;" onclick="userPostMovie()">Post Movie</button>
+      <button type="button" id="u-publish-key" class="btn btn-play post-key-btn">
+        <svg class="icon-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Post Movie
+      </button>
     </div>
 
     <div class="box">
@@ -493,6 +502,33 @@ let liveCatalog = [
   { id: "m5", title: "Shamba Secrets", meta: "Mystery • 2024", language: "Swahili", rail: "trending", color: "c2" }
 ];
 
+function withTimeout(promise, ms, fallbackVal) {
+  return new Promise(resolve => {
+    let done = false;
+    const timer = setTimeout(() => {
+      if (!done) {
+        done = true;
+        resolve(fallbackVal);
+      }
+    }, ms);
+    Promise.resolve(promise)
+      .then(res => {
+        if (!done) {
+          done = true;
+          clearTimeout(timer);
+          resolve(res);
+        }
+      })
+      .catch(() => {
+        if (!done) {
+          done = true;
+          clearTimeout(timer);
+          resolve(fallbackVal);
+        }
+      });
+  });
+}
+
 function loadViewerProfile() {
   try {
     const saved = JSON.parse(localStorage.getItem(USER_PROFILE_KEY));
@@ -530,7 +566,7 @@ function persistActivityLog() {
     localStorage.setItem(ACTIVITY_DB_PATH, JSON.stringify(activityLog));
   } catch (e) {}
   if (dbInstance) {
-    dbInstance.ref(ACTIVITY_DB_PATH).set(activityLog).catch(() => {});
+    withTimeout(dbInstance.ref(ACTIVITY_DB_PATH).set(activityLog), 2000, null);
   }
 }
 
@@ -590,7 +626,30 @@ function triggerUserCardPick() {
   if (el) el.click();
 }
 
+function jumpToUserPostForm() {
+  const box = document.getElementById("user-post-movie-box");
+  const titleInp = document.getElementById("u-p-title");
+  if (box && box.scrollIntoView) {
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  if (titleInp) {
+    setTimeout(() => titleInp.focus(), 180);
+  }
+}
+
 (function bindUserPostInputs() {
+  const saveProfKey = document.getElementById("u-save-profile-key");
+  if (saveProfKey) saveProfKey.addEventListener("click", updateViewerIdentity);
+
+  const jumpPostKey = document.getElementById("u-jump-post-key");
+  if (jumpPostKey) jumpPostKey.addEventListener("click", jumpToUserPostForm);
+
+  const cardPickKey = document.getElementById("u-card-pick-key");
+  if (cardPickKey) cardPickKey.addEventListener("click", triggerUserCardPick);
+
+  const publishKey = document.getElementById("u-publish-key");
+  if (publishKey) publishKey.addEventListener("click", userPostMovie);
+
   const cardInput = document.getElementById("u-p-card-file");
   const cardName = document.getElementById("u-p-card-name");
   const cardPrev = document.getElementById("u-p-card-preview");
@@ -638,87 +697,95 @@ async function userPostMovie() {
   const langEl = document.getElementById("u-p-lang");
   const railEl = document.getElementById("u-p-rail");
   const colorEl = document.getElementById("u-p-color");
-  const btn = document.getElementById("u-publish-btn");
+  const btn = document.getElementById("u-publish-key");
 
   const title = (titleEl && titleEl.value.trim()) || "";
   if (!title) {
     showProfileNotice("Enter a movie title first.");
+    if (titleEl) titleEl.focus();
     return;
   }
 
-  if (btn) { btn.disabled = true; btn.textContent = "Posting..."; }
+  if (btn) { btn.disabled = true; btn.textContent = "Posting Movie..."; }
 
-  const meta = (metaEl && metaEl.value.trim()) || "Drama • 2026";
-  const language = (langEl && langEl.value.trim()) || "English / Swahili";
-  const rail = (railEl && railEl.value) || "kenyan";
-  const color = (colorEl && colorEl.value) || "c1";
-  const movieId = "um_" + Date.now();
-  const posterName = viewerProfile.name || "Holmes";
-
-  if (userGalleryCard) {
-    await saveCardImageBlob(movieId, userGalleryCard);
-    cardImageUrlMap[movieId] = URL.createObjectURL(userGalleryCard);
-  }
-  if (userGalleryVideo) {
-    await saveVideoBlob(movieId, userGalleryVideo);
-    const vMap = loadLocalVideoMap();
-    vMap[movieId] = { url: URL.createObjectURL(userGalleryVideo), name: userGalleryVideo.name };
-    saveLocalVideoMap(vMap);
-  }
-
-  const newMovie = {
-    id: movieId,
-    title,
-    meta,
-    language,
-    rail,
-    color,
-    postedBy: posterName,
-    videoName: userGalleryVideo ? userGalleryVideo.name : "",
-    cardImageName: userGalleryCard ? userGalleryCard.name : ""
-  };
-
-  let currentState = {};
   try {
-    currentState = JSON.parse(localStorage.getItem(DB_PATH)) || {};
-  } catch (e) {}
+    const meta = (metaEl && metaEl.value.trim()) || "Drama • 2026";
+    const language = (langEl && langEl.value.trim()) || "English / Swahili";
+    const rail = (railEl && railEl.value) || "kenyan";
+    const color = (colorEl && colorEl.value) || "c1";
+    const movieId = "um_" + Date.now();
+    const posterName = viewerProfile.name || "Holmes";
+    const cardFile = userGalleryCard;
+    const videoFile = userGalleryVideo;
 
-  const existingMovies = normalizeMovies(currentState.movies) || liveCatalog.slice();
-  const updatedMovies = [newMovie].concat(existingMovies);
-  const nextState = Object.assign({}, currentState, {
-    heroTitle: currentState.heroTitle || "Nandi Hills Hustle",
-    heroMeta: currentState.heroMeta || "Crime • Drama • 2024 • 1h 52m • Kenya",
-    movies: updatedMovies
-  });
+    if (cardFile) {
+      cardImageUrlMap[movieId] = URL.createObjectURL(cardFile);
+      withTimeout(saveCardImageBlob(movieId, cardFile), 2000, false);
+    }
+    if (videoFile) {
+      const vMap = loadLocalVideoMap();
+      vMap[movieId] = { url: URL.createObjectURL(videoFile), name: videoFile.name };
+      saveLocalVideoMap(vMap);
+      withTimeout(saveVideoBlob(movieId, videoFile), 2500, false);
+    }
 
-  try { localStorage.setItem(DB_PATH, JSON.stringify(nextState)); } catch (e) {}
-  if (dbInstance) {
-    dbInstance.ref(DB_PATH).set(nextState).catch(() => {});
+    const newMovie = {
+      id: movieId,
+      title,
+      meta,
+      language,
+      rail,
+      color,
+      postedBy: posterName,
+      videoName: videoFile ? videoFile.name : "",
+      cardImageName: cardFile ? cardFile.name : ""
+    };
+
+    let currentState = {};
+    try {
+      currentState = JSON.parse(localStorage.getItem(DB_PATH)) || {};
+    } catch (e) {}
+
+    const existingMovies = normalizeMovies(currentState.movies) || liveCatalog.slice();
+    const updatedMovies = [newMovie].concat(existingMovies);
+    const nextState = Object.assign({}, currentState, {
+      heroTitle: currentState.heroTitle || "Nandi Hills Hustle",
+      heroMeta: currentState.heroMeta || "Crime • Drama • 2024 • 1h 52m • Kenya",
+      movies: updatedMovies
+    });
+
+    try { localStorage.setItem(DB_PATH, JSON.stringify(nextState)); } catch (e) {}
+    renderLiveState(nextState);
+
+    if (dbInstance) {
+      withTimeout(dbInstance.ref(DB_PATH).set(nextState), 2000, null);
+    }
+    logUserEvent("posts", 'Posted "' + title + '" (' + (rail === "trending" ? "Trending" : "Kenyan Movies") + ")", { movieTitle: title });
+
+    if (titleEl) titleEl.value = "";
+    if (metaEl) metaEl.value = "";
+    if (langEl) langEl.value = "English / Swahili";
+    userGalleryCard = null;
+    userGalleryVideo = null;
+    const cInp = document.getElementById("u-p-card-file");
+    const cName = document.getElementById("u-p-card-name");
+    const cPrev = document.getElementById("u-p-card-preview");
+    const vInp = document.getElementById("u-p-video-file");
+    const vName = document.getElementById("u-p-video-name");
+    const vPrev = document.getElementById("u-p-video-preview");
+    if (cInp) cInp.value = "";
+    if (cName) cName.textContent = "No card image picked yet (poster color fallback).";
+    if (cPrev) { cPrev.style.display = "none"; cPrev.removeAttribute("src"); }
+    if (vInp) vInp.value = "";
+    if (vName) vName.textContent = "No gallery video selected yet.";
+    if (vPrev) { vPrev.style.display = "none"; vPrev.removeAttribute("src"); }
+
+    showProfileNotice('Published "' + title + '" to GMH!');
+  } catch (err) {
+    showProfileNotice("Could not post movie—try again.");
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Post Movie"; }
   }
-
-  renderLiveState(nextState);
-  logUserEvent("posts", 'Posted "' + title + '" (' + (rail === "trending" ? "Trending" : "Kenyan Movies") + ")", { movieTitle: title });
-
-  if (titleEl) titleEl.value = "";
-  if (metaEl) metaEl.value = "";
-  if (langEl) langEl.value = "English / Swahili";
-  userGalleryCard = null;
-  userGalleryVideo = null;
-  const cInp = document.getElementById("u-p-card-file");
-  const cName = document.getElementById("u-p-card-name");
-  const cPrev = document.getElementById("u-p-card-preview");
-  const vInp = document.getElementById("u-p-video-file");
-  const vName = document.getElementById("u-p-video-name");
-  const vPrev = document.getElementById("u-p-video-preview");
-  if (cInp) cInp.value = "";
-  if (cName) cName.textContent = "No card image picked yet (poster color fallback).";
-  if (cPrev) { cPrev.style.display = "none"; cPrev.removeAttribute("src"); }
-  if (vInp) vInp.value = "";
-  if (vName) vName.textContent = "No gallery video selected yet.";
-  if (vPrev) { vPrev.style.display = "none"; vPrev.removeAttribute("src"); }
-  if (btn) { btn.disabled = false; btn.textContent = "Post Movie"; }
-
-  showProfileNotice('Published "' + title + '" to GMH!');
 }
 
 function loadWatchProgress() {
@@ -875,6 +942,7 @@ function openVideoStore() {
         db.createObjectStore(VIDEO_STORE_NAME, { keyPath: "id" });
       }
     };
+    req.onblocked = function() { reject(new Error("IndexedDB blocked")); };
     req.onsuccess = function(ev) { resolve(ev.target.result); };
     req.onerror = function(ev) { reject(ev.target.error); };
   });
@@ -893,6 +961,7 @@ function openCardImageStore() {
         db.createObjectStore(CARD_STORE_NAME, { keyPath: "id" });
       }
     };
+    req.onblocked = function() { reject(new Error("IndexedDB blocked")); };
     req.onsuccess = function(ev) { resolve(ev.target.result); };
     req.onerror = function(ev) { reject(ev.target.error); };
   });
@@ -902,7 +971,8 @@ function saveVideoBlob(id, file) {
   if (!id || !file) return Promise.resolve(false);
   return openVideoStore().then(db => new Promise((resolve, reject) => {
     const tx = db.transaction(VIDEO_STORE_NAME, "readwrite");
-    const req = tx.objectStore(VIDEO_STORE_NAME).put({ id, blob: file, name: file.name, type: file.type || "video/mp4" });
+    const store = tx.objectStore(VIDEO_STORE_NAME);
+    const req = store.put({ id, blob: file, name: file.name, type: file.type || "video/mp4" });
     req.onsuccess = function() { resolve(true); };
     req.onerror = function() { reject(req.error); };
   })).catch(() => false);
@@ -921,7 +991,8 @@ function saveCardImageBlob(id, file) {
 async function loadCardImagesForMovies(movies) {
   if (!Array.isArray(movies) || !movies.length) return;
   try {
-    const db = await openCardImageStore();
+    const db = await withTimeout(openCardImageStore(), 1200, null);
+    if (!db) return;
     await Promise.all(movies.map(m => new Promise(resolve => {
       if (!m || !m.id || m.cardImageUrl || cardImageUrlMap[m.id]) return resolve();
       const tx = db.transaction(CARD_STORE_NAME, "readonly");
@@ -967,13 +1038,17 @@ function updateHeroBannerImage(data) {
 }
 
 function getStoredVideoRecord(id) {
-  return openVideoStore().then(db => new Promise((resolve, reject) => {
-    const tx = db.transaction(VIDEO_STORE_NAME, "readonly");
-    const store = tx.objectStore(VIDEO_STORE_NAME);
-    const req = store.get(id);
-    req.onsuccess = function() { resolve(req.result || null); };
-    req.onerror = function() { reject(req.error); };
-  })).catch(() => null);
+  return withTimeout(
+    openVideoStore().then(db => new Promise((resolve, reject) => {
+      const tx = db.transaction(VIDEO_STORE_NAME, "readonly");
+      const store = tx.objectStore(VIDEO_STORE_NAME);
+      const req = store.get(id);
+      req.onsuccess = function() { resolve(req.result || null); };
+      req.onerror = function() { reject(req.error); };
+    })).catch(() => null),
+    1500,
+    null
+  );
 }
 
 function formatTime(sec) {
@@ -1519,8 +1594,8 @@ function renderLiveState(data) {
       firebase.initializeApp(FIREBASE_CONFIG);
     }
     dbInstance = firebase.database();
-    dbInstance.ref(ACTIVITY_DB_PATH).once("value").then(snap => {
-      const cloudAct = snap.val();
+    withTimeout(dbInstance.ref(ACTIVITY_DB_PATH).once("value"), 2000, null).then(snap => {
+      const cloudAct = snap && snap.val ? snap.val() : null;
       if (cloudAct && typeof cloudAct === "object") {
         activityLog = {
           logins: Array.isArray(cloudAct.logins) ? cloudAct.logins : activityLog.logins,
@@ -1528,9 +1603,9 @@ function renderLiveState(data) {
           watches: Array.isArray(cloudAct.watches) ? cloudAct.watches : activityLog.watches,
           downloads: Array.isArray(cloudAct.downloads) ? cloudAct.downloads : activityLog.downloads
         };
-        persistActivityLog();
+        try { localStorage.setItem(ACTIVITY_DB_PATH, JSON.stringify(activityLog)); } catch (e) {}
       }
-    }).catch(() => {});
+    });
 
     dbInstance.ref(DB_PATH).on("value", async snap => {
       const val = snap.val();
