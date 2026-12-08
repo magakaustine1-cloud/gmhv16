@@ -48,9 +48,13 @@ label{font-size:12px;color:#aaa;font-weight:bold}
 .preview-img{width:110px;height:140px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid #333;display:none}
 .user{display:flex;gap:10px;align-items:center;background:#111;border:1px solid #222;padding:12px;border-radius:12px;margin-bottom:8px}
 .avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#f97316);display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
+.chip{display:inline-block;padding:7px 13px;border-radius:18px;background:#111;border:1px solid #333;color:#ccc;font-size:12px;font-weight:bold;margin:0 4px 8px 0;cursor:pointer}
+.chip.on{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;border:none}
+.evt-row{background:#111;border:1px solid #222;border-radius:12px;padding:11px 13px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.evt-badge{font-size:10px;font-weight:bold;padding:3px 8px;border-radius:6px;background:#181d2e;color:#f97316;border:1px solid #2b324a;flex-shrink:0}
 .notice{display:none;background:rgba(74,222,128,0.14);border:1px solid rgba(74,222,128,0.4);color:#4ade80;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:bold;margin-bottom:12px}
 .nav{position:fixed;bottom:0;left:0;right:0;height:68px;background:#0d0f16;display:flex;justify-content:space-around;align-items:center;border-top:2px solid #25293a;z-index:9999}
-.nav a{color:#888;font-size:11px;font-weight:bold;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 8px}
+.nav a{color:#888;font-size:11px;font-weight:bold;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 6px}
 </style>
 </head>
 <body>
@@ -71,12 +75,15 @@ label{font-size:12px;color:#aaa;font-weight:bold}
   <h2>Dashboard</h2>
   <div class="stat"><small>Total Movies</small><b id="stat-movies">2</b><span id="fb-status">Checking Firebase...</span></div>
   <div class="stat"><small>Hero Spotlight</small><b id="stat-hero" style="font-size:15px;padding:5px 0;">Nandi Hills Hustle</b><span>Featured</span></div>
+  <div class="stat"><small>User Posts</small><b id="stat-user-posts">0</b><span>Community</span></div>
+  <div class="stat"><small>Online Watches &amp; DLs</small><b id="stat-watch-dl">0</b><span>Tracked</span></div>
   <h3>Quick Actions</h3>
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
     <a href="#post" class="btn add">
       <svg class="icon-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       Post Movie
     </a>
+    <a href="#tracker" class="btn edit">User Tracker</a>
     <a href="index.html" class="btn edit">Open Live App</a>
   </div>
 </div>
@@ -162,6 +169,19 @@ label{font-size:12px;color:#aaa;font-weight:bold}
   <button id="publish-btn" class="btn add" onclick="postMovie()">Publish to Firebase</button>
 </div>
 
+<!-- USER TRACKER SCREEN -->
+<div id="tracker" class="page">
+  <h2>User Activity &amp; Login Tracker</h2>
+  <div id="tracker-tabs">
+    <span class="chip on" onclick="setTrackerTab('all', this)">All Activity</span>
+    <span class="chip" onclick="setTrackerTab('posts', this)">User Posts</span>
+    <span class="chip" onclick="setTrackerTab('watches', this)">Watched Online</span>
+    <span class="chip" onclick="setTrackerTab('downloads', this)">Downloads</span>
+    <span class="chip" onclick="setTrackerTab('logins', this)">Login Info</span>
+  </div>
+  <div id="tracker-feed"></div>
+</div>
+
 <!-- USERS -->
 <div id="users" class="page">
   <h2>Team &amp; Viewers</h2>
@@ -182,6 +202,10 @@ label{font-size:12px;color:#aaa;font-weight:bold}
   <a href="#post">
     <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
     <span>Post</span>
+  </a>
+  <a href="#tracker">
+    <svg class="icon" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+    <span>Tracker</span>
   </a>
   <a href="#users">
     <svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -204,6 +228,7 @@ const FIREBASE_CONFIG = {
 };
 
 const DB_PATH = "gmh_live_stream_state";
+const ACTIVITY_DB_PATH = "gmh_user_activity_v1";
 const LOCAL_VIDEOS_KEY = "gmh_gallery_videos_v1";
 const VIDEO_DB_NAME = "GMH_VideoStoreDB";
 const VIDEO_STORE_NAME = "videos";
@@ -226,6 +251,75 @@ let selectedCardImageFile = null;
 let selectedCardPreviewUrl = "";
 let localCardImageUrls = {};
 let editingMovieId = "";
+let activeTrackerTab = "all";
+
+let activityData = (() => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(ACTIVITY_DB_PATH));
+    if (raw && typeof raw === "object") {
+      return {
+        logins: Array.isArray(raw.logins) ? raw.logins : [],
+        posts: Array.isArray(raw.posts) ? raw.posts : [],
+        watches: Array.isArray(raw.watches) ? raw.watches : [],
+        downloads: Array.isArray(raw.downloads) ? raw.downloads : []
+      };
+    }
+  } catch (e) {}
+  return { logins: [], posts: [], watches: [], downloads: [] };
+})();
+
+function setTrackerTab(tab, el) {
+  activeTrackerTab = tab;
+  document.querySelectorAll("#tracker-tabs .chip").forEach(c => c.classList.remove("on"));
+  if (el) el.classList.add("on");
+  renderTrackerFeed();
+}
+
+function renderTrackerFeed() {
+  const feedEl = document.getElementById("tracker-feed");
+  const postsStat = document.getElementById("stat-user-posts");
+  const watchDlStat = document.getElementById("stat-watch-dl");
+
+  const posts = activityData.posts || [];
+  const watches = activityData.watches || [];
+  const downloads = activityData.downloads || [];
+  const logins = activityData.logins || [];
+
+  if (postsStat) postsStat.textContent = posts.length;
+  if (watchDlStat) watchDlStat.textContent = watches.length + downloads.length;
+  if (!feedEl) return;
+
+  const tagged = [];
+  if (activeTrackerTab === "all" || activeTrackerTab === "posts") {
+    posts.forEach(e => tagged.push(Object.assign({}, e, { kind: "User Post" })));
+  }
+  if (activeTrackerTab === "all" || activeTrackerTab === "watches") {
+    watches.forEach(e => tagged.push(Object.assign({}, e, { kind: "Watched Online" })));
+  }
+  if (activeTrackerTab === "all" || activeTrackerTab === "downloads") {
+    downloads.forEach(e => tagged.push(Object.assign({}, e, { kind: "Download" })));
+  }
+  if (activeTrackerTab === "all" || activeTrackerTab === "logins") {
+    logins.forEach(e => tagged.push(Object.assign({}, e, { kind: "Login Info" })));
+  }
+
+  tagged.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+
+  if (!tagged.length) {
+    feedEl.innerHTML = `<div class="box"><small style="color:#888">No user activity recorded yet. Open the live app or post a movie from Profile to log events.</small></div>`;
+    return;
+  }
+
+  feedEl.innerHTML = tagged.map(e => `
+    <div class="evt-row">
+      <div style="flex:1;min-width:0">
+        <b>${e.userName || "Viewer"}</b> <small style="color:#888">&bull; ${e.device || "Device"} &bull; ${e.time || ""}</small><br>
+        <span style="font-size:13px;color:#e5e7eb;">${e.detail || ""}</span>
+      </div>
+      <span class="evt-badge">${e.kind}</span>
+    </div>
+  `).join("");
+}
 
 function triggerGalleryCardPick() {
   const cardInput = document.getElementById("p-card-file");
@@ -293,8 +387,7 @@ function removeVideoBlob(id) {
   if (!id) return Promise.resolve();
   return openVideoStore().then(db => new Promise((resolve) => {
     const tx = db.transaction(VIDEO_STORE_NAME, "readwrite");
-    const store = tx.objectStore(VIDEO_STORE_NAME);
-    const req = store.delete(id);
+    const req = tx.objectStore(VIDEO_STORE_NAME).delete(id);
     req.onsuccess = function() { resolve(); };
     req.onerror = function() { resolve(); };
   })).catch(() => {});
@@ -304,8 +397,7 @@ function saveCardImageBlob(id, file) {
   if (!id || !file) return Promise.resolve(false);
   return openCardImageStore().then(db => new Promise((resolve, reject) => {
     const tx = db.transaction(CARD_STORE_NAME, "readwrite");
-    const store = tx.objectStore(CARD_STORE_NAME);
-    const req = store.put({ id, blob: file, name: file.name, type: file.type || "image/jpeg" });
+    const req = tx.objectStore(CARD_STORE_NAME).put({ id, blob: file, name: file.name, type: file.type || "image/jpeg" });
     req.onsuccess = function() { resolve(true); };
     req.onerror = function() { reject(req.error); };
   })).catch(() => false);
@@ -315,8 +407,7 @@ function removeCardImageBlob(id) {
   if (!id) return Promise.resolve();
   return openCardImageStore().then(db => new Promise((resolve) => {
     const tx = db.transaction(CARD_STORE_NAME, "readwrite");
-    const store = tx.objectStore(CARD_STORE_NAME);
-    const req = store.delete(id);
+    const req = tx.objectStore(CARD_STORE_NAME).delete(id);
     req.onsuccess = function() { resolve(); };
     req.onerror = function() { resolve(); };
   })).catch(() => {});
@@ -679,6 +770,7 @@ function renderAdminMovies() {
     const posterInner = cardImgUrl
       ? `<img src="${cardImgUrl}" alt="${m.title}"><span>${m.title}</span>`
       : `<span>${m.title}</span>`;
+    const byTag = m.postedBy ? " • By " + m.postedBy : "";
     const langTag = m.language ? " • " + m.language : "";
     const railLabel = m.rail === "trending" ? "Trending" : "Kenyan Movies";
     const isEditing = editingMovieId === m.id;
@@ -700,7 +792,7 @@ function renderAdminMovies() {
     return `
       <div class="box">
         <div class="poster ${m.color || 'c1'}">${posterInner}</div>
-        <div style="flex:1;min-width:160px"><b>${m.title}</b><br><small style="color:#888">${m.meta}${langTag} • ${railLabel}${hasVid ? " • Video Ready" : ""}</small></div>
+        <div style="flex:1;min-width:160px"><b>${m.title}</b><br><small style="color:#888">${m.meta}${langTag} • ${railLabel}${byTag}${hasVid ? " • Video Ready" : ""}</small></div>
         <div class="act-group">
           <button class="btn edit" onclick="toggleMovieRail('${m.id}')">Rail: ${m.rail === "trending" ? "Kenyan" : "Trending"}</button>
           <button class="btn edit" onclick="openInlineEdit('${m.id}')">${isEditing ? "Close" : "Edit"}</button>
@@ -714,6 +806,7 @@ function renderAdminMovies() {
 }
 
 (function initFirebaseAdmin() {
+  renderTrackerFeed();
   hydrateAdminCardImages(adminData.movies).then(() => renderAdminMovies());
   if (!hasRealFirebaseConfig(FIREBASE_CONFIG)) {
     setStatusText("Local Only (Set Keys)", true);
@@ -726,6 +819,20 @@ function renderAdminMovies() {
     dbRef = firebase.database().ref(DB_PATH);
     firebaseReady = true;
     setStatusText("Firebase Connected", false);
+
+    firebase.database().ref(ACTIVITY_DB_PATH).on("value", snap => {
+      const cloudAct = snap.val();
+      if (cloudAct && typeof cloudAct === "object") {
+        activityData = {
+          logins: Array.isArray(cloudAct.logins) ? cloudAct.logins : [],
+          posts: Array.isArray(cloudAct.posts) ? cloudAct.posts : [],
+          watches: Array.isArray(cloudAct.watches) ? cloudAct.watches : [],
+          downloads: Array.isArray(cloudAct.downloads) ? cloudAct.downloads : []
+        };
+        try { localStorage.setItem(ACTIVITY_DB_PATH, JSON.stringify(activityData)); } catch (e) {}
+        renderTrackerFeed();
+      }
+    });
 
     dbRef.on("value", async snap => {
       const cloudVal = snap.val();
