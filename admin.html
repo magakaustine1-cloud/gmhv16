@@ -33,6 +33,9 @@ h3{font-size:17px;margin:15px 0 8px}
 .del{background:#222;border:1px solid #555;color:#ff6b6b}
 input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#111;color:#fff;margin:6px 0 12px;font-size:14px;outline:none}
 label{font-size:12px;color:#aaa;font-weight:bold}
+.file-box{background:#111;border:1px dashed #444;border-radius:12px;padding:12px;margin:6px 0 12px}
+.file-name{font-size:12px;color:#4ade80;margin-top:6px;word-break:break-all}
+.preview-vid{width:100%;max-height:200px;border-radius:10px;margin-top:8px;background:#000;display:none}
 .user{display:flex;gap:10px;align-items:center;background:#111;border:1px solid #222;padding:12px;border-radius:12px;margin-bottom:8px}
 .avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#f97316);display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
 .notice{display:none;background:rgba(74,222,128,0.14);border:1px solid rgba(74,222,128,0.4);color:#4ade80;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:bold;margin-bottom:12px}
@@ -76,11 +79,19 @@ label{font-size:12px;color:#aaa;font-weight:bold}
 
 <!-- POST MOVIE -->
 <div id="post" class="page">
-  <h2>Post Movie to Firebase</h2>
+  <h2>Post Movie from Gallery</h2>
   <label>Movie Title</label>
   <input id="p-title" placeholder="E.g., Rift Gold">
   <label>Genre &amp; Year</label>
   <input id="p-meta" placeholder="Crime &bull; 2026">
+
+  <label>Choose Video from Gallery</label>
+  <div class="file-box">
+    <input id="p-video-file" type="file" accept="video/*" style="margin:0;padding:6px;border:none;background:none;">
+    <div id="p-video-name" class="file-name">No gallery video selected yet.</div>
+    <video id="p-video-preview" class="preview-vid" controls playsinline></video>
+  </div>
+
   <label>Home Rail</label>
   <select id="p-rail">
     <option value="kenyan">Kenyan Movies</option>
@@ -146,6 +157,7 @@ const FIREBASE_CONFIG = {
 };
 
 const DB_PATH = "gmh_live_stream_state";
+const LOCAL_VIDEOS_KEY = "gmh_gallery_videos_v1";
 
 const DEFAULT_ADMIN_DATA = {
   heroTitle: "Nandi Hills Hustle",
@@ -155,6 +167,9 @@ const DEFAULT_ADMIN_DATA = {
     { id: "m2", title: "Nairobi Nights", meta: "Crime • 2024", rail: "trending", color: "c2" }
   ]
 };
+
+let selectedGalleryFile = null;
+let selectedPreviewUrl = "";
 
 function normalizeMovies(rawMovies) {
   if (Array.isArray(rawMovies)) return rawMovies.filter(Boolean);
@@ -168,6 +183,20 @@ function hasRealFirebaseConfig(cfg) {
     cfg.apiKey && !cfg.apiKey.startsWith("YOUR_") &&
     cfg.databaseURL && !cfg.databaseURL.includes("YOUR_PROJECT_ID")
   );
+}
+
+function loadLocalVideoMap() {
+  try {
+    return JSON.parse(localStorage.getItem(LOCAL_VIDEOS_KEY)) || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveLocalVideoMap(map) {
+  try {
+    localStorage.setItem(LOCAL_VIDEOS_KEY, JSON.stringify(map));
+  } catch (e) {}
 }
 
 let adminData = (() => {
@@ -187,6 +216,31 @@ let adminData = (() => {
 let dbRef = null;
 let firebaseReady = false;
 
+(function bindGalleryPicker() {
+  const fileInput = document.getElementById("p-video-file");
+  const nameEl = document.getElementById("p-video-name");
+  const previewEl = document.getElementById("p-video-preview");
+  if (!fileInput) return;
+
+  fileInput.addEventListener("change", function() {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) {
+      selectedGalleryFile = null;
+      if (nameEl) nameEl.textContent = "No gallery video selected yet.";
+      if (previewEl) { previewEl.style.display = "none"; previewEl.removeAttribute("src"); }
+      return;
+    }
+    selectedGalleryFile = file;
+    if (selectedPreviewUrl) URL.revokeObjectURL(selectedPreviewUrl);
+    selectedPreviewUrl = URL.createObjectURL(file);
+    if (nameEl) nameEl.textContent = "Selected: " + file.name + " (" + Math.max(1, Math.round(file.size / 1048576)) + " MB)";
+    if (previewEl) {
+      previewEl.src = selectedPreviewUrl;
+      previewEl.style.display = "block";
+    }
+  });
+})();
+
 function setStatusText(text, isError) {
   const el = document.getElementById("fb-status");
   if (!el) return;
@@ -200,7 +254,7 @@ function showNotice(msg) {
   n.textContent = msg;
   n.style.display = "block";
   clearTimeout(window.__gmhNoticeTimer);
-  window.__gmhNoticeTimer = setTimeout(() => { n.style.display = "none"; }, 2600);
+  window.__gmhNoticeTimer = setTimeout(() => { n.style.display = "none"; }, 2800);
 }
 
 function saveToCloud(msg) {
@@ -235,15 +289,45 @@ function postMovie() {
   const rail = document.getElementById("p-rail").value;
   const color = document.getElementById("p-color").value;
   const setHero = document.getElementById("p-hero").value === "yes";
+  const movieId = "m_" + Date.now();
 
-  adminData.movies.unshift({ id: "m_" + Date.now(), title, meta, rail, color });
+  const movieEntry = {
+    id: movieId,
+    title,
+    meta,
+    rail,
+    color,
+    videoName: selectedGalleryFile ? selectedGalleryFile.name : ""
+  };
+
+  if (selectedGalleryFile) {
+    const blobUrl = URL.createObjectURL(selectedGalleryFile);
+    const vMap = loadLocalVideoMap();
+    vMap[movieId] = { url: blobUrl, name: selectedGalleryFile.name };
+    saveLocalVideoMap(vMap);
+    if (setHero) {
+      vMap.hero = { url: blobUrl, name: selectedGalleryFile.name };
+      saveLocalVideoMap(vMap);
+    }
+  }
+
+  adminData.movies.unshift(movieEntry);
   if (setHero) {
     adminData.heroTitle = title;
     adminData.heroMeta = meta + " • Kenya";
+    adminData.heroMovieId = movieId;
   }
 
   titleEl.value = "";
   metaEl.value = "";
+  selectedGalleryFile = null;
+  const fileInput = document.getElementById("p-video-file");
+  const nameEl = document.getElementById("p-video-name");
+  const previewEl = document.getElementById("p-video-preview");
+  if (fileInput) fileInput.value = "";
+  if (nameEl) nameEl.textContent = "No gallery video selected yet.";
+  if (previewEl) { previewEl.style.display = "none"; previewEl.removeAttribute("src"); }
+
   saveToCloud('Published "' + title + '" to live stream.');
 }
 
@@ -252,26 +336,36 @@ function makeHero(id) {
   if (!found) return;
   adminData.heroTitle = found.title;
   adminData.heroMeta = found.meta + " • Kenya";
+  adminData.heroMovieId = found.id;
   saveToCloud('Set "' + found.title + '" as Hero spotlight.');
 }
 
 function deleteAdminMovie(id) {
   adminData.movies = adminData.movies.filter(m => m.id !== id);
+  const vMap = loadLocalVideoMap();
+  if (vMap[id]) {
+    delete vMap[id];
+    saveLocalVideoMap(vMap);
+  }
   saveToCloud("Removed movie from catalog.");
 }
 
 function renderAdminMovies() {
   const list = normalizeMovies(adminData.movies);
+  const vMap = loadLocalVideoMap();
   document.getElementById("stat-movies").textContent = list.length;
   document.getElementById("stat-hero").textContent = adminData.heroTitle || "Nandi Hills Hustle";
-  document.getElementById("admin-movie-list").innerHTML = list.map(m => `
-    <div class="box">
-      <div class="poster ${m.color || 'c1'}">${m.title}</div>
-      <div style="flex:1"><b>${m.title}</b><br><small style="color:#888">${m.meta}</small></div>
-      <button class="btn edit" onclick="makeHero('${m.id}')">Hero</button>
-      <button class="btn del" onclick="deleteAdminMovie('${m.id}')">Delete</button>
-    </div>
-  `).join("");
+  document.getElementById("admin-movie-list").innerHTML = list.map(m => {
+    const hasVid = Boolean(vMap[m.id] || m.videoName);
+    return `
+      <div class="box">
+        <div class="poster ${m.color || 'c1'}">${m.title}</div>
+        <div style="flex:1"><b>${m.title}</b><br><small style="color:#888">${m.meta}${hasVid ? " • Gallery Video" : ""}</small></div>
+        <button class="btn edit" onclick="makeHero('${m.id}')">Hero</button>
+        <button class="btn del" onclick="deleteAdminMovie('${m.id}')">Delete</button>
+      </div>
+    `;
+  }).join("");
 }
 
 (function initFirebaseAdmin() {
@@ -294,6 +388,7 @@ function renderAdminMovies() {
         adminData = {
           heroTitle: cloudVal.heroTitle || adminData.heroTitle || DEFAULT_ADMIN_DATA.heroTitle,
           heroMeta: cloudVal.heroMeta || adminData.heroMeta || DEFAULT_ADMIN_DATA.heroMeta,
+          heroMovieId: cloudVal.heroMovieId || adminData.heroMovieId || "",
           movies: normalizeMovies(cloudVal.movies)
         };
         localStorage.setItem(DB_PATH, JSON.stringify(adminData));
