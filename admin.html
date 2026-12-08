@@ -33,6 +33,9 @@ h3{font-size:17px;margin:15px 0 8px}
 .del{background:#222;border:1px solid #555;color:#ff6b6b}
 input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#111;color:#fff;margin:6px 0 12px;font-size:14px;outline:none}
 label{font-size:12px;color:#aaa;font-weight:bold}
+.sug-row{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
+.sug-btn{padding:6px 11px;border-radius:16px;background:#141826;border:1px solid #2c334b;color:#d1d5db;font-size:11.5px;font-weight:bold;cursor:pointer}
+.sug-btn:hover,.sug-btn.pick{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;border-color:transparent}
 .file-box{background:#111;border:1px dashed #444;border-radius:12px;padding:12px;margin:6px 0 12px}
 .file-name{font-size:12px;color:#4ade80;margin-top:6px;word-break:break-all}
 .preview-vid{width:100%;max-height:200px;border-radius:10px;margin-top:8px;background:#000;display:none}
@@ -82,8 +85,33 @@ label{font-size:12px;color:#aaa;font-weight:bold}
   <h2>Post Movie from Gallery</h2>
   <label>Movie Title</label>
   <input id="p-title" placeholder="E.g., Rift Gold">
+  <div class="sug-row" id="title-suggestions">
+    <button type="button" class="sug-btn" onclick="applySuggestion('title', 'Rift Gold', this)">Rift Gold</button>
+    <button type="button" class="sug-btn" onclick="applySuggestion('title', 'Nairobi Shadows', this)">Nairobi Shadows</button>
+    <button type="button" class="sug-btn" onclick="applySuggestion('title', 'Coastline Hustle', this)">Coastline Hustle</button>
+    <button type="button" class="sug-btn" onclick="applySuggestion('title', 'Savanna Echoes', this)">Savanna Echoes</button>
+  </div>
+
   <label>Genre &amp; Year</label>
   <input id="p-meta" placeholder="Crime &bull; 2026">
+  <div class="sug-row" id="meta-suggestions">
+    <button type="button" class="sug-btn" onclick="applySuggestion('meta', 'Crime • Thriller • 2026', this)">Crime • Thriller • 2026</button>
+    <button type="button" class="sug-btn" onclick="applySuggestion('meta', 'Drama • 2026', this)">Drama • 2026</button>
+    <button type="button" class="sug-btn" onclick="applySuggestion('meta', 'Action • Adventure • 2026', this)">Action • Adventure • 2026</button>
+    <button type="button" class="sug-btn" onclick="applySuggestion('meta', 'Comedy • Romance • 2026', this)">Comedy • Romance • 2026</button>
+  </div>
+
+  <label>Spoken Language</label>
+  <input id="p-lang" value="English / Swahili" placeholder="E.g., Swahili, English, Luo, Kikuyu">
+  <div class="sug-row" id="lang-suggestions">
+    <button type="button" class="sug-btn pick" onclick="applySuggestion('lang', 'English / Swahili', this)">English / Swahili</button>
+    <button type="button" class="sug-btn" onclick="applySuggestion('lang', 'Swahili', this)">Swahili</button>
+    <button type="button" class="sug-btn" onclick="applySuggestion('lang', 'English', this)">English</button>
+    <button type="button" class="sug-btn" onclick="applySuggestion('lang', 'Swahili / Sheng', this)">Swahili / Sheng</button>
+    <button type="button" class="sug-btn" onclick="applySuggestion('lang', 'Luo', this)">Luo</button>
+    <button type="button" class="sug-btn" onclick="applySuggestion('lang', 'Kikuyu', this)">Kikuyu</button>
+    <button type="button" class="sug-btn" onclick="applySuggestion('lang', 'Maa', this)">Maa</button>
+  </div>
 
   <label>Choose Video from Gallery</label>
   <div class="file-box">
@@ -165,13 +193,23 @@ const DEFAULT_ADMIN_DATA = {
   heroTitle: "Nandi Hills Hustle",
   heroMeta: "Crime • Drama • 2024 • 1h 52m • Kenya",
   movies: [
-    { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • 2024", rail: "kenyan", color: "c1" },
-    { id: "m2", title: "Nairobi Nights", meta: "Crime • 2024", rail: "trending", color: "c2" }
+    { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • 2024", language: "English / Swahili", rail: "kenyan", color: "c1" },
+    { id: "m2", title: "Nairobi Nights", meta: "Crime • 2024", language: "Swahili / Sheng", rail: "trending", color: "c2" }
   ]
 };
 
 let selectedGalleryFile = null;
 let selectedPreviewUrl = "";
+
+function applySuggestion(field, value, btnEl) {
+  const map = { title: "p-title", meta: "p-meta", lang: "p-lang" };
+  const inputEl = document.getElementById(map[field]);
+  if (inputEl) inputEl.value = value;
+  if (btnEl && btnEl.parentElement) {
+    btnEl.parentElement.querySelectorAll(".sug-btn").forEach(b => b.classList.remove("pick"));
+    btnEl.classList.add("pick");
+  }
+}
 
 function openVideoStore() {
   return new Promise((resolve, reject) => {
@@ -248,7 +286,6 @@ let adminData = (() => {
       return {
         heroTitle: cached.heroTitle || DEFAULT_ADMIN_DATA.heroTitle,
         heroMeta: cached.heroMeta || DEFAULT_ADMIN_DATA.heroMeta,
-        heroMovieId: cached.heroMovieId || "",
         movies: normalizeMovies(cached.movies)
       };
     }
@@ -323,12 +360,14 @@ function saveToCloud(msg) {
 async function postMovie() {
   const titleEl = document.getElementById("p-title");
   const metaEl = document.getElementById("p-meta");
+  const langEl = document.getElementById("p-lang");
   const title = titleEl.value.trim();
   if (!title) {
     showNotice("Enter a movie title first.");
     return;
   }
   const meta = metaEl.value.trim() || "Drama • 2026";
+  const language = (langEl && langEl.value.trim()) || "English / Swahili";
   const rail = document.getElementById("p-rail").value;
   const color = document.getElementById("p-color").value;
   const setHero = document.getElementById("p-hero").value === "yes";
@@ -339,6 +378,7 @@ async function postMovie() {
     id: movieId,
     title,
     meta,
+    language,
     rail,
     color,
     videoName: fileToSave ? fileToSave.name : ""
@@ -361,12 +401,13 @@ async function postMovie() {
   adminData.movies.unshift(movieEntry);
   if (setHero) {
     adminData.heroTitle = title;
-    adminData.heroMeta = meta + " • Kenya";
+    adminData.heroMeta = meta + " • " + language + " • Kenya";
     adminData.heroMovieId = movieId;
   }
 
   titleEl.value = "";
   metaEl.value = "";
+  if (langEl) langEl.value = "English / Swahili";
   selectedGalleryFile = null;
   const fileInput = document.getElementById("p-video-file");
   const nameEl = document.getElementById("p-video-name");
@@ -382,7 +423,7 @@ async function makeHero(id) {
   const found = adminData.movies.find(m => m.id === id);
   if (!found) return;
   adminData.heroTitle = found.title;
-  adminData.heroMeta = found.meta + " • Kenya";
+  adminData.heroMeta = found.meta + (found.language ? " • " + found.language : "") + " • Kenya";
   adminData.heroMovieId = found.id;
 
   const vMap = loadLocalVideoMap();
@@ -412,10 +453,11 @@ function renderAdminMovies() {
   document.getElementById("stat-hero").textContent = adminData.heroTitle || "Nandi Hills Hustle";
   document.getElementById("admin-movie-list").innerHTML = list.map(m => {
     const hasVid = Boolean(vMap[m.id] || m.videoName);
+    const langTag = m.language ? " • " + m.language : "";
     return `
       <div class="box">
         <div class="poster ${m.color || 'c1'}">${m.title}</div>
-        <div style="flex:1"><b>${m.title}</b><br><small style="color:#888">${m.meta}${hasVid ? " • Gallery Video" : ""}</small></div>
+        <div style="flex:1"><b>${m.title}</b><br><small style="color:#888">${m.meta}${langTag}${hasVid ? " • Gallery Video" : ""}</small></div>
         <button class="btn edit" onclick="makeHero('${m.id}')">Hero</button>
         <button class="btn del" onclick="deleteAdminMovie('${m.id}')">Delete</button>
       </div>
