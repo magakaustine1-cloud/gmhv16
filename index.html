@@ -52,7 +52,7 @@ h3{font-size:18px}
 .btn-info{background:#222;border:1px solid #555;margin-left:6px}
 .tag{display:inline-block;font-size:10px;padding:4px 8px;border-radius:6px;background:rgba(20,20,28,0.85);margin-top:8px;color:#f97316}
 
-/* AUTO-SCROLLING TOP TRENDING PROFILE CARD */
+/* AUTO-SCROLLING TOP TRENDING-ONLY PROFILE CARD */
 .trending-ticker-card{background:linear-gradient(135deg,#131829,#0f121d);border:1px solid #2b334d;border-radius:14px;padding:12px;margin-bottom:12px;overflow:hidden}
 .trending-ticker-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .trending-ticker-label{font-size:10px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:#f97316}
@@ -372,10 +372,10 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
     </div>
     <div class="line"></div>
 
-    <!-- TOP AUTO-SCROLLING TRENDING CARD -->
+    <!-- TOP AUTO-SCROLLING TRENDING-ONLY CARD -->
     <div id="profile-trending-ticker" class="trending-ticker-card">
       <div class="trending-ticker-head">
-        <span class="trending-ticker-label">Trending Now Auto-Scroll</span>
+        <span class="trending-ticker-label">Trending Now in Kenya</span>
         <span id="trending-ticker-counter" class="trending-ticker-count">1 / 1</span>
       </div>
       <div class="trending-ticker-viewport">
@@ -540,8 +540,7 @@ let liveCatalog = [
 ];
 
 function getTrendingSlides() {
-  const trendingOnly = liveCatalog.filter(m => m && m.title && m.rail === "trending");
-  return trendingOnly.length ? trendingOnly : liveCatalog.filter(m => m && m.title);
+  return liveCatalog.filter(m => m && m.title && m.rail === "trending");
 }
 
 function applyTrendingTickerPosition() {
@@ -564,17 +563,20 @@ function applyTrendingTickerPosition() {
 }
 
 function renderTrendingTicker() {
+  const card = document.getElementById("profile-trending-ticker");
   const track = document.getElementById("trending-ticker-track");
   const dotsWrap = document.getElementById("trending-ticker-dots");
   if (!track) return;
 
   trendingTickerItems = getTrendingSlides();
   if (!trendingTickerItems.length) {
+    if (card) card.style.display = "none";
     track.innerHTML = "";
     if (dotsWrap) dotsWrap.innerHTML = "";
     return;
   }
 
+  if (card) card.style.display = "block";
   if (trendingTickerIndex >= trendingTickerItems.length) {
     trendingTickerIndex = 0;
   }
@@ -606,7 +608,7 @@ function renderTrendingTicker() {
 }
 
 function advanceTrendingTicker() {
-  if (trendingTickerPaused || !trendingTickerItems.length) return;
+  if (trendingTickerPaused || trendingTickerItems.length <= 1) return;
   trendingTickerIndex = (trendingTickerIndex + 1) % trendingTickerItems.length;
   applyTrendingTickerPosition();
 }
