@@ -1059,6 +1059,7 @@ async function userPostMovie() {
       color,
       postedBy: posterName,
       videoName: videoFile ? videoFile.name : "",
+      fileType: videoFile ? (videoFile.type || "video/mp4") : "video/mp4",
       cardImageName: cardFile ? cardFile.name : ""
     };
 
@@ -1622,12 +1623,79 @@ function renderMovieDetailCard(movie) {
   syncCardActionButtons(activeCardMovie);
 }
 
-function toggleCardList(type) {
+function sanitizeDownloadFilename(title, mimeType) {
+  const base = (title || "gmh_movie")
+    .trim()
+    .replace(/[^a-zA-Z0-9._-]+/g, "_")
+    .replace(/^_+|_+$/g, "") || "gmh_movie";
+  const ext = /webm/i.test(mimeType || "") ? ".webm" : /quicktime|mov/i.test(mimeType || "") ? ".mov" : ".mp4";
+  return base.toLowerCase().endsWith(ext) ? base : base + ext;
+}
+
+function saveBlobAsFile(blob, filename) {
+  const blobUrl = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = blobUrl;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+}
+
+async function downloadMovieFileToDevice(movie) {
+  const statusEl = document.getElementById("player-status");
+  const targetId = movie.id || "";
+  const vMap = loadLocalVideoMap();
+
+  const dbRecord = targetId ? await getStoredVideoRecord(targetId) : null;
+  if (dbRecord && dbRecord.blob) {
+    saveBlobAsFile(dbRecord.blob, sanitizeDownloadFilename(movie.title, dbRecord.blob.type || dbRecord.type));
+    if (statusEl) statusEl.textContent = 'Downloading "' + movie.title + '" to your device...';
+    return;
+  }
+
+  const localEntry = targetId && vMap[targetId];
+  const hostedUrl = (localEntry && localEntry.url) || movie.videoUrl || movie.video || "";
+  if (!hostedUrl) {
+    if (statusEl) statusEl.textContent = 'Added "' + movie.title + '" to Downloads list (no video file/URL attached).';
+    return;
+  }
+
+  if (statusEl) statusEl.textContent = 'Preparing download for "' + movie.title + '"...';
+  try {
+    const resp = await fetch(hostedUrl);
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    const blob = await resp.blob();
+    saveBlobAsFile(blob, sanitizeDownloadFilename(movie.title, blob.type || movie.fileType));
+    if (statusEl) statusEl.textContent = 'Downloaded "' + movie.title + '" to your device Downloads folder.';
+  } catch (e) {
+    const link = document.createElement("a");
+    link.href = hostedUrl;
+    link.download = sanitizeDownloadFilename(movie.title, movie.fileType);
+    link.target = "_blank";
+    link.rel = "noopener";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    if (statusEl) statusEl.textContent = 'Started browser download for "' + movie.title + '".';
+  }
+}
+
+async function toggleCardList(type) {
   if (!activeCardMovie) return;
   const isList = type === "mylist";
   const targetList = isList ? myListItems : downloadItems;
   const storageKey = isList ? MYLIST_STORAGE_KEY : DOWNLOADS_STORAGE_KEY;
   const exists = isInSavedList(targetList, activeCardMovie);
+
+  if (!isList) {
+    const fullMovie = liveCatalog.find(m =>
+      (activeCardMovie.id && m.id === activeCardMovie.id) ||
+      m.title.toLowerCase() === (activeCardMovie.title || "").toLowerCase()
+    ) || activeCardMovie;
+    await downloadMovieFileToDevice(fullMovie);
+  }
 
   const updated = exists
     ? targetList.filter(item =>
