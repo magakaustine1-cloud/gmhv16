@@ -24,7 +24,7 @@ body:has(.subpage:target) #home{display:none}
 .logo{text-align:center;padding:4px 0;font-size:42px;font-weight:900;line-height:1;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
 .logo b{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .logo small{display:block;font-size:11px;letter-spacing:6px;color:#fff;font-weight:400;margin-top:2px}
-.profile-btn{width:38px;height:38px;border-radius:50%;background:#141722;border:1px solid #333;color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.profile-btn{width:38px;height:38px;border-radius:50%;background:#141722;border:1px solid #333;color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}
 .line{height:2px;background:linear-gradient(90deg,#3b82f6,#f97316);margin:8px 0 12px;border-radius:10px}
 
 h2{font-size:26px}
@@ -136,6 +136,7 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
 .preview-vid{width:100%;max-height:180px;border-radius:10px;margin-top:8px;background:#000;display:none}
 .preview-img{width:96px;height:122px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid #333;display:none}
 .profile-notice{display:none;background:rgba(74,222,128,0.14);border:1px solid rgba(74,222,128,0.4);color:#4ade80;padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:bold;margin-bottom:12px}
+.username-prompt{display:none;background:rgba(249,115,22,0.14);border:1px solid rgba(249,115,22,0.5);color:#fdba74;padding:11px 12px;border-radius:12px;font-size:13px;font-weight:bold;margin-bottom:12px}
 .post-key-btn{width:100%;justify-content:center;padding:13px 18px;font-size:15px;letter-spacing:0.3px;box-shadow:0 6px 18px rgba(59,130,246,0.25)}
 .jump-post-key{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 13px;border-radius:9px;background:#181d2e;border:1px solid #384163;color:#fff;font-size:12px;font-weight:bold;cursor:pointer}
 
@@ -391,7 +392,9 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
         <svg class="icon" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
       </a>
       <div class="logo"><b>GMH</b><small>PROFILE</small></div>
-      <div class="slot"></div>
+      <button type="button" id="u-open-settings-btn" class="profile-btn" aria-label="Settings" onclick="jumpToSettingsBox()">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
     </div>
     <div class="line"></div>
 
@@ -415,6 +418,7 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
       <div id="trending-ticker-dots" class="trending-dots"></div>
     </div>
 
+    <div id="username-prompt" class="username-prompt">Update user name for better experience.</div>
     <div id="profile-notice" class="profile-notice">Saved.</div>
 
     <div class="box">
@@ -425,10 +429,16 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
         <input id="u-profile-name" class="field" style="margin:6px 0 0;flex:1;" value="Holmes" placeholder="Your name or handle">
         <button type="button" id="u-save-profile-key" class="btn btn-play" style="margin-top:6px;padding:10px 14px;">Save</button>
       </div>
-      <button type="button" id="u-jump-post-key" class="jump-post-key">
-        <svg class="icon-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        + Post Movie
-      </button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <button type="button" id="u-jump-post-key" class="jump-post-key" style="margin-top:0;">
+          <svg class="icon-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          + Post Movie
+        </button>
+        <button type="button" id="u-settings-jump-btn" class="jump-post-key" style="margin-top:0;" onclick="jumpToSettingsBox()">
+          <svg class="icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </button>
+      </div>
     </div>
 
     <div id="user-post-movie-box" class="box">
@@ -486,9 +496,11 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
       </button>
     </div>
 
-    <div class="box">
+    <div id="profile-settings-box" class="box">
+      <h3 style="margin-bottom:8px;">Settings</h3>
       <div class="pref"><span style="color:#888;">Region</span><b>Kenya</b></div>
       <div class="pref"><span style="color:#888;">Quality</span><b>Auto</b></div>
+      <div class="pref"><span style="color:#888;">Creator Portal</span><a href="creator.html" style="color:#f97316;font-weight:bold;">Open creator.html</a></div>
     </div>
   </div>
 
@@ -687,11 +699,16 @@ function advanceTrendingTicker() {
 }
 
 (function startTrendingTickerLoop() {
+  const resumeAutoScroll = () => {
+    trendingTickerPaused = false;
+  };
+
   TRENDING_TICKER_SLOTS.forEach(slot => {
     const cardEl = document.getElementById(slot.cardId);
     if (cardEl) {
       cardEl.addEventListener("touchstart", (e) => {
         trendingTickerPaused = true;
+        suppressNextSlideClick = false;
         if (e.touches && e.touches.length) {
           swipeStartX = e.touches[0].clientX;
           swipeStartY = e.touches[0].clientY;
@@ -704,13 +721,13 @@ function advanceTrendingTicker() {
           if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
             suppressNextSlideClick = true;
             stepTrendingTicker(dx < 0 ? 1 : -1);
-            setTimeout(() => { suppressNextSlideClick = false; }, 120);
           }
         }
-        trendingTickerPaused = false;
+        resumeAutoScroll();
       }, { passive: true });
+      cardEl.addEventListener("touchcancel", resumeAutoScroll, { passive: true });
       cardEl.addEventListener("mouseenter", () => { trendingTickerPaused = true; });
-      cardEl.addEventListener("mouseleave", () => { trendingTickerPaused = false; });
+      cardEl.addEventListener("mouseleave", resumeAutoScroll);
     }
   });
   clearInterval(trendingTickerTimer);
@@ -747,11 +764,20 @@ function withTimeout(promise, ms, fallbackVal) {
 function loadViewerProfile() {
   try {
     const saved = JSON.parse(localStorage.getItem(USER_PROFILE_KEY));
-    if (saved && saved.name) return saved;
+    if (saved && typeof saved === "object") {
+      return {
+        userId: saved.userId || ("usr_" + Math.random().toString(36).slice(2, 8)),
+        name: typeof saved.name === "string" ? saved.name : "Holmes",
+        hasUpdatedName: Boolean(saved.hasUpdatedName),
+        device: saved.device || (/Android/i.test(navigator.userAgent) ? "Android Mobile" : "Web Browser"),
+        lastLoginAt: saved.lastLoginAt || new Date().toISOString()
+      };
+    }
   } catch (e) {}
   return {
     userId: "usr_" + Math.random().toString(36).slice(2, 8),
     name: "Holmes",
+    hasUpdatedName: false,
     device: /Android/i.test(navigator.userAgent) ? "Android Mobile" : "Web Browser",
     lastLoginAt: new Date().toISOString()
   };
@@ -805,14 +831,24 @@ function logUserEvent(category, detailText, extra) {
   persistActivityLog();
 }
 
+function shouldPromptUsername() {
+  const cleanName = (viewerProfile.name || "").trim();
+  return !cleanName || (!viewerProfile.hasUpdatedName && cleanName.toLowerCase() === "holmes");
+}
+
 function syncProfileUI() {
   const disp = document.getElementById("profile-display-name");
   const inp = document.getElementById("u-profile-name");
   const meta = document.getElementById("profile-login-meta");
-  if (disp) disp.textContent = viewerProfile.name || "Holmes";
-  if (inp && document.activeElement !== inp) inp.value = viewerProfile.name || "Holmes";
+  const promptEl = document.getElementById("username-prompt");
+  const currentName = (viewerProfile.name || "").trim() || "Holmes";
+  if (disp) disp.textContent = currentName;
+  if (inp && document.activeElement !== inp) inp.value = currentName;
   if (meta) {
     meta.textContent = "GMH IN AFRICA • Kenya • " + (viewerProfile.device || "Device");
+  }
+  if (promptEl) {
+    promptEl.style.display = shouldPromptUsername() ? "block" : "none";
   }
 }
 
@@ -827,14 +863,33 @@ function showProfileNotice(msg) {
 
 function updateViewerIdentity() {
   const inp = document.getElementById("u-profile-name");
-  const nextName = (inp && inp.value.trim()) || "Holmes";
-  viewerProfile.name = nextName;
+  const typed = (inp && inp.value.trim()) || "";
+  if (!typed) {
+    showProfileNotice("Update user name for better experience.");
+    if (inp) inp.focus();
+    return;
+  }
+  viewerProfile.name = typed;
+  viewerProfile.hasUpdatedName = true;
   viewerProfile.lastLoginAt = new Date().toISOString();
   try { localStorage.setItem(USER_PROFILE_KEY, JSON.stringify(viewerProfile)); } catch (e) {}
   syncProfileUI();
-  logUserEvent("logins", "Updated profile & logged in as " + nextName);
-  showProfileNotice('Profile updated to "' + nextName + '".');
+  logUserEvent("logins", "Updated profile & logged in as " + typed);
+  showProfileNotice('Profile updated to "' + typed + '".');
 }
+
+function jumpToSettingsBox() {
+  const box = document.getElementById("profile-settings-box");
+  if (box && box.scrollIntoView) {
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+window.addEventListener("hashchange", function() {
+  if (window.location.hash === "#profile") {
+    syncProfileUI();
+  }
+});
 
 function triggerUserCardPick() {
   const el = document.getElementById("u-p-card-file");
@@ -1557,8 +1612,9 @@ async function openVideoById(id, fallbackTitle) {
     return;
   }
 
-  if (movie.videoUrl) {
-    attachStreamSource(vidEl, statusEl, playBtn, movie.videoUrl, movie.videoName || movie.title);
+  const hostedUrl = movie.videoUrl || movie.video;
+  if (hostedUrl) {
+    attachStreamSource(vidEl, statusEl, playBtn, hostedUrl, movie.videoName || movie.title);
     return;
   }
 
