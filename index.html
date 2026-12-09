@@ -13,6 +13,12 @@ a{text-decoration:none;color:inherit}
 body:has(.subpage:target) #home{display:none}
 .subpage:target{display:block}
 
+/* DEDICATED ONLINE WATCH VIEW */
+body.watch-active .page,
+body.watch-active .bottom-bar{display:none !important}
+#watch-view{display:none;min-height:100vh;background:radial-gradient(circle at top,rgba(59,130,246,0.22),rgba(168,85,247,0.08) 38%,#000 75%);padding:14px 14px 48px;overflow-y:auto}
+body.watch-active #watch-view{display:block}
+
 /* REAL SVG ICONS */
 .icon{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .icon-sm{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
@@ -35,7 +41,7 @@ h3{font-size:18px}
 .chip.on{background:linear-gradient(90deg,#3b82f6,#f97316);color:#fff;border:none}
 .pill{display:inline-block;padding:7px 13px;border-radius:15px;background:#1a1a1a;color:#ccc;font-size:12px;margin:4px 4px 0 0;cursor:pointer}
 .sub{font-size:16px;font-weight:bold;margin:16px 0 8px}
-.item{display:flex;gap:12px;align-items:center;background:#111;padding:10px;border-radius:12px;margin-bottom:10px}
+.item{display:flex;gap:12px;align-items:center;background:#111;padding:10px;border-radius:12px;margin-bottom:10px;cursor:pointer}
 .poster{width:55px;height:65px;border-radius:8px;display:flex;align-items:flex-end;padding:5px;font-size:9px;font-weight:900;text-align:center;flex-shrink:0;overflow:hidden;position:relative;color:#fff}
 .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:8px}
 .poster span{position:relative;z-index:1;text-shadow:0 1px 4px rgba(0,0,0,0.95);width:100%}
@@ -74,32 +80,31 @@ h3{font-size:18px}
 .trending-dot{height:5px;flex:1;border-radius:999px;background:#252c42;transition:background 0.25s ease}
 .trending-dot.on{background:linear-gradient(90deg,#3b82f6,#f97316)}
 
-/* UPDATED VIDEO PLAY SCREEN + CUSTOM GMH CONTROLS + MOVIE CARD */
-.player-modal{display:none;position:fixed;inset:0;background:radial-gradient(circle at top,rgba(59,130,246,0.22),rgba(168,85,247,0.08) 38%,rgba(0,0,0,0.96) 75%);z-index:10000;padding:16px;flex-direction:column;justify-content:center;overflow-y:auto}
-.player-modal.open{display:flex}
-.player-modal.pseudo-full{padding:0;background:#000;justify-content:stretch}
-.player-modal.pseudo-full .player-box{border:none;border-radius:0;padding:0;height:100vh;width:100vw;display:flex;flex-direction:column;background:#000}
-.player-modal.pseudo-full .player-head,
-.player-modal.pseudo-full .player-line,
-.player-modal.pseudo-full .movie-detail-card,
-.player-modal.pseudo-full .player-footer{display:none}
-.player-modal.pseudo-full .player-stage{flex:1;border:none;border-radius:0;display:flex;flex-direction:column}
-.player-modal.pseudo-full .player-stage video{flex:1;max-height:none;height:100%;width:100%;object-fit:contain}
-
-.player-box{background:#0d0f16;border:1px solid #2c3248;border-radius:18px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,0.85)}
+/* WATCH SCREEN + FULLSCREEN LANDSCAPE WITH PLAY/FWD/RWD CONTROLS */
+.watch-box{background:#0d0f16;border:1px solid #2c3248;border-radius:18px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,0.85)}
 .player-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .player-kicker{font-size:10px;font-weight:900;letter-spacing:3px;text-transform:uppercase;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block;margin-bottom:2px}
 .player-line{height:2px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);border-radius:10px;margin-bottom:12px}
 .player-close{display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border-radius:10px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;font-weight:bold;font-size:12.5px;border:none;cursor:pointer}
 
-.player-stage{position:relative;border-radius:12px;overflow:hidden;background:#05060b;border:1px solid #23283b}
+.player-stage{position:relative;border-radius:12px;overflow:hidden;background:#05060b;border:1px solid #23283b;display:flex;flex-direction:column}
 .player-stage:fullscreen,
-.player-stage:-webkit-full-screen{width:100vw;height:100vh;max-width:none;max-height:none;border:none;border-radius:0;background:#000;display:flex;flex-direction:column}
+.player-stage:-webkit-full-screen{width:100vw;height:100vh;max-width:none;max-height:none;border:none;border-radius:0;background:#000;display:flex;flex-direction:column;justify-content:space-between}
 .player-stage:fullscreen video,
-.player-stage:-webkit-full-screen video{flex:1;width:100%;height:100%;max-height:none;object-fit:contain}
+.player-stage:-webkit-full-screen video{flex:1;width:100%;height:100%;max-height:none;min-height:0;object-fit:contain}
 
-.player-modal video{width:100%;max-height:42vh;display:block;background:#05060b;transition:filter 0.15s ease}
-.gmh-controls{background:#111420;border-top:1px solid #222738;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+#watch-view.pseudo-full{position:fixed;inset:0;z-index:10000;padding:0;background:#000}
+#watch-view.pseudo-full .watch-box{border:none;border-radius:0;padding:0;height:100vh;width:100vw;display:flex;flex-direction:column;background:#000}
+#watch-view.pseudo-full .player-head,
+#watch-view.pseudo-full .player-line,
+#watch-view.pseudo-full .movie-detail-card,
+#watch-view.pseudo-full .player-footer,
+#watch-view.pseudo-full .watch-feed-section{display:none}
+#watch-view.pseudo-full .player-stage{flex:1;border:none;border-radius:0;display:flex;flex-direction:column;justify-content:space-between}
+#watch-view.pseudo-full .player-stage video{flex:1;max-height:none;height:100%;width:100%;min-height:0;object-fit:contain}
+
+#watch-view video{width:100%;max-height:42vh;display:block;background:#05060b;transition:filter 0.15s ease}
+.gmh-controls{background:#111420;border-top:1px solid #222738;padding:10px 12px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
 .gmh-seek-row{display:flex;align-items:center;gap:8px;font-size:11px;color:#b4b8c8}
 .gmh-seek{flex:1;accent-color:#f97316;height:5px;cursor:pointer}
 .gmh-sliders-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#151928;border:1px solid #252c42;border-radius:10px;padding:8px 10px}
@@ -126,6 +131,24 @@ h3{font-size:18px}
 .movie-mini-btn.active{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);border:none}
 
 .player-footer{margin-top:10px;background:#111420;border:1px solid #222738;border-radius:10px;padding:10px 12px;color:#b4b8c8;font-size:12px}
+
+/* DOWNWARD SCROLLABLE MOVIE POST CARDS UNDER PLAYER */
+.watch-feed-section{margin-top:16px}
+.watch-feed-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.watch-feed-heading h3{font-size:17px}
+.watch-feed-heading small{color:#9da0b0;font-size:11.5px}
+.watch-cards-list{display:flex;flex-direction:column;gap:11px;max-height:58vh;overflow-y:auto;padding-right:2px;-webkit-overflow-scrolling:touch}
+.watch-post-card{display:flex;gap:12px;align-items:center;background:#111420;border:1px solid #252b40;border-radius:14px;padding:10px;cursor:pointer;transition:border-color 0.2s ease,background 0.2s ease}
+.watch-post-card.now-playing{border-color:#f97316;background:#171c2e}
+.watch-post-poster{width:68px;height:88px;border-radius:10px;display:flex;align-items:flex-end;padding:6px;font-size:10px;font-weight:900;text-align:center;flex-shrink:0;overflow:hidden;position:relative;color:#fff}
+.watch-post-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:10px}
+.watch-post-poster span{position:relative;z-index:1;text-shadow:0 1px 4px rgba(0,0,0,0.95);width:100%}
+.watch-post-info{flex:1;min-width:0}
+.watch-post-title{font-size:15px;font-weight:900;display:block;color:#fff}
+.watch-post-meta{font-size:12px;color:#9da0b0;display:block;margin-top:3px}
+.watch-post-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.watch-post-lang{font-size:10px;font-weight:bold;padding:2px 7px;border-radius:6px;background:#181d2e;color:#60a5fa}
+.watch-post-badge{font-size:10px;font-weight:bold;padding:2px 7px;border-radius:6px;background:#181d2e;color:#f97316}
 
 .title{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px}
 .title h3{font-size:18px}.title a{color:#f97316;text-decoration:none;font-size:13px;display:inline-flex;align-items:center;gap:3px}
@@ -173,15 +196,15 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
 </head>
 <body>
 
-  <!-- VIDEO PLAYER MODAL -->
-  <div id="player-modal" class="player-modal">
-    <div id="player-box" class="player-box">
+  <!-- DEDICATED ONLINE WATCH VIEW -->
+  <section id="watch-view" aria-label="Online Movie Stream">
+    <div id="watch-box" class="watch-box">
       <div class="player-head">
         <div>
-          <span class="player-kicker">GMH IN AFRICA</span>
+          <span class="player-kicker">GMH IN AFRICA &bull; STREAMING</span>
           <b id="player-title" style="font-size:19px;">Now Playing</b>
         </div>
-        <button type="button" class="player-close" onclick="closePlayer()">Close</button>
+        <button type="button" class="player-close" onclick="closePlayer()">Back</button>
       </div>
       <div class="player-line"></div>
       <div id="player-stage" class="player-stage">
@@ -214,13 +237,13 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
           <div class="gmh-btn-row">
             <div class="gmh-btn-group">
               <button type="button" id="gmh-play-btn" class="gmh-ctl-btn primary" onclick="togglePlayPause()">Pause</button>
-              <button type="button" class="gmh-ctl-btn" onclick="skipVideo(-10)">-10s</button>
-              <button type="button" class="gmh-ctl-btn" onclick="skipVideo(10)">+10s</button>
+              <button type="button" class="gmh-ctl-btn" onclick="skipVideo(-10)">Rewind -10s</button>
+              <button type="button" class="gmh-ctl-btn" onclick="skipVideo(10)">Forward +10s</button>
             </div>
             <div class="gmh-btn-group">
               <button type="button" id="gmh-speed-btn" class="gmh-ctl-btn" onclick="cyclePlaybackSpeed()">1x</button>
               <button type="button" id="gmh-mute-btn" class="gmh-ctl-btn" onclick="toggleMute()">Mute</button>
-              <button type="button" id="gmh-full-btn" class="gmh-ctl-btn" onclick="toggleFullscreen()">100% Full</button>
+              <button type="button" id="gmh-full-btn" class="gmh-ctl-btn" onclick="toggleFullscreen()">Full</button>
             </div>
           </div>
         </div>
@@ -246,8 +269,17 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
       <div class="player-footer">
         <small id="player-status"></small>
       </div>
+
+      <!-- DOWNWARD SCROLLABLE POST CARDS LIST -->
+      <div class="watch-feed-section">
+        <div class="watch-feed-heading">
+          <h3>More Movies</h3>
+          <small>Scroll down &amp; tap to play</small>
+        </div>
+        <div id="watch-more-movies" class="watch-cards-list"></div>
+      </div>
     </div>
-  </div>
+  </section>
 
   <!-- HOME -->
   <div id="home" class="page">
@@ -1518,32 +1550,50 @@ function toggleMute() {
   applySoundAndLight();
 }
 
+function lockLandscapeMode() {
+  try {
+    if (screen.orientation && typeof screen.orientation.lock === "function") {
+      screen.orientation.lock("landscape").catch(() => {});
+    }
+  } catch (e) {}
+}
+
+function unlockScreenOrientation() {
+  try {
+    if (screen.orientation && typeof screen.orientation.unlock === "function") {
+      screen.orientation.unlock();
+    }
+  } catch (e) {}
+}
+
 function isAnyFullscreen() {
-  const modal = document.getElementById("player-modal");
+  const watchView = document.getElementById("watch-view");
   return Boolean(
     document.fullscreenElement ||
     document.webkitFullscreenElement ||
-    (modal && modal.classList.contains("pseudo-full"))
+    (watchView && watchView.classList.contains("pseudo-full"))
   );
 }
 
 function toggleFullscreen() {
   const stageEl = document.getElementById("player-stage");
   const vidEl = document.getElementById("player-video");
-  const modalEl = document.getElementById("player-modal");
+  const watchView = document.getElementById("watch-view");
   const fullBtn = document.getElementById("gmh-full-btn");
 
   if (document.fullscreenElement || document.webkitFullscreenElement) {
     const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
     if (exitFn) exitFn.call(document).catch(() => {});
-    if (modalEl) modalEl.classList.remove("pseudo-full");
-    if (fullBtn) fullBtn.textContent = "100% Full";
+    if (watchView) watchView.classList.remove("pseudo-full");
+    unlockScreenOrientation();
+    if (fullBtn) fullBtn.textContent = "Full";
     return;
   }
 
-  if (modalEl && modalEl.classList.contains("pseudo-full")) {
-    modalEl.classList.remove("pseudo-full");
-    if (fullBtn) fullBtn.textContent = "100% Full";
+  if (watchView && watchView.classList.contains("pseudo-full")) {
+    watchView.classList.remove("pseudo-full");
+    unlockScreenOrientation();
+    if (fullBtn) fullBtn.textContent = "Full";
     return;
   }
 
@@ -1552,23 +1602,58 @@ function toggleFullscreen() {
     const promise = reqFn.call(stageEl);
     if (promise && promise.catch) {
       promise.catch(() => {
-        if (modalEl) modalEl.classList.add("pseudo-full");
+        if (watchView) watchView.classList.add("pseudo-full");
       });
     }
   } else if (vidEl && vidEl.webkitEnterFullscreen) {
     try { vidEl.webkitEnterFullscreen(); } catch (e) {
-      if (modalEl) modalEl.classList.add("pseudo-full");
+      if (watchView) watchView.classList.add("pseudo-full");
     }
-  } else if (modalEl) {
-    modalEl.classList.add("pseudo-full");
+  } else if (watchView) {
+    watchView.classList.add("pseudo-full");
   }
+  lockLandscapeMode();
   if (fullBtn) fullBtn.textContent = "Exit Full";
 }
 
 document.addEventListener("fullscreenchange", function() {
   const fullBtn = document.getElementById("gmh-full-btn");
-  if (fullBtn) fullBtn.textContent = isAnyFullscreen() ? "Exit Full" : "100% Full";
+  const nowFull = isAnyFullscreen();
+  if (fullBtn) fullBtn.textContent = nowFull ? "Exit Full" : "Full";
+  if (!nowFull) unlockScreenOrientation();
 });
+
+function renderWatchMoreMovies(currentMovie) {
+  const listEl = document.getElementById("watch-more-movies");
+  if (!listEl) return;
+
+  const activeId = (currentMovie && currentMovie.id) || "";
+  const activeTitle = ((currentMovie && currentMovie.title) || "").toLowerCase();
+
+  listEl.innerHTML = liveCatalog.map(m => {
+    if (!m || !m.title) return "";
+    const isPlaying = (activeId && m.id === activeId) || (!activeId && m.title.toLowerCase() === activeTitle);
+    const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(m.color) ? m.color : "c1";
+    const escapedTitle = String(m.title).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    const railLabel = m.rail === "trending" ? "Trending" : "Kenyan Movies";
+    return `
+      <div class="watch-post-card ${isPlaying ? "now-playing" : ""}" onclick="openVideoById('${escapeHtml(m.id || "")}','${escapedTitle}')">
+        <div class="watch-post-poster ${safeColor}">${renderPosterContent(m)}</div>
+        <div class="watch-post-info">
+          <b class="watch-post-title">${escapeHtml(m.title)}</b>
+          <small class="watch-post-meta">${escapeHtml(m.meta || "Drama • 2026")}</small>
+          <div class="watch-post-tags">
+            <span class="watch-post-badge">${isPlaying ? "Playing Now" : railLabel}</span>
+            <span class="watch-post-lang">${escapeHtml(m.language || "English / Swahili")}</span>
+          </div>
+        </div>
+        <button type="button" class="playbtn" onclick="event.stopPropagation();openVideoById('${escapeHtml(m.id || "")}','${escapedTitle}')">
+          <svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+      </div>
+    `;
+  }).join("");
+}
 
 function isInSavedList(list, movie) {
   return list.some(item =>
@@ -1771,9 +1856,10 @@ async function openVideoById(id, fallbackTitle) {
     await loadCardImagesForMovies([movie]);
   }
   renderMovieDetailCard(movie);
+  renderWatchMoreMovies(movie);
   logUserEvent("watches", 'Opened stream for "' + movie.title + '"', { movieTitle: movie.title });
 
-  const modal = document.getElementById("player-modal");
+  const watchView = document.getElementById("watch-view");
   const titleEl = document.getElementById("player-title");
   const vidEl = document.getElementById("player-video");
   const statusEl = document.getElementById("player-status");
@@ -1781,6 +1867,7 @@ async function openVideoById(id, fallbackTitle) {
   const curEl = document.getElementById("gmh-time-cur");
   const durEl = document.getElementById("gmh-time-dur");
   const playBtn = document.getElementById("gmh-play-btn");
+  const fullBtn = document.getElementById("gmh-full-btn");
 
   speedIndex = 0;
   currentSoundPct = 100;
@@ -1791,12 +1878,12 @@ async function openVideoById(id, fallbackTitle) {
   if (curEl) curEl.textContent = "0:00";
   if (durEl) durEl.textContent = "0:00";
   if (playBtn) playBtn.textContent = "Play";
+  if (fullBtn) fullBtn.textContent = "Full";
 
   if (titleEl) titleEl.textContent = movie.title;
-  if (modal) {
-    modal.classList.remove("pseudo-full");
-    modal.classList.add("open");
-  }
+  if (watchView) watchView.classList.remove("pseudo-full");
+  document.body.classList.add("watch-active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
   if (!vidEl || !statusEl) return;
 
   statusEl.textContent = "Loading video...";
@@ -1841,7 +1928,7 @@ function playHeroVideo() {
 }
 
 function closePlayer() {
-  const modal = document.getElementById("player-modal");
+  const watchView = document.getElementById("watch-view");
   const vidEl = document.getElementById("player-video");
   const fullBtn = document.getElementById("gmh-full-btn");
   if (vidEl) {
@@ -1851,6 +1938,7 @@ function closePlayer() {
     const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
     if (exitFn) exitFn.call(document).catch(() => {});
   }
+  unlockScreenOrientation();
   if (vidEl) {
     vidEl.pause();
     vidEl.removeAttribute("src");
@@ -1861,11 +1949,9 @@ function closePlayer() {
     URL.revokeObjectURL(activeObjectUrl);
     activeObjectUrl = "";
   }
-  if (fullBtn) fullBtn.textContent = "100% Full";
-  if (modal) {
-    modal.classList.remove("pseudo-full");
-    modal.classList.remove("open");
-  }
+  if (fullBtn) fullBtn.textContent = "Full";
+  if (watchView) watchView.classList.remove("pseudo-full");
+  document.body.classList.remove("watch-active");
   renderContinueWatchingRail();
 }
 
@@ -1935,10 +2021,10 @@ function filterSearchCatalog() {
     const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(m.color) ? m.color : "c1";
     const langText = m.language ? " • " + m.language : "";
     return `
-      <div class="item">
+      <div class="item" onclick="openVideoById('${m.id}','${String(m.title).replace(/'/g,"\\'")}')">
         <div class="poster ${safeColor}">${renderPosterContent(m)}</div>
         <div><b>${escapeHtml(m.title)}</b><br><small>${escapeHtml((m.meta || "") + langText)}</small></div>
-        <button type="button" class="playbtn" onclick="openVideoById('${m.id}','${String(m.title).replace(/'/g,"\\'")}')">
+        <button type="button" class="playbtn" onclick="event.stopPropagation();openVideoById('${m.id}','${String(m.title).replace(/'/g,"\\'")}')">
           <svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
         </button>
       </div>
@@ -1954,7 +2040,7 @@ function renderCiaoPicks(items, message) {
   resultsEl.innerHTML = items.map(m => {
     const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(m.color) ? m.color : "c1";
     const langText = m.language ? " • " + m.language : "";
-    return `<div class="item"><div class="poster ${safeColor}">${renderPosterContent(m)}</div><div><b>${escapeHtml(m.title)}</b><br><small>${escapeHtml((m.meta || "") + langText)}</small></div><button type="button" class="playbtn" onclick="openVideoById('${m.id}','${String(m.title).replace(/'/g,"\\'")}')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button></div>`;
+    return `<div class="item" onclick="openVideoById('${m.id}','${String(m.title).replace(/'/g,"\\'")}')"><div class="poster ${safeColor}">${renderPosterContent(m)}</div><div><b>${escapeHtml(m.title)}</b><br><small>${escapeHtml((m.meta || "") + langText)}</small></div><button type="button" class="playbtn" onclick="event.stopPropagation();openVideoById('${m.id}','${String(m.title).replace(/'/g,"\\'")}')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button></div>`;
   }).join("");
 }
 
@@ -2075,6 +2161,9 @@ function renderLiveState(data) {
   setCiaoMood("crime", document.querySelector("#ciao-chips .chip"));
   renderSavedSections();
   updateHeroBannerImage(data);
+  if (document.body.classList.contains("watch-active")) {
+    renderWatchMoreMovies(activeCardMovie);
+  }
 }
 
 (function initFirebaseIndex() {
