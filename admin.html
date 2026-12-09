@@ -2,182 +2,70 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GMH Admin - Review & Catalog</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#090b10;color:#fff;padding:16px 16px 88px}
-a{color:inherit;text-decoration:none}
-
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
-.logo{font-size:28px;font-weight:900;line-height:1}
+body{background:#000;color:#fff;padding:16px;padding-bottom:70px;max-width:720px;margin:0 auto}
+.logo{text-align:center;padding:6px 0 10px;font-size:34px;font-weight:900;line-height:1}
 .logo b{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.logo small{display:block;font-size:10px;letter-spacing:4px;color:#9da0b0;margin-top:2px}
-.back-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:10px;background:#151926;border:1px solid #2b324a;font-size:12.5px;font-weight:bold;color:#fff;cursor:pointer}
-.line{height:2px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);margin:10px 0 14px;border-radius:10px}
-
-.screens-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
-.scr-tab{padding:9px 6px;border-radius:11px;background:#121622;border:1px solid #262d42;color:#b4b8c8;font-size:12px;font-weight:bold;cursor:pointer;text-align:center}
-.scr-tab.on{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;border:none}
-
-.screen{display:none}
-.screen.on{display:block}
-
-.box{background:#111521;border:1px solid #23293d;border-radius:14px;padding:14px;margin-bottom:14px}
-.box h3{font-size:16px;margin-bottom:4px}
-.sub-hint{font-size:12px;color:#8e94a8;display:block;margin-bottom:10px}
-
-label{display:block;font-size:12px;color:#b4b8c8;font-weight:bold;margin-top:8px}
-input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #2e364f;background:#161b2b;color:#fff;margin:5px 0 10px;font-size:14px;outline:none}
-
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border-radius:10px;font-weight:bold;font-size:13.5px;border:none;cursor:pointer;color:#fff}
-.btn-grad{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316)}
-.btn-dark{background:#181e30;border:1px solid #303954}
-.btn-danger{background:#2a1419;border:1px solid #5c232f;color:#fca5a5}
-.btn-sm{padding:7px 11px;font-size:11.5px;border-radius:8px}
-
-.notice{display:none;background:rgba(74,222,128,0.14);border:1px solid rgba(74,222,128,0.45);color:#4ade80;padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:bold;margin-bottom:12px}
-
-.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
-.stat-card{background:#151a29;border:1px solid #252c42;border-radius:12px;padding:12px}
-.stat-card small{color:#8e94a8;font-size:11px;display:block}
-.stat-card b{font-size:20px;color:#fff;display:block;margin-top:3px}
-
-.hero-preview{background:linear-gradient(180deg,rgba(59,130,246,0.18),rgba(17,21,33,0.96));border:1px solid #2b334d;border-radius:12px;padding:14px;margin-bottom:12px}
-.hero-preview small{color:#f97316;font-size:10px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;display:block;margin-bottom:4px}
-.hero-preview b{font-size:18px;display:block}
-.hero-preview span{color:#b4b8c8;font-size:12px;display:block;margin-top:4px}
-
-.movie-row{display:flex;gap:10px;align-items:center;background:#151a29;border:1px solid #252c42;border-radius:12px;padding:10px;margin-bottom:9px}
-.badge{display:inline-block;font-size:10px;font-weight:bold;padding:3px 7px;border-radius:6px;background:#1e263d;color:#60a5fa;margin-top:4px;margin-right:4px}
-.badge.rail{color:#f97316}
-
-.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.filter-bar select,.filter-bar input{flex:1;min-width:130px;margin:0;padding:9px 11px;font-size:13px}
-.evt-item{background:#151a29;border:1px solid #252c42;border-radius:11px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.evt-tag{display:inline-block;font-size:10px;font-weight:bold;padding:2px 7px;border-radius:5px;text-transform:uppercase;margin-bottom:4px}
-.evt-logins{background:rgba(59,130,246,0.18);color:#93c5fd}
-.evt-posts{background:rgba(168,85,247,0.2);color:#d8b4fe}
-.evt-watches{background:rgba(74,222,128,0.16);color:#86efac}
-.evt-downloads{background:rgba(249,115,22,0.2);color:#fdba74}
-.evt-meta{font-size:11px;color:#8e94a8;text-align:right;flex-shrink:0}
+.logo small{display:block;font-size:10px;letter-spacing:5px;color:#fff;margin-top:3px}
+.line{height:2px;background:linear-gradient(90deg,#3b82f6,#f97316);margin:8px 0 14px;border-radius:10px}
+.box{background:#111;border:1px solid #242838;border-radius:14px;padding:14px;margin-bottom:14px}
+h2{font-size:18px;margin-bottom:10px}
+.card-item{background:#161924;border:1px solid #282e42;border-radius:12px;padding:12px;margin-bottom:10px}
+.card-item b{font-size:15px;display:block}
+.card-item small{color:#9da0b0;font-size:12px;display:block;margin-top:3px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{padding:8px 12px;border-radius:9px;border:none;font-weight:bold;font-size:12.5px;cursor:pointer;color:#fff}
+.btn-approve{background:#16a34a}
+.btn-reject{background:#dc2626}
+.btn-hero{background:#2563eb}
+.btn-del{background:#374151;color:#fca5a5}
+.btn-pub{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);width:100%;padding:12px;font-size:14px}
+input.field,select.field{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #333;background:#161924;color:#fff;margin:5px 0 10px;font-size:14px;outline:none}
+label{display:block;font-size:12px;color:#aaa;font-weight:bold;margin-top:6px}
+video{width:100%;max-height:210px;border-radius:10px;background:#000;margin-top:8px}
+a.link{color:#f97316;font-size:13px;font-weight:bold;display:inline-block;margin-bottom:12px}
+.notice{display:none;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:bold;margin-bottom:12px;background:rgba(74,222,128,0.14);border:1px solid rgba(74,222,128,0.4);color:#4ade80}
 </style>
 </head>
 <body>
-
-  <div class="topbar">
-    <a href="index.html" class="back-btn">&larr; GMH App</a>
-    <div class="logo"><b>GMH</b><small>ADMIN PANEL</small></div>
-    <button type="button" class="btn btn-grad btn-sm" onclick="publishAllToGMH()">Sync Live</button>
-  </div>
+  <div class="logo"><b>GMH</b><small>ADMIN • HOLMES</small></div>
   <div class="line"></div>
+  <a class="link" href="index.html">Back to App</a>
+  <div id="admin-notice" class="notice"></div>
 
-  <div id="admin-notice" class="notice">Saved.</div>
-
-  <!-- 4 SCREENS BAR -->
-  <nav class="screens-nav" aria-label="Admin Screens">
-    <button type="button" id="tab-catalog" class="scr-tab on" onclick="switchScreen('catalog', this)">Catalog</button>
-    <button type="button" id="tab-hero" class="scr-tab" onclick="switchScreen('hero', this)">Hero</button>
-    <button type="button" id="tab-movies" class="scr-tab" onclick="switchScreen('movies', this)">Movies</button>
-    <button type="button" id="tab-tracker" class="scr-tab" onclick="switchScreen('tracker', this)">Tracker</button>
-  </nav>
-
-  <!-- SCREEN 1: CATALOG -->
-  <div id="screen-catalog" class="screen on">
-    <div class="box">
-      <h3>Catalog Overview</h3>
-      <span class="sub-hint">Quick snapshot of live titles, rails, and user activity.</span>
-      <div class="stats-grid">
-        <div class="stat-card"><small>Total Titles</small><b id="stat-movies">0</b></div>
-        <div class="stat-card"><small>Tracked Events</small><b id="stat-events">0</b></div>
-        <div class="stat-card"><small>Kenyan Rail</small><b id="stat-kenyan">0</b></div>
-        <div class="stat-card"><small>Trending Rail</small><b id="stat-trending">0</b></div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-grad" onclick="switchScreen('movies', document.getElementById('tab-movies'))">+ Add Movie</button>
-        <button type="button" class="btn btn-dark" onclick="switchScreen('hero', document.getElementById('tab-hero'))">Edit Hero</button>
-      </div>
-    </div>
+  <!-- PENDING REVIEW QUEUE -->
+  <div class="box">
+    <h2>Pending Creator Submissions</h2>
+    <div id="pending-list"><small style="color:#888;">Checking gmh_pending...</small></div>
   </div>
 
-  <!-- SCREEN 2: HERO -->
-  <div id="screen-hero" class="screen">
-    <div class="box">
-      <h3>Hero Banner</h3>
-      <span class="sub-hint">Update the main spotlight banner at the top of GMH Home.</span>
-      <div class="hero-preview">
-        <small>Active Spotlight</small>
-        <b id="hero-prev-title">Nandi Hills Hustle</b>
-        <span id="hero-prev-meta">Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya</span>
-      </div>
-      <label>Hero Title</label>
-      <input id="adm-hero-title" class="field" placeholder="Nandi Hills Hustle" oninput="syncHeroPreview()">
-      <label>Hero Metadata</label>
-      <input id="adm-hero-meta" class="field" placeholder="Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya" oninput="syncHeroPreview()">
-      <button type="button" class="btn btn-grad" onclick="saveHeroSettings()">Save Hero Banner</button>
-    </div>
+  <!-- DIRECT ADMIN PUBLISH -->
+  <div class="box">
+    <h2>Publish Movie Directly (Holmes)</h2>
+    <label>Movie Title</label>
+    <input id="a-title" class="field" placeholder="Movie title">
+    <label>Meta (Genre • Year)</label>
+    <input id="a-meta" class="field" placeholder="Crime • Drama • 2026">
+    <label>Spoken Language</label>
+    <input id="a-lang" class="field" value="English / Swahili">
+    <label>Rail</label>
+    <select id="a-rail" class="field">
+      <option value="kenyan">Kenyan Movies</option>
+      <option value="trending">Trending Now in Kenya</option>
+    </select>
+    <label>Direct MP4 / Cloudinary URL</label>
+    <input id="a-video" class="field" type="url" placeholder="https://res.cloudinary.com/.../video.mp4">
+    <label>Or Pick Video File (Uploads to fquf1khz / gmh_unsigned)</label>
+    <input id="a-file" class="field" type="file" accept="video/*">
+    <button type="button" id="a-pub-btn" class="btn btn-pub" onclick="adminPublishMovie()">Publish Live</button>
   </div>
 
-  <!-- SCREEN 3: MOVIES -->
-  <div id="screen-movies" class="screen">
-    <div class="box">
-      <h3>Add Movie to Catalog</h3>
-      <span class="sub-hint">Publish directly to Kenyan Movies or Trending Now in Kenya.</span>
-      <label>Movie Title</label>
-      <input id="adm-m-title" class="field" placeholder="E.g., Rift Valley Run">
-      <label>Genre &amp; Year</label>
-      <input id="adm-m-meta" class="field" placeholder="Action &bull; 2026">
-      <label>Spoken Language</label>
-      <input id="adm-m-lang" class="field" value="English / Swahili">
-      <label>Home Rail</label>
-      <select id="adm-m-rail" class="field">
-        <option value="kenyan">Kenyan Movies</option>
-        <option value="trending">Trending Now in Kenya</option>
-      </select>
-      <label>Poster Color</label>
-      <select id="adm-m-color" class="field">
-        <option value="c1">Deep Blue</option>
-        <option value="c2">Forest Green</option>
-        <option value="c3">Rust Brown</option>
-        <option value="c4">Violet</option>
-        <option value="c5">Berry</option>
-        <option value="c6">Amber</option>
-        <option value="c7">Teal</option>
-        <option value="c8">Burnt Orange</option>
-      </select>
-      <button type="button" class="btn btn-grad" onclick="addAdminMovie()">Add &amp; Publish Movie</button>
-    </div>
-
-    <div class="box">
-      <h3>Current Catalog</h3>
-      <span class="sub-hint">Promote any movie to Hero or remove it from the catalog.</span>
-      <div id="adm-movie-list"></div>
-    </div>
-  </div>
-
-  <!-- SCREEN 4: TRACKER -->
-  <div id="screen-tracker" class="screen">
-    <div class="box">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-        <h3>User Activity Tracker</h3>
-        <button type="button" class="btn btn-danger btn-sm" onclick="clearActivityLog()">Clear Log</button>
-      </div>
-      <span class="sub-hint">Filter logins, movie posts, watch sessions, and downloads by viewer or event type.</span>
-
-      <div class="filter-bar">
-        <select id="trk-type" class="field" onchange="renderTrackerList()">
-          <option value="all">All Events</option>
-          <option value="logins">Logins &amp; Sessions</option>
-          <option value="posts">Movie Posts</option>
-          <option value="watches">Watch Sessions</option>
-          <option value="downloads">Downloads</option>
-        </select>
-        <select id="trk-user" class="field" onchange="renderTrackerList()">
-          <option value="all">All Viewers</option>
-        </select>
-      </div>
-      <input id="trk-search" class="field" placeholder="Search title, viewer, or device..." oninput="renderTrackerList()">
-
-      <div id="trk-list" style="margin-top:8px;"></div>
-    </div>
+  <!-- LIVE CATALOG -->
+  <div class="box">
+    <h2>Live Catalog (<span id="live-hero-label">No Hero Set</span>)</h2>
+    <div id="live-list"></div>
   </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -193,305 +81,197 @@ const FIREBASE_CONFIG = {
   appId: "1:774198981307:web:7d1c8e9b7267c38fc6ef9e"
 };
 
-const DB_PATH = "gmh_live_stream_state";
-const ACTIVITY_DB_PATH = "gmh_user_activity_v1";
-
-const DEFAULT_MOVIES = [
-  { id: "m1", title: "Nandi Hills Hustle", meta: "Crime &bull; Drama &bull; 2024", language: "English / Swahili", rail: "kenyan", color: "c1" },
-  { id: "m2", title: "Nairobi Nights", meta: "Crime &bull; Thriller &bull; 2024", language: "Swahili / Sheng", rail: "kenyan", color: "c1" },
-  { id: "m3", title: "Safari Dreams", meta: "Adventure &bull; 2023", language: "English", rail: "kenyan", color: "c7" },
-  { id: "m4", title: "Maasai Warrior", meta: "Action &bull; 2023", language: "Maa / Swahili", rail: "trending", color: "c5" },
-  { id: "m5", title: "Shamba Secrets", meta: "Mystery &bull; 2024", language: "Swahili", rail: "trending", color: "c2" }
-];
-
-let dbInstance = null;
-let stateData = {
-  heroMovieId: "m1",
-  heroTitle: "Nandi Hills Hustle",
-  heroMeta: "Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya",
-  movies: DEFAULT_MOVIES.slice()
+const CLOUDINARY_CONFIG = {
+  cloudName: "fquf1khz",
+  preset: "gmh_unsigned"
 };
 
-let activityData = { logins: [], posts: [], watches: [], downloads: [] };
+const STATE_PATH = "gmh_live_stream_state";
+const PENDING_PATH = "gmh_pending";
+const STATS_PATH = "gmh_cloudinary_stats";
 
-function showNotice(msg) {
+let db = null;
+let liveState = { heroTitle: "Nandi Hills Hustle", heroMeta: "Crime • Drama • 2024 • 1h 52m • Kenya", movies: [] };
+let pendingItems = {};
+
+function showAdminNotice(text) {
   const el = document.getElementById("admin-notice");
   if (!el) return;
-  el.textContent = msg;
+  el.textContent = text;
   el.style.display = "block";
-  clearTimeout(window.__admTimer);
-  window.__admTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+  clearTimeout(window.__gmhAdminNotice);
+  window.__gmhAdminNotice = setTimeout(() => { el.style.display = "none"; }, 3000);
 }
 
-function switchScreen(screenName, btnEl) {
-  document.querySelectorAll(".scr-tab").forEach(t => t.classList.remove("on"));
-  if (btnEl) btnEl.classList.add("on");
-  document.querySelectorAll(".screen").forEach(s => s.classList.remove("on"));
-  const target = document.getElementById("screen-" + screenName);
-  if (target) target.classList.add("on");
-  if (screenName === "tracker") renderTrackerList();
-  if (screenName === "hero") syncHeroPreview();
-}
+(function initAdmin() {
+  if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+  db = firebase.database();
 
-function syncHeroPreview() {
-  const tInp = document.getElementById("adm-hero-title");
-  const mInp = document.getElementById("adm-hero-meta");
-  const prevT = document.getElementById("hero-prev-title");
-  const prevM = document.getElementById("hero-prev-meta");
-  if (prevT) prevT.textContent = (tInp && tInp.value.trim()) || stateData.heroTitle || "Nandi Hills Hustle";
-  if (prevM) prevM.textContent = (mInp && mInp.value.trim()) || stateData.heroMeta || "Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya";
-}
-
-function normalizeMovies(raw) {
-  if (Array.isArray(raw)) return raw.filter(Boolean);
-  if (raw && typeof raw === "object") return Object.values(raw).filter(Boolean);
-  return DEFAULT_MOVIES.slice();
-}
-
-function persistState(msg) {
-  try { localStorage.setItem(DB_PATH, JSON.stringify(stateData)); } catch (e) {}
-  if (dbInstance) {
-    dbInstance.ref(DB_PATH).set(stateData).catch(() => {});
-  }
-  renderAdminUI();
-  if (msg) showNotice(msg);
-}
-
-function saveHeroSettings() {
-  const t = document.getElementById("adm-hero-title")?.value.trim();
-  const m = document.getElementById("adm-hero-meta")?.value.trim();
-  if (t) stateData.heroTitle = t;
-  if (m) stateData.heroMeta = m;
-  persistState("Hero banner updated and synced.");
-}
-
-function setHeroFromMovie(id) {
-  const found = stateData.movies.find(m => m.id === id);
-  if (!found) return;
-  stateData.heroMovieId = found.id;
-  stateData.heroTitle = found.title;
-  stateData.heroMeta = (found.meta || "Drama &bull; 2025") + " &bull; Kenya";
-  persistState('"' + found.title + '" set as Hero banner.');
-}
-
-function addAdminMovie() {
-  const titleEl = document.getElementById("adm-m-title");
-  const metaEl = document.getElementById("adm-m-meta");
-  const langEl = document.getElementById("adm-m-lang");
-  const railEl = document.getElementById("adm-m-rail");
-  const colorEl = document.getElementById("adm-m-color");
-
-  const title = titleEl?.value.trim() || "";
-  if (!title) {
-    showNotice("Please enter a movie title.");
-    titleEl?.focus();
-    return;
-  }
-
-  const newMovie = {
-    id: "adm_" + Date.now(),
-    title,
-    meta: metaEl?.value.trim() || "Drama &bull; 2026",
-    language: langEl?.value.trim() || "English / Swahili",
-    rail: railEl?.value || "kenyan",
-    color: colorEl?.value || "c1",
-    postedBy: "Admin"
-  };
-
-  stateData.movies = [newMovie].concat(stateData.movies);
-  if (titleEl) titleEl.value = "";
-  if (metaEl) metaEl.value = "";
-  persistState('Published "' + title + '" to GMH.');
-}
-
-function removeAdminMovie(id) {
-  stateData.movies = stateData.movies.filter(m => m.id !== id);
-  persistState("Removed movie from catalog.");
-}
-
-function publishAllToGMH() {
-  const t = document.getElementById("adm-hero-title")?.value.trim();
-  const m = document.getElementById("adm-hero-meta")?.value.trim();
-  if (t) stateData.heroTitle = t;
-  if (m) stateData.heroMeta = m;
-  persistState("All catalog changes synced to GMH.");
-}
-
-function renderAdminUI() {
-  const heroTitleInp = document.getElementById("adm-hero-title");
-  const heroMetaInp = document.getElementById("adm-hero-meta");
-  if (heroTitleInp && document.activeElement !== heroTitleInp) heroTitleInp.value = stateData.heroTitle || "";
-  if (heroMetaInp && document.activeElement !== heroMetaInp) heroMetaInp.value = stateData.heroMeta || "";
-  syncHeroPreview();
-
-  const listEl = document.getElementById("adm-movie-list");
-  if (listEl) {
-    if (!stateData.movies.length) {
-      listEl.innerHTML = '<small style="color:#888">No movies in catalog yet.</small>';
-    } else {
-      listEl.innerHTML = stateData.movies.map(m => `
-        <div class="movie-row">
-          <div style="flex:1;min-width:0">
-            <b style="font-size:14px;">${m.title}</b><br>
-            <small style="color:#8e94a8;font-size:11.5px;">${m.meta || ""} &bull; ${m.language || "English / Swahili"}</small><br>
-            <span class="badge rail">${m.rail === "trending" ? "Trending" : "Kenyan Movies"}</span>
-            ${m.postedBy ? `<span class="badge">By ${m.postedBy}</span>` : ""}
-          </div>
-          <button type="button" class="btn btn-dark btn-sm" onclick="setHeroFromMovie('${m.id}')">Hero</button>
-          <button type="button" class="btn btn-danger btn-sm" onclick="removeAdminMovie('${m.id}')">Delete</button>
-        </div>
-      `).join("");
+  db.ref(STATE_PATH).on("value", snap => {
+    const val = snap.val();
+    if (val && typeof val === "object") {
+      liveState = {
+        heroTitle: val.heroTitle || "Nandi Hills Hustle",
+        heroMeta: val.heroMeta || "Crime • Drama • 2024 • 1h 52m • Kenya",
+        movies: Array.isArray(val.movies) ? val.movies : (val.movies ? Object.values(val.movies) : [])
+      };
     }
-  }
-
-  const totalEvents =
-    (activityData.logins?.length || 0) +
-    (activityData.posts?.length || 0) +
-    (activityData.watches?.length || 0) +
-    (activityData.downloads?.length || 0);
-
-  const kenyanCount = stateData.movies.filter(m => m.rail !== "trending").length;
-  const trendingCount = stateData.movies.filter(m => m.rail === "trending").length;
-
-  const statMovies = document.getElementById("stat-movies");
-  const statEvents = document.getElementById("stat-events");
-  const statKenyan = document.getElementById("stat-kenyan");
-  const statTrending = document.getElementById("stat-trending");
-  if (statMovies) statMovies.textContent = String(stateData.movies.length);
-  if (statEvents) statEvents.textContent = String(totalEvents);
-  if (statKenyan) statKenyan.textContent = String(kenyanCount);
-  if (statTrending) statTrending.textContent = String(trendingCount);
-}
-
-function getAllEvents() {
-  const categories = ["logins", "posts", "watches", "downloads"];
-  const all = [];
-  categories.forEach(cat => {
-    const arr = Array.isArray(activityData[cat]) ? activityData[cat] : [];
-    arr.forEach(ev => {
-      all.push(Object.assign({}, ev, { category: cat }));
-    });
-  });
-  return all.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-}
-
-function populateViewerFilter(allEvents) {
-  const sel = document.getElementById("trk-user");
-  if (!sel) return;
-  const current = sel.value || "all";
-  const names = Array.from(new Set(allEvents.map(e => e.userName).filter(Boolean)));
-  sel.innerHTML = '<option value="all">All Viewers</option>' +
-    names.map(n => `<option value="${n.replace(/"/g, "&quot;")}">${n}</option>`).join("");
-  if (Array.from(sel.options).some(o => o.value === current)) {
-    sel.value = current;
-  }
-}
-
-function renderTrackerList() {
-  const allEvents = getAllEvents();
-  populateViewerFilter(allEvents);
-
-  const typeFilter = document.getElementById("trk-type")?.value || "all";
-  const userFilter = document.getElementById("trk-user")?.value || "all";
-  const searchQ = (document.getElementById("trk-search")?.value || "").trim().toLowerCase();
-  const listEl = document.getElementById("trk-list");
-  if (!listEl) return;
-
-  const filtered = allEvents.filter(ev => {
-    const matchesType = typeFilter === "all" || ev.category === typeFilter;
-    const matchesUser = userFilter === "all" || ev.userName === userFilter;
-    const hay = ((ev.userName || "") + " " + (ev.detail || "") + " " + (ev.device || "")).toLowerCase();
-    const matchesSearch = !searchQ || hay.includes(searchQ);
-    return matchesType && matchesUser && matchesSearch;
+    renderLiveCatalog();
   });
 
-  if (!filtered.length) {
-    listEl.innerHTML = '<small style="color:#888;display:block;padding:8px 0;">No tracked activity matches your current filter.</small>';
+  db.ref(PENDING_PATH).on("value", snap => {
+    pendingItems = snap.val() || {};
+    renderPendingList();
+  });
+})();
+
+function renderPendingList() {
+  const el = document.getElementById("pending-list");
+  const list = Object.values(pendingItems).filter(x => x && (x.status === "PENDING" || !x.status));
+  if (!list.length) {
+    el.innerHTML = `<small style="color:#888;">No pending creator submissions right now.</small>`;
     return;
   }
-
-  const labelMap = {
-    logins: "Login / Session",
-    posts: "Movie Post",
-    watches: "Watch",
-    downloads: "Download"
-  };
-
-  listEl.innerHTML = filtered.slice(0, 60).map(ev => `
-    <div class="evt-item">
-      <div style="flex:1;min-width:0">
-        <span class="evt-tag evt-${ev.category}">${labelMap[ev.category] || ev.category}</span><br>
-        <b style="font-size:13px;">${ev.userName || "Viewer"}</b>
-        <span style="font-size:12.5px;color:#d1d5db;"> &mdash; ${ev.detail || ""}</span>
+  el.innerHTML = list.map(item => {
+    const src = item.video || item.videoUrl || "";
+    return `
+      <div class="card-item">
+        <b>${item.title}</b>
+        <small>From: ${item.creator || "Friend"} • ${item.meta || ""} • Rail: ${item.rail || "kenyan"}</small>
+        ${src ? `<video src="${src}" controls playsinline></video>` : `<small style="color:#fca5a5;">No video URL attached</small>`}
+        <div class="actions">
+          <button type="button" class="btn btn-approve" onclick="approvePending('${item.id}')">Approve &amp; Go Live</button>
+          <button type="button" class="btn btn-reject" onclick="rejectPending('${item.id}')">Reject</button>
+        </div>
       </div>
-      <div class="evt-meta">
-        <div>${ev.time || ""}</div>
-        <div>${ev.device || ""}</div>
+    `;
+  }).join("");
+}
+
+async function approvePending(id) {
+  const item = pendingItems[id];
+  if (!item) return;
+  const src = item.video || item.videoUrl || "";
+  const approvedMovie = {
+    id: "m_" + Date.now(),
+    title: item.title,
+    meta: item.meta || "Drama • 2026",
+    language: item.language || "English / Swahili",
+    rail: item.rail || "kenyan",
+    color: item.color || "c1",
+    video: src,
+    videoUrl: src,
+    creator: item.creator || "Friend",
+    fileType: item.fileType || "video/mp4"
+  };
+  const nextMovies = [approvedMovie].concat(liveState.movies || []);
+  await db.ref(STATE_PATH).set(Object.assign({}, liveState, { movies: nextMovies }));
+  await db.ref(`${PENDING_PATH}/${id}`).remove();
+  showAdminNotice(`Approved "${item.title}" — now live in GMH!`);
+}
+
+async function rejectPending(id) {
+  const item = pendingItems[id];
+  if (!item) return;
+  await db.ref(`${PENDING_PATH}/${id}`).remove();
+  showAdminNotice(`Rejected "${item.title}".`);
+}
+
+function uploadVideoFile(file) {
+  return new Promise((resolve, reject) => {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("upload_preset", CLOUDINARY_CONFIG.preset);
+    fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/video/upload`, {
+      method: "POST",
+      body: form
+    })
+      .then(r => r.ok ? r.json() : Promise.reject(new Error("Upload failed")))
+      .then(resolve)
+      .catch(reject);
+  });
+}
+
+async function adminPublishMovie() {
+  const title = document.getElementById("a-title").value.trim();
+  const meta = document.getElementById("a-meta").value.trim() || "Crime • Drama • 2026";
+  const language = document.getElementById("a-lang").value.trim() || "English / Swahili";
+  const rail = document.getElementById("a-rail").value;
+  let videoUrl = document.getElementById("a-video").value.trim();
+  const file = document.getElementById("a-file").files[0];
+  const btn = document.getElementById("a-pub-btn");
+
+  if (!title) return alert("Enter a movie title.");
+  if (!file && !videoUrl) return alert("Pick a video file or paste a video URL.");
+
+  btn.disabled = true;
+  btn.textContent = "Publishing...";
+  try {
+    if (file) {
+      const res = await uploadVideoFile(file);
+      videoUrl = res.secure_url;
+      await db.ref(`${STATS_PATH}/${CLOUDINARY_CONFIG.cloudName}/bytes`).transaction(cur => (cur || 0) + (file.size || 0));
+    }
+    const newMovie = {
+      id: "m_" + Date.now(),
+      title,
+      meta,
+      language,
+      rail,
+      color: rail === "trending" ? "c5" : "c1",
+      video: videoUrl,
+      videoUrl,
+      creator: "Holmes",
+      fileType: (file && file.type) || "video/mp4"
+    };
+    const nextMovies = [newMovie].concat(liveState.movies || []);
+    await db.ref(STATE_PATH).set(Object.assign({}, liveState, { movies: nextMovies }));
+    document.getElementById("a-title").value = "";
+    document.getElementById("a-meta").value = "";
+    document.getElementById("a-video").value = "";
+    document.getElementById("a-file").value = "";
+    showAdminNotice(`Published "${title}" live!`);
+  } catch (e) {
+    alert(e.message || "Publish error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Publish Live";
+  }
+}
+
+async function setHeroMovie(title, meta) {
+  await db.ref(STATE_PATH).set(Object.assign({}, liveState, {
+    heroTitle: title,
+    heroMeta: meta || liveState.heroMeta
+  }));
+  showAdminNotice(`Set "${title}" as Hero.`);
+}
+
+async function deleteMovie(idx) {
+  const nextMovies = (liveState.movies || []).filter((_, i) => i !== idx);
+  await db.ref(STATE_PATH).set(Object.assign({}, liveState, { movies: nextMovies }));
+  showAdminNotice("Deleted movie from live catalog.");
+}
+
+function renderLiveCatalog() {
+  document.getElementById("live-hero-label").textContent = "Hero: " + (liveState.heroTitle || "None");
+  const el = document.getElementById("live-list");
+  const movies = liveState.movies || [];
+  if (!movies.length) {
+    el.innerHTML = `<small style="color:#888;">No live movies yet.</small>`;
+    return;
+  }
+  el.innerHTML = movies.map((m, i) => `
+    <div class="card-item">
+      <b>${m.title}</b>
+      <small>${m.meta || ""} • ${m.language || "English / Swahili"} • Rail: ${m.rail || "kenyan"} • By: ${m.creator || "Admin"}</small>
+      <div class="actions">
+        <button type="button" class="btn btn-hero" onclick="setHeroMovie('${(m.title || "").replace(/'/g, "\\'")}','${(m.meta || "").replace(/'/g, "\\'")}')">Set Hero</button>
+        <button type="button" class="btn btn-del" onclick="deleteMovie(${i})">Delete</button>
       </div>
     </div>
   `).join("");
 }
-
-function clearActivityLog() {
-  activityData = { logins: [], posts: [], watches: [], downloads: [] };
-  try { localStorage.setItem(ACTIVITY_DB_PATH, JSON.stringify(activityData)); } catch (e) {}
-  if (dbInstance) {
-    dbInstance.ref(ACTIVITY_DB_PATH).set(activityData).catch(() => {});
-  }
-  renderAdminUI();
-  renderTrackerList();
-  showNotice("Activity log cleared.");
-}
-
-(function initAdmin() {
-  try {
-    const cachedState = JSON.parse(localStorage.getItem(DB_PATH));
-    if (cachedState && typeof cachedState === "object") {
-      stateData = Object.assign({}, stateData, cachedState, {
-        movies: normalizeMovies(cachedState.movies)
-      });
-    }
-    const cachedAct = JSON.parse(localStorage.getItem(ACTIVITY_DB_PATH));
-    if (cachedAct && typeof cachedAct === "object") {
-      activityData = Object.assign({}, activityData, cachedAct);
-    }
-  } catch (e) {}
-
-  renderAdminUI();
-  renderTrackerList();
-
-  if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith("YOUR_")) return;
-  try {
-    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-    dbInstance = firebase.database();
-
-    dbInstance.ref(DB_PATH).on("value", snap => {
-      const val = snap.val();
-      if (val && typeof val === "object") {
-        stateData = Object.assign({}, stateData, val, {
-          movies: normalizeMovies(val.movies)
-        });
-        try { localStorage.setItem(DB_PATH, JSON.stringify(stateData)); } catch (e) {}
-        renderAdminUI();
-      }
-    });
-
-    dbInstance.ref(ACTIVITY_DB_PATH).on("value", snap => {
-      const val = snap.val();
-      if (val && typeof val === "object") {
-        activityData = {
-          logins: Array.isArray(val.logins) ? val.logins : [],
-          posts: Array.isArray(val.posts) ? val.posts : [],
-          watches: Array.isArray(val.watches) ? val.watches : [],
-          downloads: Array.isArray(val.downloads) ? val.downloads : []
-        };
-        try { localStorage.setItem(ACTIVITY_DB_PATH, JSON.stringify(activityData)); } catch (e) {}
-        renderAdminUI();
-        renderTrackerList();
-      }
-    });
-  } catch (e) {}
-})();
 </script>
 </body>
 </html>
