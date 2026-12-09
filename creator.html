@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GMH Creator - Send for Review</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#000;color:#fff;padding:16px;padding-bottom:60px;max-width:560px;margin:0 auto}
+.logo{text-align:center;padding:6px 0 10px;font-size:34px;font-weight:900;line-height:1}
+.logo b{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo small{display:block;font-size:10px;letter-spacing:5px;color:#fff;margin-top:3px}
+.line{height:2px;background:linear-gradient(90deg,#3b82f6,#f97316);margin:8px 0 14px;border-radius:10px}
+.box{background:#111;border:1px solid #242838;border-radius:14px;padding:14px;margin-bottom:14px}
+h2{font-size:19px;margin-bottom:4px}
+.hint{display:block;color:#9da0b0;font-size:12px;margin-bottom:10px}
+label{display:block;font-size:12px;color:#aaa;font-weight:bold;margin-top:8px}
+input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #333;background:#161924;color:#fff;margin:5px 0 10px;font-size:14px;outline:none}
+.btn{width:100%;padding:13px 16px;border-radius:10px;border:none;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;font-weight:bold;font-size:15px;cursor:pointer;margin-top:6px}
+.btn:disabled{opacity:0.55;cursor:not-allowed}
+.prog-wrap{display:none;background:#181d2e;border-radius:999px;height:8px;overflow:hidden;margin-top:10px}
+.prog-bar{height:100%;width:0%;background:linear-gradient(90deg,#3b82f6,#f97316);transition:width 0.2s}
+.msg{display:none;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:bold;margin-bottom:12px}
+.msg.ok{display:block;background:rgba(74,222,128,0.14);border:1px solid rgba(74,222,128,0.4);color:#4ade80}
+.msg.err{display:block;background:rgba(248,113,113,0.14);border:1px solid rgba(248,113,113,0.4);color:#fca5a5}
+.back{display:inline-block;margin-top:10px;color:#f97316;font-size:13px;font-weight:bold}
+</style>
+</head>
+<body>
+  <div class="logo"><b>GMH</b><small>CREATOR STUDIO</small></div>
+  <div class="line"></div>
+
+  <div id="status-msg" class="msg"></div>
+
+  <div class="box">
+    <h2>Send Movie for Review</h2>
+    <small class="hint">Pick a video from your gallery. It uploads for review and waits for Holmes to approve.</small>
+
+    <label>Your Name (Creator)</label>
+    <input id="c-creator" class="field" placeholder="E.g., Brian">
+
+    <label>Movie Title</label>
+    <input id="c-title" class="field" placeholder="E.g., Kisumu Sunset">
+
+    <label>Genre &amp; Year</label>
+    <input id="c-meta" class="field" placeholder="Drama • 2026">
+
+    <label>Target Rail When Approved</label>
+    <select id="c-rail" class="field">
+      <option value="kenyan">Kenyan Movies</option>
+      <option value="trending">Trending Now in Kenya</option>
+    </select>
+
+    <label>Poster Color</label>
+    <select id="c-color" class="field">
+      <option value="c1">Deep Blue</option>
+      <option value="c2">Forest Green</option>
+      <option value="c3">Rust Brown</option>
+      <option value="c4">Violet</option>
+      <option value="c5">Berry</option>
+      <option value="c6">Amber</option>
+      <option value="c7">Teal</option>
+      <option value="c8">Burnt Orange</option>
+    </select>
+
+    <label>Pick Video from Gallery</label>
+    <input id="c-file" class="field" type="file" accept="video/*">
+    <small id="c-file-info" class="hint">No video selected yet.</small>
+
+    <button type="button" id="c-send-btn" class="btn" onclick="submitForReview()">Send for Review</button>
+    <div id="prog-wrap" class="prog-wrap"><div id="prog-bar" class="prog-bar"></div></div>
+    <a class="back" href="index.html">Back to GMH App</a>
+  </div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAPr5ltkRoJTmTgTyZD2koRqfvTeLViszU",
+  authDomain: "gmh-in-africa.firebaseapp.com",
+  databaseURL: "https://gmh-in-africa-default-rtdb.firebaseio.com",
+  projectId: "gmh-in-africa",
+  storageBucket: "gmh-in-africa.firebasestorage.app",
+  messagingSenderId: "774198981307",
+  appId: "1:774198981307:web:7d1c8e9b7267c38fc6ef9e"
+};
+
+const CLOUDINARY_CONFIG = {
+  cloudName: "fquf1khz",
+  preset: "gmh_unsigned"
+};
+
+const PENDING_PATH = "gmh_pending";
+const STATS_PATH = "gmh_cloudinary_stats";
+let db = null;
+
+(function initDb() {
+  if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+  db = firebase.database();
+})();
+
+document.getElementById("c-file").addEventListener("change", function() {
+  const f = this.files && this.files[0];
+  const info = document.getElementById("c-file-info");
+  if (!f) {
+    info.textContent = "No video selected yet.";
+    return;
+  }
+  const mb = (f.size / (1024 * 1024)).toFixed(1);
+  info.textContent = `Selected: ${f.name} (${mb} MB)`;
+});
+
+function showMsg(text, isErr) {
+  const el = document.getElementById("status-msg");
+  el.textContent = text;
+  el.className = "msg " + (isErr ? "err" : "ok");
+}
+
+function uploadToCloudinary(file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/video/upload`;
+    const form = new FormData();
+    form.append("file", file);
+    form.append("upload_preset", CLOUDINARY_CONFIG.preset);
+
+    xhr.upload.onprogress = function(ev) {
+      if (ev.lengthComputable && onProgress) {
+        onProgress(Math.round((ev.loaded / ev.total) * 100));
+      }
+    };
+    xhr.onload = function() {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          resolve(JSON.parse(xhr.responseText));
+        } catch (e) {
+          reject(new Error("Invalid Cloudinary response."));
+        }
+      } else {
+        reject(new Error("Cloudinary upload failed (" + xhr.status + ")."));
+      }
+    };
+    xhr.onerror = function() { reject(new Error("Network error during upload.")); };
+    xhr.open("POST", url);
+    xhr.send(form);
+  });
+}
+
+async function submitForReview() {
+  const creator = document.getElementById("c-creator").value.trim() || "Friend";
+  const title = document.getElementById("c-title").value.trim();
+  const meta = document.getElementById("c-meta").value.trim() || "Drama • 2026";
+  const rail = document.getElementById("c-rail").value;
+  const color = document.getElementById("c-color").value;
+  const file = document.getElementById("c-file").files[0];
+  const btn = document.getElementById("c-send-btn");
+  const progWrap = document.getElementById("prog-wrap");
+  const progBar = document.getElementById("prog-bar");
+
+  if (!title) return showMsg("Please enter a movie title.", true);
+  if (!file) return showMsg("Please pick a video from your gallery.", true);
+
+  btn.disabled = true;
+  btn.textContent = "Uploading...";
+  progWrap.style.display = "block";
+  progBar.style.width = "0%";
+
+  try {
+    const cloudRes = await uploadToCloudinary(file, pct => {
+      progBar.style.width = pct + "%";
+    });
+
+    const id = "rev_" + Date.now();
+    const item = {
+      id,
+      title,
+      meta,
+      rail,
+      color,
+      creator,
+      status: "PENDING",
+      video: cloudRes.secure_url,
+      videoUrl: cloudRes.secure_url,
+      publicId: cloudRes.public_id || "",
+      videoCloud: CLOUDINARY_CONFIG.cloudName,
+      videoBytes: file.size || 0,
+      fileType: file.type || "video/mp4",
+      submittedAt: Date.now()
+    };
+
+    await db.ref(`${PENDING_PATH}/${id}`).set(item);
+    await db.ref(`${STATS_PATH}/${CLOUDINARY_CONFIG.cloudName}/bytes`).transaction(cur => (cur || 0) + (file.size || 0));
+
+    document.getElementById("c-title").value = "";
+    document.getElementById("c-meta").value = "";
+    document.getElementById("c-file").value = "";
+    document.getElementById("c-file-info").textContent = "No video selected yet.";
+    showMsg(`Sent "${title}" for review!`, false);
+  } catch (err) {
+    showMsg(err.message || "Could not upload video.", true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Send for Review";
+  }
+}
+</script>
+</body>
+</html>
