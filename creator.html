@@ -16,7 +16,7 @@ h2{font-size:19px;margin-bottom:4px}
 label{display:block;font-size:12px;color:#aaa;font-weight:bold;margin-top:8px}
 input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #333;background:#161924;color:#fff;margin:5px 0 10px;font-size:14px;outline:none}
 .card-pick-box{background:#151823;border:1px dashed #3b425c;border-radius:12px;padding:11px;margin:5px 0 10px}
-.pick-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:9px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;font-size:12px;font-weight:bold;border:none;cursor:pointer;margin-bottom:8px}
+.pick-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:9px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;font-size:12px;font-weight:bold;border:none;cursor:pointer}
 .card-preview{width:96px;height:122px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid #333;display:none}
 .btn{width:100%;padding:13px 16px;border-radius:10px;border:none;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;font-weight:bold;font-size:15px;cursor:pointer;margin-top:6px}
 .btn:disabled{opacity:0.55;cursor:not-allowed}
@@ -56,8 +56,8 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
     <label>Movie Card Image (From Gallery)</label>
     <div class="card-pick-box">
       <button type="button" id="c-card-btn" class="pick-btn" onclick="pickCardImage()">Gallery: Pick Movie Card Image</button>
-      <input id="c-card-file" type="file" accept="image/*" style="display:block;width:100%;color:#ccc;font-size:12px;">
-      <small id="c-card-info" class="hint" style="margin:6px 0 0;">No card image picked yet (poster color fallback).</small>
+      <input id="c-card-file" type="file" accept="image/*" style="display:none;">
+      <small id="c-card-info" class="hint" style="margin:8px 0 0;">No card image picked yet (poster color fallback).</small>
       <img id="c-card-preview" class="card-preview" alt="Movie card preview">
     </div>
 
@@ -116,11 +116,7 @@ let selectedCardPreviewUrl = "";
 function pickCardImage() {
   const input = document.getElementById("c-card-file");
   if (!input) return;
-  try {
-    input.click();
-  } catch (e) {
-    input.focus();
-  }
+  input.click();
 }
 
 document.getElementById("c-card-file").addEventListener("change", function() {
@@ -159,62 +155,14 @@ function showMsg(text, isErr) {
   el.className = "msg " + (isErr ? "err" : "ok");
 }
 
-function compressCardImage(file, maxSide, quality) {
-  return new Promise(resolve => {
-    if (!file) return resolve("");
-    let done = false;
-    const finish = val => {
-      if (!done) {
-        done = true;
-        resolve(val || "");
-      }
-    };
-    const guard = setTimeout(() => finish(""), 4000);
-
-    try {
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const raw = ev.target && ev.target.result ? String(ev.target.result) : "";
-        if (!raw) {
-          clearTimeout(guard);
-          return finish("");
-        }
-        const img = new Image();
-        img.onload = () => {
-          try {
-            const w = img.width || 320;
-            const h = img.height || 420;
-            const scale = Math.min(1, (maxSide || 320) / Math.max(w, h));
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.max(1, Math.round(w * scale));
-            canvas.height = Math.max(1, Math.round(h * scale));
-            const ctx = canvas.getContext("2d");
-            if (ctx) {
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-              const out = canvas.toDataURL("image/jpeg", quality || 0.55);
-              clearTimeout(guard);
-              return finish(out.length < 300000 ? out : canvas.toDataURL("image/jpeg", 0.35));
-            }
-          } catch (e) {}
-          clearTimeout(guard);
-          finish("");
-        };
-        img.onerror = () => {
-          clearTimeout(guard);
-          finish("");
-        };
-        img.src = raw;
-      };
-      reader.onerror = () => {
-        clearTimeout(guard);
-        finish("");
-      };
-      reader.readAsDataURL(file);
-    } catch (e) {
-      clearTimeout(guard);
-      finish("");
+function parseCloudinaryError(xhr, fallbackText) {
+  try {
+    const body = JSON.parse(xhr.responseText || "{}");
+    if (body && body.error && body.error.message) {
+      return body.error.message;
     }
-  });
+  } catch (e) {}
+  return fallbackText;
 }
 
 function uploadImageToCloudinary(file) {
@@ -235,7 +183,7 @@ function uploadImageToCloudinary(file) {
           reject(new Error("Invalid Cloudinary image response."));
         }
       } else {
-        reject(new Error("Cloudinary image upload failed (" + xhr.status + ")."));
+        reject(new Error(parseCloudinaryError(xhr, "Cloudinary image upload failed (" + xhr.status + ").")));
       }
     };
     xhr.onerror = function() { reject(new Error("Network error during image upload.")); };
@@ -265,7 +213,7 @@ function uploadToCloudinary(file, onProgress) {
           reject(new Error("Invalid Cloudinary response."));
         }
       } else {
-        reject(new Error("Cloudinary upload failed (" + xhr.status + ")."));
+        reject(new Error(parseCloudinaryError(xhr, "Cloudinary upload failed (" + xhr.status + ").")));
       }
     };
     xhr.onerror = function() { reject(new Error("Network error during upload.")); };
@@ -306,7 +254,9 @@ async function submitForReview() {
         cardImageUrl = cardRes.secure_url || "";
         cardPublicId = cardRes.public_id || "";
       } catch (imgErr) {
-        cardImageUrl = await compressCardImage(cardFile, 280, 0.45);
+        const errMsg = imgErr && imgErr.message ? imgErr.message : "Image upload failed";
+        alert("Image upload failed: " + errMsg);
+        throw new Error("Image upload failed: " + errMsg);
       }
     }
 
