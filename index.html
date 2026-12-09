@@ -36,9 +36,9 @@ h3{font-size:18px}
 .pill{display:inline-block;padding:7px 13px;border-radius:15px;background:#1a1a1a;color:#ccc;font-size:12px;margin:4px 4px 0 0;cursor:pointer}
 .sub{font-size:16px;font-weight:bold;margin:16px 0 8px}
 .item{display:flex;gap:12px;align-items:center;background:#111;padding:10px;border-radius:12px;margin-bottom:10px}
-.poster{width:55px;height:65px;border-radius:8px;display:flex;align-items:flex-end;padding:5px;font-size:9px;font-weight:900;text-align:center;flex-shrink:0;overflow:hidden;position:relative}
+.poster{width:55px;height:65px;border-radius:8px;display:flex;align-items:flex-end;padding:5px;font-size:9px;font-weight:900;text-align:center;flex-shrink:0;overflow:hidden;position:relative;color:#fff}
 .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:8px}
-.poster span{position:relative;z-index:1;text-shadow:0 1px 4px rgba(0,0,0,0.9)}
+.poster span{position:relative;z-index:1;text-shadow:0 1px 4px rgba(0,0,0,0.95);width:100%}
 .item b{font-size:15px}.item small{color:#888;font-size:12px}
 .playbtn{margin-left:auto;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#a855f7,#f97316);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;flex-shrink:0;border:none;cursor:pointer}
 .rembtn{padding:7px 10px;border-radius:8px;background:#1b1e2b;border:1px solid #343a52;color:#fca5a5;font-size:11px;font-weight:bold;flex-shrink:0;cursor:pointer}
@@ -63,9 +63,9 @@ h3{font-size:18px}
 .trending-ticker-viewport{overflow:hidden;border-radius:12px;touch-action:pan-y}
 .trending-ticker-track{display:flex;transition:transform 0.45s ease;will-change:transform}
 .trending-slide{min-width:100%;display:flex;gap:12px;align-items:center;background:#161b2c;border:1px solid #262e47;border-radius:12px;padding:10px;cursor:pointer}
-.trending-slide-poster{width:58px;height:74px;border-radius:9px;display:flex;align-items:flex-end;padding:5px;font-size:9px;font-weight:900;text-align:center;flex-shrink:0;overflow:hidden;position:relative}
+.trending-slide-poster{width:58px;height:74px;border-radius:9px;display:flex;align-items:flex-end;padding:5px;font-size:9px;font-weight:900;text-align:center;flex-shrink:0;overflow:hidden;position:relative;color:#fff}
 .trending-slide-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:9px}
-.trending-slide-poster span{position:relative;z-index:1;text-shadow:0 1px 4px rgba(0,0,0,0.9)}
+.trending-slide-poster span{position:relative;z-index:1;text-shadow:0 1px 4px rgba(0,0,0,0.95);width:100%}
 .trending-slide-body{flex:1;min-width:0}
 .trending-slide-title{font-size:15px;font-weight:900;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trending-slide-meta{font-size:12px;color:#9da0b0;display:block;margin-top:2px}
@@ -77,25 +77,44 @@ h3{font-size:18px}
 /* UPDATED VIDEO PLAY SCREEN + CUSTOM GMH CONTROLS + MOVIE CARD */
 .player-modal{display:none;position:fixed;inset:0;background:radial-gradient(circle at top,rgba(59,130,246,0.22),rgba(168,85,247,0.08) 38%,rgba(0,0,0,0.96) 75%);z-index:10000;padding:16px;flex-direction:column;justify-content:center;overflow-y:auto}
 .player-modal.open{display:flex}
+.player-modal.pseudo-full{padding:0;background:#000;justify-content:stretch}
+.player-modal.pseudo-full .player-box{border:none;border-radius:0;padding:0;height:100vh;width:100vw;display:flex;flex-direction:column;background:#000}
+.player-modal.pseudo-full .player-head,
+.player-modal.pseudo-full .player-line,
+.player-modal.pseudo-full .movie-detail-card,
+.player-modal.pseudo-full .player-footer{display:none}
+.player-modal.pseudo-full .player-stage{flex:1;border:none;border-radius:0;display:flex;flex-direction:column}
+.player-modal.pseudo-full .player-stage video{flex:1;max-height:none;height:100%;width:100%;object-fit:contain}
+
 .player-box{background:#0d0f16;border:1px solid #2c3248;border-radius:18px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,0.85)}
 .player-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .player-kicker{font-size:10px;font-weight:900;letter-spacing:3px;text-transform:uppercase;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block;margin-bottom:2px}
 .player-line{height:2px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);border-radius:10px;margin-bottom:12px}
 .player-close{display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border-radius:10px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;font-weight:bold;font-size:12.5px;border:none;cursor:pointer}
+
 .player-stage{position:relative;border-radius:12px;overflow:hidden;background:#05060b;border:1px solid #23283b}
-.player-modal video{width:100%;max-height:42vh;display:block;background:#05060b}
+.player-stage:fullscreen,
+.player-stage:-webkit-full-screen{width:100vw;height:100vh;max-width:none;max-height:none;border:none;border-radius:0;background:#000;display:flex;flex-direction:column}
+.player-stage:fullscreen video,
+.player-stage:-webkit-full-screen video{flex:1;width:100%;height:100%;max-height:none;object-fit:contain}
+
+.player-modal video{width:100%;max-height:42vh;display:block;background:#05060b;transition:filter 0.15s ease}
 .gmh-controls{background:#111420;border-top:1px solid #222738;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .gmh-seek-row{display:flex;align-items:center;gap:8px;font-size:11px;color:#b4b8c8}
 .gmh-seek{flex:1;accent-color:#f97316;height:5px;cursor:pointer}
+.gmh-sliders-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#151928;border:1px solid #252c42;border-radius:10px;padding:8px 10px}
+.gmh-slider-ctrl{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#cbd5e1;font-weight:bold}
+.gmh-slider-head{display:flex;justify-content:space-between;align-items:center}
+.gmh-slider-ctrl input[type="range"]{width:100%;accent-color:#3b82f6;height:5px;cursor:pointer}
 .gmh-btn-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .gmh-btn-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .gmh-ctl-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:7px 10px;border-radius:9px;background:#181d2e;border:1px solid #2e354e;color:#fff;font-size:11.5px;font-weight:bold;cursor:pointer}
 .gmh-ctl-btn.primary{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);border:none;padding:8px 13px}
 
 .movie-detail-card{margin-top:12px;background:#111420;border:1px solid #252b40;border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center}
-.movie-detail-poster{width:62px;height:78px;border-radius:10px;display:flex;align-items:flex-end;padding:6px;font-size:10px;font-weight:900;text-align:center;flex-shrink:0;overflow:hidden;position:relative}
+.movie-detail-poster{width:62px;height:78px;border-radius:10px;display:flex;align-items:flex-end;padding:6px;font-size:10px;font-weight:900;text-align:center;flex-shrink:0;overflow:hidden;position:relative;color:#fff}
 .movie-detail-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:10px}
-.movie-detail-poster span{position:relative;z-index:1;text-shadow:0 1px 4px rgba(0,0,0,0.9)}
+.movie-detail-poster span{position:relative;z-index:1;text-shadow:0 1px 4px rgba(0,0,0,0.95);width:100%}
 .movie-detail-body{flex:1;min-width:0}
 .movie-detail-title{font-size:15px;font-weight:900;display:block}
 .movie-detail-meta{font-size:12px;color:#9da0b0;display:block;margin-top:2px}
@@ -110,14 +129,15 @@ h3{font-size:18px}
 
 .title{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px}
 .title h3{font-size:18px}.title a{color:#f97316;text-decoration:none;font-size:13px;display:inline-flex;align-items:center;gap:3px}
-.row{display:flex;gap:11px;overflow-x:auto}
-.card{min-width:115px;cursor:pointer}
-.card .poster{width:115px;height:150px;font-size:12px}
+.row{display:flex;gap:11px;overflow-x:auto;min-height:190px}
+.card{min-width:118px;max-width:118px;cursor:pointer;flex-shrink:0}
+.card .poster{width:118px;height:152px;font-size:12px}
 .card .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:8px}
-.card .poster span{position:relative;z-index:1;text-shadow:0 1px 4px rgba(0,0,0,0.9)}
-.card p{font-size:12px;margin-top:6px}.card small{color:#888;font-size:11px;display:block}
-.card .card-lang{color:#60a5fa;font-size:10px;font-weight:bold;margin-top:2px}
-.card .card-prog{color:#f97316;font-size:10px;font-weight:bold;margin-top:2px}
+.card .poster span{position:relative;z-index:1;text-shadow:0 1px 4px rgba(0,0,0,0.95);width:100%}
+.card p{font-size:12.5px;font-weight:bold;margin-top:6px;color:#fff;line-height:1.25;word-break:break-word}
+.card small{color:#9da0b0;font-size:11px;display:block;margin-top:2px}
+.card .card-lang{color:#60a5fa;font-size:10px;font-weight:bold;margin-top:2px;display:block}
+.card .card-prog{color:#f97316;font-size:10px;font-weight:bold;margin-top:2px;display:block}
 
 .c1{background:#1e3a8a}.c2{background:#14532d}.c3{background:#7c2d12}.c4{background:#4c1d95}.c5{background:#831843}.c6{background:#713f12}.c7{background:#0f766e}.c8{background:#9a3412}
 .ciao-title{text-align:center;font-size:36px;font-weight:900;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
@@ -164,7 +184,7 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
         <button type="button" class="player-close" onclick="closePlayer()">Close</button>
       </div>
       <div class="player-line"></div>
-      <div class="player-stage">
+      <div id="player-stage" class="player-stage">
         <video id="player-video" autoplay playsinline></video>
         <div class="gmh-controls">
           <div class="gmh-seek-row">
@@ -172,6 +192,25 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
             <input id="gmh-seek" class="gmh-seek" type="range" min="0" max="100" value="0" step="0.1" oninput="seekVideo(this.value)">
             <span id="gmh-time-dur">0:00</span>
           </div>
+
+          <!-- SOUND & LIGHT CONTROLS -->
+          <div class="gmh-sliders-row">
+            <div class="gmh-slider-ctrl">
+              <div class="gmh-slider-head">
+                <span>Sound</span>
+                <span id="gmh-sound-val">100%</span>
+              </div>
+              <input id="gmh-sound-slider" type="range" min="0" max="100" value="100" step="1" oninput="setSoundLevel(this.value)">
+            </div>
+            <div class="gmh-slider-ctrl">
+              <div class="gmh-slider-head">
+                <span>Light</span>
+                <span id="gmh-light-val">100%</span>
+              </div>
+              <input id="gmh-light-slider" type="range" min="30" max="130" value="100" step="5" oninput="setLightLevel(this.value)">
+            </div>
+          </div>
+
           <div class="gmh-btn-row">
             <div class="gmh-btn-group">
               <button type="button" id="gmh-play-btn" class="gmh-ctl-btn primary" onclick="togglePlayPause()">Pause</button>
@@ -181,7 +220,7 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
             <div class="gmh-btn-group">
               <button type="button" id="gmh-speed-btn" class="gmh-ctl-btn" onclick="cyclePlaybackSpeed()">1x</button>
               <button type="button" id="gmh-mute-btn" class="gmh-ctl-btn" onclick="toggleMute()">Mute</button>
-              <button type="button" class="gmh-ctl-btn" onclick="toggleFullscreen()">Full</button>
+              <button type="button" id="gmh-full-btn" class="gmh-ctl-btn" onclick="toggleFullscreen()">100% Full</button>
             </div>
           </div>
         </div>
@@ -562,6 +601,8 @@ let cardImageUrlMap = {};
 let activeSearchGenre = "All";
 let activeSearchLanguage = "All";
 let speedIndex = 0;
+let currentSoundPct = 100;
+let currentLightPct = 100;
 let userGalleryVideo = null;
 let userGalleryVideoUrl = "";
 let userGalleryCard = null;
@@ -592,13 +633,23 @@ const TRENDING_TICKER_SLOTS = [
   }
 ];
 
-let liveCatalog = [
+const DEFAULT_MOVIES = [
   { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • Drama • 2024", language: "English / Swahili", rail: "kenyan", color: "c1" },
   { id: "m2", title: "Nairobi Nights", meta: "Crime • Thriller • 2024", language: "Swahili / Sheng", rail: "kenyan", color: "c1" },
   { id: "m3", title: "Safari Dreams", meta: "Adventure • 2023", language: "English", rail: "kenyan", color: "c7" },
   { id: "m4", title: "Maasai Warrior", meta: "Action • 2023", language: "Maa / Swahili", rail: "trending", color: "c5" },
   { id: "m5", title: "Shamba Secrets", meta: "Mystery • 2024", language: "Swahili", rail: "trending", color: "c2" }
 ];
+
+let liveCatalog = DEFAULT_MOVIES.slice();
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
 
 function getTrendingSlides() {
   return liveCatalog.filter(m => m && m.title && m.rail === "trending");
@@ -661,14 +712,14 @@ function renderTrendingTicker() {
 
   const slidesMarkup = trendingTickerItems.map((m, idx) => {
     const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(m.color) ? m.color : "c1";
-    const escapedTitle = m.title.replace(/'/g,"\\'");
+    const escapedTitle = String(m.title).replace(/'/g,"\\'");
     return `
       <div class="trending-slide" onclick="handleTrendingSlideTap('${m.id}','${escapedTitle}')">
         <div class="trending-slide-poster ${safeColor}">${renderPosterContent(m)}</div>
         <div class="trending-slide-body">
-          <b class="trending-slide-title">#${idx + 1} ${m.title}</b>
-          <small class="trending-slide-meta">${m.meta || "Trending • Kenya"}</small>
-          <span class="trending-slide-lang">${m.language || "English / Swahili"}</span>
+          <b class="trending-slide-title">#${idx + 1} ${escapeHtml(m.title)}</b>
+          <small class="trending-slide-meta">${escapeHtml(m.meta || "Trending • Kenya")}</small>
+          <span class="trending-slide-lang">${escapeHtml(m.language || "English / Swahili")}</span>
         </div>
         <button type="button" class="playbtn" onclick="event.stopPropagation();openVideoById('${m.id}','${escapedTitle}')">
           <svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
@@ -990,13 +1041,13 @@ async function userPostMovie() {
 
     if (cardFile) {
       cardImageUrlMap[movieId] = URL.createObjectURL(cardFile);
-      withTimeout(saveCardImageBlob(movieId, cardFile), 2000, false);
+      await withTimeout(saveCardImageBlob(movieId, cardFile), 2500, false);
     }
     if (videoFile) {
       const vMap = loadLocalVideoMap();
       vMap[movieId] = { url: URL.createObjectURL(videoFile), name: videoFile.name };
       saveLocalVideoMap(vMap);
-      withTimeout(saveVideoBlob(movieId, videoFile), 2500, false);
+      await withTimeout(saveVideoBlob(movieId, videoFile), 3000, false);
     }
 
     const newMovie = {
@@ -1114,7 +1165,7 @@ function renderContinueWatchingRail() {
   rail.innerHTML = items.map(({ movie, prog }) => {
     const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(movie.color) ? movie.color : "c1";
     const resumeLabel = "Resume at " + formatTime(prog.time);
-    return `<div class="card" onclick="openVideoById('${movie.id}','${movie.title.replace(/'/g,"\\'")}')"><div class="poster ${safeColor}">${renderPosterContent(movie)}</div><p>${movie.title}</p><small>${movie.meta || ""}</small><span class="card-prog">${resumeLabel}</span></div>`;
+    return `<div class="card" onclick="openVideoById('${movie.id}','${String(movie.title).replace(/'/g,"\\'")}')"><div class="poster ${safeColor}">${renderPosterContent(movie)}</div><p>${escapeHtml(movie.title)}</p><small>${escapeHtml(movie.meta || "")}</small><span class="card-prog">${resumeLabel}</span></div>`;
   }).join("");
 }
 
@@ -1170,9 +1221,9 @@ function renderSavedSections() {
         return `
           <div class="item">
             <div class="poster ${safeColor}">${renderPosterContent(m)}</div>
-            <div style="flex:1;min-width:0"><b>${m.title}</b><br><small>${m.meta || ""}${langStr}</small></div>
+            <div style="flex:1;min-width:0"><b>${escapeHtml(m.title)}</b><br><small>${escapeHtml((m.meta || "") + langStr)}</small></div>
             <button type="button" class="rembtn" onclick="removeSavedItem('mylist', ${idx})">Remove</button>
-            <button type="button" class="playbtn" onclick="openVideoById('${m.id || ""}','${m.title.replace(/'/g,"\\'")}')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
+            <button type="button" class="playbtn" onclick="openVideoById('${m.id || ""}','${String(m.title).replace(/'/g,"\\'")}')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
           </div>
         `;
       }).join("");
@@ -1189,9 +1240,9 @@ function renderSavedSections() {
         return `
           <div class="item">
             <div class="poster ${safeColor}">${renderPosterContent(m)}</div>
-            <div style="flex:1;min-width:0"><b>${m.title}</b><br><small style="color:#4ade80;">Downloaded${langStr}</small></div>
+            <div style="flex:1;min-width:0"><b>${escapeHtml(m.title)}</b><br><small style="color:#4ade80;">Downloaded${escapeHtml(langStr)}</small></div>
             <button type="button" class="rembtn" onclick="removeSavedItem('downloads', ${idx})">Remove</button>
-            <button type="button" class="playbtn" onclick="openVideoById('${m.id || ""}','${m.title.replace(/'/g,"\\'")}')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
+            <button type="button" class="playbtn" onclick="openVideoById('${m.id || ""}','${String(m.title).replace(/'/g,"\\'")}')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
           </div>
         `;
       }).join("");
@@ -1285,7 +1336,7 @@ function getCardImageSrc(movie) {
 
 function renderPosterContent(movie) {
   const imgUrl = getCardImageSrc(movie);
-  const label = (movie && movie.title) || "GMH";
+  const label = escapeHtml((movie && movie.title) || "GMH");
   if (imgUrl) {
     return `<img src="${imgUrl}" alt="${label}"><span>${label}</span>`;
   }
@@ -1341,6 +1392,43 @@ function cyclePlaybackSpeed() {
   applyPlaybackSpeed();
 }
 
+function applySoundAndLight() {
+  const vidEl = document.getElementById("player-video");
+  const soundSlider = document.getElementById("gmh-sound-slider");
+  const soundVal = document.getElementById("gmh-sound-val");
+  const lightSlider = document.getElementById("gmh-light-slider");
+  const lightVal = document.getElementById("gmh-light-val");
+  const muteBtn = document.getElementById("gmh-mute-btn");
+
+  if (vidEl) {
+    vidEl.volume = Math.max(0, Math.min(1, currentSoundPct / 100));
+    if (currentSoundPct === 0) {
+      vidEl.muted = true;
+    }
+    vidEl.style.filter = `brightness(${(currentLightPct / 100).toFixed(2)})`;
+  }
+  if (soundSlider) soundSlider.value = String(currentSoundPct);
+  if (soundVal) soundVal.textContent = currentSoundPct + "%";
+  if (muteBtn) muteBtn.textContent = (vidEl && vidEl.muted) || currentSoundPct === 0 ? "Unmute" : "Mute";
+
+  if (lightSlider) lightSlider.value = String(currentLightPct);
+  if (lightVal) lightVal.textContent = currentLightPct + "%";
+}
+
+function setSoundLevel(val) {
+  const vidEl = document.getElementById("player-video");
+  currentSoundPct = Math.max(0, Math.min(100, Number(val) || 0));
+  if (vidEl) {
+    vidEl.muted = currentSoundPct === 0;
+  }
+  applySoundAndLight();
+}
+
+function setLightLevel(val) {
+  currentLightPct = Math.max(30, Math.min(130, Number(val) || 100));
+  applySoundAndLight();
+}
+
 (function bindCustomPlayerControls() {
   const vidEl = document.getElementById("player-video");
   const seekEl = document.getElementById("gmh-seek");
@@ -1354,6 +1442,7 @@ function cyclePlaybackSpeed() {
     if (seekEl) seekEl.max = vidEl.duration || 100;
     if (durEl) durEl.textContent = formatTime(vidEl.duration);
     applyPlaybackSpeed();
+    applySoundAndLight();
 
     const pMap = loadWatchProgress();
     const saved = activePlayingMovieKey ? pMap[activePlayingMovieKey] : null;
@@ -1383,6 +1472,7 @@ function cyclePlaybackSpeed() {
   vidEl.addEventListener("play", function() {
     if (playBtn) playBtn.textContent = "Pause";
     applyPlaybackSpeed();
+    applySoundAndLight();
     if (activeCardMovie && lastTrackedWatchTitle !== activeCardMovie.title) {
       lastTrackedWatchTitle = activeCardMovie.title;
       logUserEvent("watches", 'Watched "' + activeCardMovie.title + '" online', { movieTitle: activeCardMovie.title });
@@ -1419,25 +1509,65 @@ function seekVideo(val) {
 
 function toggleMute() {
   const vidEl = document.getElementById("player-video");
-  const muteBtn = document.getElementById("gmh-mute-btn");
   if (!vidEl) return;
   vidEl.muted = !vidEl.muted;
-  if (muteBtn) muteBtn.textContent = vidEl.muted ? "Unmute" : "Mute";
+  if (!vidEl.muted && currentSoundPct === 0) {
+    currentSoundPct = 80;
+  }
+  applySoundAndLight();
+}
+
+function isAnyFullscreen() {
+  const modal = document.getElementById("player-modal");
+  return Boolean(
+    document.fullscreenElement ||
+    document.webkitFullscreenElement ||
+    (modal && modal.classList.contains("pseudo-full"))
+  );
 }
 
 function toggleFullscreen() {
-  const boxEl = document.getElementById("player-box");
+  const stageEl = document.getElementById("player-stage");
   const vidEl = document.getElementById("player-video");
-  const target = boxEl || vidEl;
-  if (!target) return;
-  if (document.fullscreenElement) {
-    document.exitFullscreen().catch(() => {});
-  } else if (target.requestFullscreen) {
-    target.requestFullscreen().catch(() => {});
-  } else if (vidEl && vidEl.webkitEnterFullscreen) {
-    vidEl.webkitEnterFullscreen();
+  const modalEl = document.getElementById("player-modal");
+  const fullBtn = document.getElementById("gmh-full-btn");
+
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+    const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+    if (exitFn) exitFn.call(document).catch(() => {});
+    if (modalEl) modalEl.classList.remove("pseudo-full");
+    if (fullBtn) fullBtn.textContent = "100% Full";
+    return;
   }
+
+  if (modalEl && modalEl.classList.contains("pseudo-full")) {
+    modalEl.classList.remove("pseudo-full");
+    if (fullBtn) fullBtn.textContent = "100% Full";
+    return;
+  }
+
+  const reqFn = stageEl && (stageEl.requestFullscreen || stageEl.webkitRequestFullscreen);
+  if (reqFn) {
+    const promise = reqFn.call(stageEl);
+    if (promise && promise.catch) {
+      promise.catch(() => {
+        if (modalEl) modalEl.classList.add("pseudo-full");
+      });
+    }
+  } else if (vidEl && vidEl.webkitEnterFullscreen) {
+    try { vidEl.webkitEnterFullscreen(); } catch (e) {
+      if (modalEl) modalEl.classList.add("pseudo-full");
+    }
+  } else if (modalEl) {
+    modalEl.classList.add("pseudo-full");
+  }
+  if (fullBtn) fullBtn.textContent = "Exit Full";
 }
+
+document.addEventListener("fullscreenchange", function() {
+  const fullBtn = document.getElementById("gmh-full-btn");
+  if (fullBtn) fullBtn.textContent = isAnyFullscreen() ? "Exit Full" : "100% Full";
+});
 
 function isInSavedList(list, movie) {
   return list.some(item =>
@@ -1544,6 +1674,7 @@ function attachStreamSource(vidEl, statusEl, playBtn, srcUrl, labelText) {
   vidEl.src = srcUrl;
   vidEl.load();
   applyPlaybackSpeed();
+  applySoundAndLight();
   statusEl.textContent = "Playing: " + labelText;
   const playPromise = vidEl.play();
   if (playPromise && playPromise.catch) {
@@ -1584,14 +1715,20 @@ async function openVideoById(id, fallbackTitle) {
   const playBtn = document.getElementById("gmh-play-btn");
 
   speedIndex = 0;
+  currentSoundPct = 100;
+  currentLightPct = 100;
   applyPlaybackSpeed();
+  applySoundAndLight();
   if (seekEl) seekEl.value = 0;
   if (curEl) curEl.textContent = "0:00";
   if (durEl) durEl.textContent = "0:00";
   if (playBtn) playBtn.textContent = "Play";
 
   if (titleEl) titleEl.textContent = movie.title;
-  if (modal) modal.classList.add("open");
+  if (modal) {
+    modal.classList.remove("pseudo-full");
+    modal.classList.add("open");
+  }
   if (!vidEl || !statusEl) return;
 
   statusEl.textContent = "Loading video...";
@@ -1638,11 +1775,13 @@ function playHeroVideo() {
 function closePlayer() {
   const modal = document.getElementById("player-modal");
   const vidEl = document.getElementById("player-video");
+  const fullBtn = document.getElementById("gmh-full-btn");
   if (vidEl) {
     recordPlaybackPosition(vidEl.currentTime, vidEl.duration);
   }
-  if (document.fullscreenElement) {
-    document.exitFullscreen().catch(() => {});
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+    const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+    if (exitFn) exitFn.call(document).catch(() => {});
   }
   if (vidEl) {
     vidEl.pause();
@@ -1654,7 +1793,11 @@ function closePlayer() {
     URL.revokeObjectURL(activeObjectUrl);
     activeObjectUrl = "";
   }
-  if (modal) modal.classList.remove("open");
+  if (fullBtn) fullBtn.textContent = "100% Full";
+  if (modal) {
+    modal.classList.remove("pseudo-full");
+    modal.classList.remove("open");
+  }
   renderContinueWatchingRail();
 }
 
@@ -1726,8 +1869,8 @@ function filterSearchCatalog() {
     return `
       <div class="item">
         <div class="poster ${safeColor}">${renderPosterContent(m)}</div>
-        <div><b>${m.title}</b><br><small>${m.meta || ""}${langText}</small></div>
-        <button type="button" class="playbtn" onclick="openVideoById('${m.id}','${m.title.replace(/'/g,"\\'")}')">
+        <div><b>${escapeHtml(m.title)}</b><br><small>${escapeHtml((m.meta || "") + langText)}</small></div>
+        <button type="button" class="playbtn" onclick="openVideoById('${m.id}','${String(m.title).replace(/'/g,"\\'")}')">
           <svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
         </button>
       </div>
@@ -1743,7 +1886,7 @@ function renderCiaoPicks(items, message) {
   resultsEl.innerHTML = items.map(m => {
     const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(m.color) ? m.color : "c1";
     const langText = m.language ? " • " + m.language : "";
-    return `<div class="item"><div class="poster ${safeColor}">${renderPosterContent(m)}</div><div><b>${m.title}</b><br><small>${m.meta || ""}${langText}</small></div><button type="button" class="playbtn" onclick="openVideoById('${m.id}','${m.title.replace(/'/g,"\\'")}')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button></div>`;
+    return `<div class="item"><div class="poster ${safeColor}">${renderPosterContent(m)}</div><div><b>${escapeHtml(m.title)}</b><br><small>${escapeHtml((m.meta || "") + langText)}</small></div><button type="button" class="playbtn" onclick="openVideoById('${m.id}','${String(m.title).replace(/'/g,"\\'")}')"><svg class="icon-sm icon-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button></div>`;
   }).join("");
 }
 
@@ -1790,8 +1933,8 @@ function askCiaoAI() {
 }
 
 function normalizeMovies(rawMovies) {
-  if (Array.isArray(rawMovies)) return rawMovies.filter(Boolean);
-  if (rawMovies && typeof rawMovies === "object") return Object.values(rawMovies).filter(Boolean);
+  if (Array.isArray(rawMovies)) return rawMovies.filter(m => m && typeof m === "object" && m.title);
+  if (rawMovies && typeof rawMovies === "object") return Object.values(rawMovies).filter(m => m && typeof m === "object" && m.title);
   return null;
 }
 
@@ -1801,6 +1944,16 @@ function hasRealFirebaseConfig(cfg) {
     cfg.apiKey && !cfg.apiKey.startsWith("YOUR_") &&
     cfg.databaseURL && !cfg.databaseURL.includes("YOUR_PROJECT_ID")
   );
+}
+
+function buildMovieCardHtml(m) {
+  const safeId = escapeHtml(m.id || "");
+  const safeTitle = escapeHtml(m.title || "Untitled");
+  const escapedJsTitle = String(m.title || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+  const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(m.color) ? m.color : "c1";
+  const safeMeta = escapeHtml(m.meta || "Drama • 2026");
+  const langLine = m.language ? `<span class="card-lang">${escapeHtml(m.language)}</span>` : "";
+  return `<div class="card" onclick="openVideoById('${safeId}','${escapedJsTitle}')"><div class="poster ${safeColor}">${renderPosterContent(m)}</div><p>${safeTitle}</p><small>${safeMeta}</small>${langLine}</div>`;
 }
 
 function renderLiveState(data) {
@@ -1815,35 +1968,44 @@ function renderLiveState(data) {
     if (heroMetaEl) heroMetaEl.textContent = data.heroMeta;
   }
 
-  const movies = normalizeMovies(data.movies);
-  if (movies && movies.length) {
-    liveCatalog = movies;
-    const kenyan = document.getElementById("app-rail-kenyan");
-    const trending = document.getElementById("app-rail-trending");
-    if (kenyan && trending) {
-      kenyan.innerHTML = "";
-      trending.innerHTML = "";
-      movies.forEach(m => {
-        if (!m || !m.title) return;
-        const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(m.color) ? m.color : "c1";
-        const langLine = m.language ? `<span class="card-lang">${m.language}</span>` : "";
-        const card = `<div class="card" onclick="openVideoById('${m.id}','${m.title.replace(/'/g,"\\'")}')"><div class="poster ${safeColor}">${renderPosterContent(m)}</div><p>${m.title}</p><small>${m.meta || ""}</small>${langLine}</div>`;
-        if (m.rail === "trending") trending.insertAdjacentHTML("beforeend", card);
-        else kenyan.insertAdjacentHTML("beforeend", card);
-      });
-    }
-    const pillsEl = document.getElementById("popular-pills");
-    if (pillsEl) {
-      pillsEl.innerHTML = movies.slice(0, 4).map(m =>
-        `<span class="pill" onclick="quickSearchPill('${m.title.replace(/'/g,"\\'")}')">${m.title}</span>`
-      ).join("");
-    }
-    renderTrendingTicker();
-    renderContinueWatchingRail();
-    filterSearchCatalog();
-    setCiaoMood("crime", document.querySelector("#ciao-chips .chip"));
-    renderSavedSections();
+  const normalized = normalizeMovies(data.movies);
+  if (normalized && normalized.length) {
+    liveCatalog = normalized;
+  } else if (!liveCatalog.length) {
+    liveCatalog = DEFAULT_MOVIES.slice();
   }
+
+  const kenyan = document.getElementById("app-rail-kenyan");
+  const trending = document.getElementById("app-rail-trending");
+  if (kenyan && trending) {
+    kenyan.innerHTML = "";
+    trending.innerHTML = "";
+    liveCatalog.forEach(m => {
+      if (!m || !m.title) return;
+      const cardHtml = buildMovieCardHtml(m);
+      if (m.rail === "trending") trending.insertAdjacentHTML("beforeend", cardHtml);
+      else kenyan.insertAdjacentHTML("beforeend", cardHtml);
+    });
+    if (!kenyan.innerHTML) {
+      kenyan.innerHTML = `<small style="color:#888;padding:8px;">No Kenyan movies in this rail yet.</small>`;
+    }
+    if (!trending.innerHTML) {
+      trending.innerHTML = `<small style="color:#888;padding:8px;">No trending movies in this rail yet.</small>`;
+    }
+  }
+
+  const pillsEl = document.getElementById("popular-pills");
+  if (pillsEl) {
+    pillsEl.innerHTML = liveCatalog.slice(0, 4).map(m =>
+      `<span class="pill" onclick="quickSearchPill('${String(m.title).replace(/'/g,"\\'")}')">${escapeHtml(m.title)}</span>`
+    ).join("");
+  }
+
+  renderTrendingTicker();
+  renderContinueWatchingRail();
+  filterSearchCatalog();
+  setCiaoMood("crime", document.querySelector("#ciao-chips .chip"));
+  renderSavedSections();
   updateHeroBannerImage(data);
 }
 
