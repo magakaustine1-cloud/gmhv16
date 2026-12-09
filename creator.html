@@ -36,7 +36,7 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
 
   <div class="box">
     <h2>Send Movie for Review</h2>
-    <small class="hint">Pick a movie card image and video from your gallery. It uploads for review and waits for Holmes to approve.</small>
+    <small class="hint">Pick a movie card image and video from your gallery. Both upload to Cloudinary and wait for review.</small>
 
     <label>Your Name (Creator)</label>
     <input id="c-creator" class="field" placeholder="E.g., Brian">
@@ -193,7 +193,7 @@ function compressCardImage(file, maxSide, quality) {
               ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
               const out = canvas.toDataURL("image/jpeg", quality || 0.55);
               clearTimeout(guard);
-              return finish(out.length < 350000 ? out : canvas.toDataURL("image/jpeg", 0.35));
+              return finish(out.length < 300000 ? out : canvas.toDataURL("image/jpeg", 0.35));
             }
           } catch (e) {}
           clearTimeout(guard);
@@ -214,6 +214,33 @@ function compressCardImage(file, maxSide, quality) {
       clearTimeout(guard);
       finish("");
     }
+  });
+}
+
+function uploadImageToCloudinary(file) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/image/upload`;
+    const form = new FormData();
+    form.append("file", file);
+    form.append("upload_preset", CLOUDINARY_CONFIG.preset);
+
+    xhr.onload = function() {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          const parsed = JSON.parse(xhr.responseText);
+          if (parsed && parsed.secure_url) return resolve(parsed);
+          reject(new Error("Missing image URL from Cloudinary."));
+        } catch (e) {
+          reject(new Error("Invalid Cloudinary image response."));
+        }
+      } else {
+        reject(new Error("Cloudinary image upload failed (" + xhr.status + ")."));
+      }
+    };
+    xhr.onerror = function() { reject(new Error("Network error during image upload.")); };
+    xhr.open("POST", url);
+    xhr.send(form);
   });
 }
 
@@ -271,7 +298,18 @@ async function submitForReview() {
   progBar.style.width = "0%";
 
   try {
-    const cardImageUrl = cardFile ? await compressCardImage(cardFile, 320, 0.55) : "";
+    let cardImageUrl = "";
+    let cardPublicId = "";
+    if (cardFile) {
+      try {
+        const cardRes = await uploadImageToCloudinary(cardFile);
+        cardImageUrl = cardRes.secure_url || "";
+        cardPublicId = cardRes.public_id || "";
+      } catch (imgErr) {
+        cardImageUrl = await compressCardImage(cardFile, 280, 0.45);
+      }
+    }
+
     const cloudRes = await uploadToCloudinary(file, pct => {
       progBar.style.width = pct + "%";
     });
@@ -284,6 +322,7 @@ async function submitForReview() {
       rail,
       color,
       cardImageUrl,
+      cardPublicId,
       cardImageName: cardFile ? cardFile.name : "",
       creator,
       status: "PENDING",
