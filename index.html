@@ -16,7 +16,7 @@ body:has(.subpage:target) #home{display:none}
 /* DEDICATED ONLINE WATCH VIEW */
 body.watch-active .page,
 body.watch-active .bottom-bar{display:none !important}
-#watch-view{display:none;min-height:100vh;background:radial-gradient(circle at top,rgba(59,130,246,0.22),rgba(168,85,247,0.08) 38%,#000 75%);padding:14px 14px 48px;overflow-y:auto}
+#watch-view{display:none;min-height:100vh;background:#000;padding:0 0 48px;overflow-y:auto}
 body.watch-active #watch-view{display:block}
 
 /* REAL SVG ICONS */
@@ -80,32 +80,22 @@ h3{font-size:18px}
 .trending-dot{height:5px;flex:1;border-radius:999px;background:#252c42;transition:background 0.25s ease}
 .trending-dot.on{background:linear-gradient(90deg,#3b82f6,#f97316)}
 
-/* WATCH SCREEN + FULLSCREEN LANDSCAPE WITH PLAY/FWD/RWD CONTROLS */
-.watch-box{background:#0d0f16;border:1px solid #2c3248;border-radius:18px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,0.85)}
-.player-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
-.player-kicker{font-size:10px;font-weight:900;letter-spacing:3px;text-transform:uppercase;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block;margin-bottom:2px}
-.player-line{height:2px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);border-radius:10px;margin-bottom:12px}
-.player-close{display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border-radius:10px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;font-weight:bold;font-size:12.5px;border:none;cursor:pointer}
+/* WATCH SCREEN + CROPPED TOP VIEW + FULLSCREEN LANDSCAPE */
+.watch-box{background:#000;border:none;border-radius:0;padding:0;box-shadow:none}
+.player-head{position:absolute;top:0;left:0;right:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(180deg,rgba(0,0,0,0.78),rgba(0,0,0,0));pointer-events:none}
+.player-head > *{pointer-events:auto}
+.player-kicker{font-size:9.5px;font-weight:900;letter-spacing:2.5px;text-transform:uppercase;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block;margin-bottom:1px}
+.player-line{display:none}
+.player-close{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;background:rgba(13,15,22,0.82);border:1px solid rgba(255,255,255,0.18);color:#fff;font-weight:bold;font-size:12px;cursor:pointer}
 
-.video-player-wrap {
-  width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  background: #000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+.video-player-wrap{width:100%;height:34vh;min-height:210px;max-height:300px;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.video-player-wrap video{width:100%;height:100%;max-height:none;object-fit:cover;display:block;transition:filter 0.15s ease}
 
-.video-player-wrap video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.player-stage{position:relative;border-radius:12px;overflow:hidden;background:#05060b;border:1px solid #23283b;display:flex;flex-direction:column}
+.player-stage{position:relative;border-radius:0;overflow:hidden;background:#000;border:none;border-bottom:1px solid #1e2230;display:flex;flex-direction:column}
 .player-stage:fullscreen,
 .player-stage:-webkit-full-screen{width:100vw;height:100vh;max-width:none;max-height:none;border:none;border-radius:0;background:#000;display:flex;flex-direction:column;justify-content:space-between}
+.player-stage:fullscreen .video-player-wrap,
+.player-stage:-webkit-full-screen .video-player-wrap{flex:1;width:100%;height:100%;min-height:0;max-height:none}
 .player-stage:fullscreen video,
 .player-stage:-webkit-full-screen video{flex:1;width:100%;height:100%;max-height:none;min-height:0;object-fit:contain}
 
@@ -117,10 +107,10 @@ h3{font-size:18px}
 #watch-view.pseudo-full .player-footer,
 #watch-view.pseudo-full .watch-feed-section{display:none}
 #watch-view.pseudo-full .player-stage{flex:1;border:none;border-radius:0;display:flex;flex-direction:column;justify-content:space-between}
+#watch-view.pseudo-full .video-player-wrap{flex:1;width:100%;height:100%;min-height:0;max-height:none}
 #watch-view.pseudo-full .player-stage video{flex:1;max-height:none;height:100%;width:100%;min-height:0;object-fit:contain}
 
-#watch-view video{width:100%;max-height:42vh;display:block;background:#05060b;transition:filter 0.15s ease}
-.gmh-controls{background:#111420;border-top:1px solid #222738;padding:10px 12px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.gmh-controls{background:#0d0f16;border-top:1px solid #1e2230;padding:10px 12px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
 .gmh-seek-row{display:flex;align-items:center;gap:8px;font-size:11px;color:#b4b8c8}
 .gmh-seek{flex:1;accent-color:#f97316;height:5px;cursor:pointer}
 .gmh-sliders-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#151928;border:1px solid #252c42;border-radius:10px;padding:8px 10px}
@@ -132,7 +122,7 @@ h3{font-size:18px}
 .gmh-ctl-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:7px 10px;border-radius:9px;background:#181d2e;border:1px solid #2e354e;color:#fff;font-size:11.5px;font-weight:bold;cursor:pointer}
 .gmh-ctl-btn.primary{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);border:none;padding:8px 13px}
 
-.movie-detail-card{margin-top:12px;background:#111420;border:1px solid #252b40;border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center}
+.movie-detail-card{margin:12px 12px 0;background:#111420;border:1px solid #252b40;border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center}
 .movie-detail-poster{width:62px;height:78px;border-radius:10px;display:flex;align-items:flex-end;padding:6px;font-size:10px;font-weight:900;text-align:center;flex-shrink:0;overflow:hidden;position:relative;color:#fff}
 .movie-detail-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:10px}
 .movie-detail-poster span{position:relative;z-index:1;text-shadow:0 1px 4px rgba(0,0,0,0.95);width:100%}
@@ -146,10 +136,10 @@ h3{font-size:18px}
 .movie-mini-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:8px;background:#181d2e;border:1px solid #2f3650;color:#fff;font-size:11.5px;font-weight:bold;cursor:pointer}
 .movie-mini-btn.active{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);border:none}
 
-.player-footer{margin-top:10px;background:#111420;border:1px solid #222738;border-radius:10px;padding:10px 12px;color:#b4b8c8;font-size:12px}
+.player-footer{margin:10px 12px 0;background:#111420;border:1px solid #222738;border-radius:10px;padding:10px 12px;color:#b4b8c8;font-size:12px}
 
 /* DOWNWARD SCROLLABLE MOVIE POST CARDS UNDER PLAYER */
-.watch-feed-section{margin-top:16px}
+.watch-feed-section{margin:16px 12px 0}
 .watch-feed-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .watch-feed-heading h3{font-size:17px}
 .watch-feed-heading small{color:#9da0b0;font-size:11.5px}
@@ -215,15 +205,15 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
   <!-- DEDICATED ONLINE WATCH VIEW -->
   <section id="watch-view" aria-label="Online Movie Stream">
     <div id="watch-box" class="watch-box">
-      <div class="player-head">
-        <div>
-          <span class="player-kicker">GMH IN AFRICA &bull; STREAMING</span>
-          <b id="player-title" style="font-size:19px;">Now Playing</b>
-        </div>
-        <button type="button" class="player-close" onclick="closePlayer()">Back</button>
-      </div>
-      <div class="player-line"></div>
       <div id="player-stage" class="player-stage">
+        <div class="player-head">
+          <div>
+            <span class="player-kicker">GMH IN AFRICA &bull; STREAMING</span>
+            <b id="player-title" style="font-size:16px;text-shadow:0 1px 6px rgba(0,0,0,0.9);">Now Playing</b>
+          </div>
+          <button type="button" class="player-close" onclick="closePlayer()">Back</button>
+        </div>
+        <div class="player-line"></div>
         <div class="video-player-wrap">
           <video id="player-video" autoplay playsinline></video>
         </div>
