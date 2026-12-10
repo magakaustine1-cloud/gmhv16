@@ -2,9 +2,10 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GMH • Admin Panel</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#090b10;color:#fff;padding:16px 16px 88px}
+body{background:#090b10;color:#fff;padding:16px 16px 92px}
 a{color:inherit;text-decoration:none}
 
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
@@ -12,10 +13,13 @@ a{color:inherit;text-decoration:none}
 .logo b{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .logo small{display:block;font-size:10px;letter-spacing:4px;color:#9da0b0;margin-top:2px}
 .back-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:10px;background:#151926;border:1px solid #2b324a;font-size:12.5px;font-weight:bold;color:#fff;cursor:pointer}
-.line{height:2px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);margin:10px 0 14px;border-radius:10px}
+.line{height:2px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);margin:10px 0 12px;border-radius:10px}
 
-.screens-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
-.scr-tab{padding:9px 4px;border-radius:11px;background:#121622;border:1px solid #262d42;color:#b4b8c8;font-size:11.5px;font-weight:bold;cursor:pointer;text-align:center}
+.shield-banner{background:linear-gradient(135deg,rgba(239,68,68,0.16),rgba(249,115,22,0.14));border:1px solid rgba(248,113,113,0.45);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:12px;line-height:1.45;color:#fecaca}
+.shield-banner b{color:#fca5a5}
+
+.screens-nav{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:14px}
+.scr-tab{padding:9px 3px;border-radius:11px;background:#121622;border:1px solid #262d42;color:#b4b8c8;font-size:11px;font-weight:bold;cursor:pointer;text-align:center}
 .scr-tab.on{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;border:none}
 
 .screen{display:none}
@@ -26,50 +30,73 @@ a{color:inherit;text-decoration:none}
 .sub-hint{font-size:12px;color:#8e94a8;display:block;margin-bottom:10px}
 
 label{display:block;font-size:12px;color:#b4b8c8;font-weight:bold;margin-top:8px}
-input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #2e364f;background:#161b2b;color:#fff;margin:5px 0 10px;font-size:14px;outline:none}
+input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #2e364f;background:#161b2b;color:#fff;margin:5px 0 10px;font-size:13.5px;outline:none}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border-radius:10px;font-weight:bold;font-size:13.5px;border:none;cursor:pointer;color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:10px 15px;border-radius:10px;font-weight:bold;font-size:13px;border:none;cursor:pointer;color:#fff}
 .btn-grad{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316)}
 .btn-dark{background:#181e30;border:1px solid #303954}
 .btn-card{background:#1d4ed8;border:1px solid #3b82f6;color:#fff}
 .btn-card.done{background:#166534;border-color:#22c55e}
 .btn-approve{background:#15803d;border:1px solid #22c55e;color:#fff}
+.btn-warn{background:rgba(249,115,22,0.18);border:1px solid rgba(249,115,22,0.5);color:#fdba74}
 .btn-danger{background:#2a1419;border:1px solid #5c232f;color:#fca5a5}
-.btn-sm{padding:7px 11px;font-size:11.5px;border-radius:8px}
+.btn-sm{padding:6px 10px;font-size:11px;border-radius:8px}
 
 .notice{display:none;background:rgba(74,222,128,0.14);border:1px solid rgba(74,222,128,0.45);color:#4ade80;padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:bold;margin-bottom:12px}
 
-.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
 .stat-card{background:#151a29;border:1px solid #252c42;border-radius:12px;padding:12px}
 .stat-card small{color:#8e94a8;font-size:11px;display:block}
-.stat-card b{font-size:20px;color:#fff;display:block;margin-top:3px}
+.stat-card b{font-size:21px;color:#fff;display:block;margin-top:3px}
+.stat-sub{display:flex;justify-content:space-between;background:#0e121d;border:1px solid #20263a;border-radius:10px;padding:9px 12px;font-size:12px;color:#b4b8c8;margin-bottom:12px}
 
 .hero-preview{background:linear-gradient(180deg,rgba(59,130,246,0.18),rgba(17,21,33,0.96));border:1px solid #2b334d;border-radius:12px;padding:14px;margin-bottom:12px}
 .hero-preview small{color:#f97316;font-size:10px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;display:block;margin-bottom:4px}
 .hero-preview b{font-size:18px;display:block}
 .hero-preview span{color:#b4b8c8;font-size:12px;display:block;margin-top:4px}
 
-.movie-row{display:flex;gap:10px;align-items:center;background:#151a29;border:1px solid #252c42;border-radius:12px;padding:10px;margin-bottom:9px}
+.movie-row,.user-card{background:#151a29;border:1px solid #252c42;border-radius:12px;padding:11px;margin-bottom:10px}
+.movie-row{display:flex;gap:10px;align-items:center}
+.user-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.user-handle{color:#60a5fa;font-size:12px;font-weight:bold;cursor:pointer;text-decoration:underline}
+.user-meta{color:#8e94a8;font-size:11.5px;margin-top:3px;line-height:1.4}
+.user-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+
 .rev-top{display:flex;gap:12px;align-items:flex-start}
 .rev-poster{width:64px;height:82px;border-radius:9px;display:flex;align-items:flex-end;padding:5px;font-size:9px;font-weight:900;text-align:center;flex-shrink:0;overflow:hidden;position:relative;color:#fff;background:#1e3a8a}
 .rev-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:9px}
 .rev-poster span{position:relative;z-index:1;text-shadow:0 1px 4px rgba(0,0,0,0.95);width:100%}
-.review-card{background:#151a29;border:1px solid #252c42;border-radius:12px;padding:12px;margin-bottom:10px}
+.review-card{background:#151a29;border:1px solid #252c42;border-radius:12px;padding:12px;margin-bottom:11px}
+.review-card.flagged{border-color:rgba(248,113,113,0.65);background:#1b1318}
 .review-card video{width:100%;max-height:210px;border-radius:10px;background:#000;margin-top:8px}
+.copyright-alert{margin-top:8px;padding:8px 10px;border-radius:9px;background:rgba(239,68,68,0.16);border:1px solid rgba(248,113,113,0.45);color:#fca5a5;font-size:11.5px;font-weight:bold}
+.own-check{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12px;color:#e2e8f0;font-weight:bold;cursor:pointer}
+.own-check input{width:16px;height:16px;accent-color:#22c55e}
+.reason-inp{width:100%;padding:8px 10px;border-radius:8px;border:1px solid #333b56;background:#0e121d;color:#fff;font-size:12px;margin-top:8px;outline:none}
+.preset-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.preset-chip{font-size:10.5px;padding:4px 8px;border-radius:7px;background:#1b2136;border:1px solid #2f3856;color:#cbd5e1;cursor:pointer}
 .review-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
 .badge{display:inline-block;font-size:10px;font-weight:bold;padding:3px 7px;border-radius:6px;background:#1e263d;color:#60a5fa;margin-top:4px;margin-right:4px}
 .badge.rail{color:#f97316}
 .badge.pending{background:rgba(249,115,22,0.18);color:#fdba74}
 .badge.approved{background:rgba(74,222,128,0.16);color:#4ade80}
+.badge.blocked{background:rgba(248,113,113,0.18);color:#fca5a5}
+.badge.creator{background:rgba(168,85,247,0.2);color:#d8b4fe}
+.badge.risk{background:rgba(239,68,68,0.22);color:#fca5a5}
 
-.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.filter-bar select,.filter-bar input{flex:1;min-width:130px;margin:0;padding:9px 11px;font-size:13px}
+.filter-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.filter-grid select{margin:0;padding:9px 10px;font-size:12.5px}
+.spotlight-banner{display:none;background:rgba(59,130,246,0.14);border:1px solid rgba(96,165,250,0.45);border-radius:11px;padding:10px 12px;margin-bottom:10px;font-size:12px;align-items:center;justify-content:space-between;gap:8px}
+.spotlight-banner.on{display:flex}
+
 .evt-item{background:#151a29;border:1px solid #252c42;border-radius:11px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .evt-tag{display:inline-block;font-size:10px;font-weight:bold;padding:2px 7px;border-radius:5px;text-transform:uppercase;margin-bottom:4px}
 .evt-logins{background:rgba(59,130,246,0.18);color:#93c5fd}
 .evt-posts{background:rgba(168,85,247,0.2);color:#d8b4fe}
 .evt-watches{background:rgba(74,222,128,0.16);color:#86efac}
 .evt-downloads{background:rgba(249,115,22,0.2);color:#fdba74}
+.evt-edits{background:rgba(250,204,21,0.18);color:#fde047}
 .evt-meta{font-size:11px;color:#8e94a8;text-align:right;flex-shrink:0}
 </style>
 </head>
@@ -82,60 +109,61 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
   </div>
   <div class="line"></div>
 
+  <div class="shield-banner">
+    <b>COPYRIGHT SHIELD:</b> Only <b>YOUR OWN</b> movies. No Hollywood, No Netflix. Studio titles are auto-flagged for review.
+  </div>
+
   <div id="admin-notice" class="notice">Saved.</div>
 
-  <!-- 5 SCREENS BAR -->
+  <!-- 6 SCREENS BAR -->
   <nav class="screens-nav" aria-label="Admin Screens">
-    <button type="button" id="tab-catalog" class="scr-tab on" onclick="switchScreen('catalog', this)">Catalog</button>
+    <button type="button" id="tab-catalog" class="scr-tab on" onclick="switchScreen('catalog', this)">Home</button>
     <button type="button" id="tab-review" class="scr-tab" onclick="switchScreen('review', this)">Review (<span id="tab-pending-count">0</span>)</button>
-    <button type="button" id="tab-hero" class="scr-tab" onclick="switchScreen('hero', this)">Hero</button>
+    <button type="button" id="tab-users" class="scr-tab" onclick="switchScreen('users', this)">Users</button>
     <button type="button" id="tab-movies" class="scr-tab" onclick="switchScreen('movies', this)">Movies</button>
+    <button type="button" id="tab-hero" class="scr-tab" onclick="switchScreen('hero', this)">Hero</button>
     <button type="button" id="tab-tracker" class="scr-tab" onclick="switchScreen('tracker', this)">Tracker</button>
   </nav>
 
-  <!-- SCREEN 1: CATALOG -->
+  <!-- SCREEN 1: DASHBOARD AT A GLANCE -->
   <div id="screen-catalog" class="screen on">
     <div class="box">
-      <h3>Catalog Overview</h3>
-      <span class="sub-hint">Quick snapshot of live titles, pending reviews, and user activity.</span>
+      <h3>Dashboard At A Glance</h3>
+      <span class="sub-hint">Live numbers across users, catalog, review queue, and today's watches.</span>
       <div class="stats-grid">
-        <div class="stat-card"><small>Total Titles</small><b id="stat-movies">0</b></div>
-        <div class="stat-card"><small>Pending Review</small><b id="stat-pending">0</b></div>
-        <div class="stat-card"><small>Kenyan Rail</small><b id="stat-kenyan">0</b></div>
-        <div class="stat-card"><small>Trending Rail</small><b id="stat-trending">0</b></div>
+        <div class="stat-card"><small>Total Users</small><b id="stat-users">0</b></div>
+        <div class="stat-card"><small>Total Movies Live</small><b id="stat-movies">0</b></div>
+        <div class="stat-card"><small>Movies Waiting For Review</small><b id="stat-pending">0</b></div>
+        <div class="stat-card"><small>Total Watches Today</small><b id="stat-watches-today">0</b></div>
+      </div>
+      <div class="stat-sub">
+        <span>Kenyan Rail: <b id="stat-kenyan" style="color:#fff;">0</b></span>
+        <span>Trending Rail: <b id="stat-trending" style="color:#fff;">0</b></span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn btn-grad" onclick="switchScreen('review', document.getElementById('tab-review'))">Review Queue</button>
+        <button type="button" class="btn btn-dark" onclick="switchScreen('users', document.getElementById('tab-users'))">Manage Users</button>
         <button type="button" class="btn btn-dark" onclick="switchScreen('movies', document.getElementById('tab-movies'))">+ Add Movie</button>
-        <button type="button" class="btn btn-dark" onclick="switchScreen('hero', document.getElementById('tab-hero'))">Edit Hero</button>
       </div>
     </div>
   </div>
 
-  <!-- SCREEN 2: REVIEW -->
+  <!-- SCREEN 2: REVIEW QUEUE -->
   <div id="screen-review" class="screen">
     <div class="box">
-      <h3>Creator Review Queue</h3>
-      <span class="sub-hint">Preview submissions from creator.html. Approve the movie card or approve the full movie to go live.</span>
+      <h3>Movie Review Queue</h3>
+      <span class="sub-hint">Verify ownership, check Copyright Shield flags, and approve, reject, or delete submissions.</span>
       <div id="adm-review-list"><small style="color:#888;">Checking pending submissions...</small></div>
     </div>
   </div>
 
-  <!-- SCREEN 3: HERO -->
-  <div id="screen-hero" class="screen">
+  <!-- SCREEN 3: USER CONTROL -->
+  <div id="screen-users" class="screen">
     <div class="box">
-      <h3>Hero Banner</h3>
-      <span class="sub-hint">Update the main spotlight banner at the top of GMH Home.</span>
-      <div class="hero-preview">
-        <small>Active Spotlight</small>
-        <b id="hero-prev-title">Nandi Hills Hustle</b>
-        <span id="hero-prev-meta">Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya</span>
-      </div>
-      <label>Hero Title</label>
-      <input id="adm-hero-title" class="field" placeholder="Nandi Hills Hustle" oninput="syncHeroPreview()">
-      <label>Hero Metadata</label>
-      <input id="adm-hero-meta" class="field" placeholder="Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya" oninput="syncHeroPreview()">
-      <button type="button" class="btn btn-grad" onclick="saveHeroSettings()">Save Hero Banner</button>
+      <h3>User Control</h3>
+      <span class="sub-hint">New users start as Viewer until you trust them as Creator. Block bad actors anytime.</span>
+      <input id="usr-search" class="field" placeholder="Search by name, @username, or device..." oninput="renderUsersList()">
+      <div id="adm-users-list"></div>
     </div>
   </div>
 
@@ -143,9 +171,11 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
   <div id="screen-movies" class="screen">
     <div class="box">
       <h3>Add Movie to Catalog</h3>
-      <span class="sub-hint">Publish directly to Kenyan Movies or Trending Now in Kenya.</span>
+      <span class="sub-hint">Only YOUR OWN movies. No Hollywood, No Netflix. Flagged studio names warn before publishing.</span>
       <label>Movie Title</label>
-      <input id="adm-m-title" class="field" placeholder="E.g., Rift Valley Run">
+      <input id="adm-m-title" class="field" placeholder="E.g., Rift Valley Run" oninput="checkAdminTitleShield()">
+      <div id="adm-title-shield-msg" class="copyright-alert" style="display:none;margin-top:0;margin-bottom:8px;"></div>
+
       <label>Genre &amp; Year</label>
       <input id="adm-m-meta" class="field" placeholder="Action &bull; 2026">
       <label>Spoken Language</label>
@@ -176,30 +206,62 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
     </div>
   </div>
 
-  <!-- SCREEN 5: TRACKER -->
+  <!-- SCREEN 5: HERO -->
+  <div id="screen-hero" class="screen">
+    <div class="box">
+      <h3>Hero Banner</h3>
+      <span class="sub-hint">Update the main spotlight banner at the top of GMH Home.</span>
+      <div class="hero-preview">
+        <small>Active Spotlight</small>
+        <b id="hero-prev-title">Nandi Hills Hustle</b>
+        <span id="hero-prev-meta">Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya</span>
+      </div>
+      <label>Hero Title</label>
+      <input id="adm-hero-title" class="field" placeholder="Nandi Hills Hustle" oninput="syncHeroPreview()">
+      <label>Hero Metadata</label>
+      <input id="adm-hero-meta" class="field" placeholder="Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya" oninput="syncHeroPreview()">
+      <button type="button" class="btn btn-grad" onclick="saveHeroSettings()">Save Hero Banner</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 6: ACTIVITY TRACKER 2.0 -->
   <div id="screen-tracker" class="screen">
     <div class="box">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-        <h3>User Activity Tracker</h3>
+        <h3>Activity Tracker 2.0</h3>
         <button type="button" class="btn btn-danger btn-sm" onclick="clearActivityLog()">Clear Log</button>
       </div>
-      <span class="sub-hint">Filter logins, movie posts, watch sessions, and downloads by viewer or event type.</span>
+      <span class="sub-hint">Filter by timeframe or event type, or tap any @username to inspect all their activity.</span>
 
-      <div class="filter-bar">
+      <div id="trk-spotlight" class="spotlight-banner">
+        <div>Showing all activity for <b id="trk-spotlight-handle">@user</b></div>
+        <button type="button" class="btn btn-dark btn-sm" onclick="clearUserSpotlight()">Show All Users</button>
+      </div>
+
+      <div class="filter-grid">
+        <select id="trk-range" class="field" onchange="renderTrackerList()">
+          <option value="all">Time: All Time</option>
+          <option value="today">Time: Today</option>
+          <option value="week">Time: This Week</option>
+        </select>
         <select id="trk-type" class="field" onchange="renderTrackerList()">
-          <option value="all">All Events</option>
-          <option value="logins">Logins &amp; Sessions</option>
-          <option value="posts">Movie Posts</option>
-          <option value="watches">Watch Sessions</option>
+          <option value="all">Type: All Events</option>
+          <option value="logins">Logins</option>
+          <option value="watches">Watches</option>
+          <option value="posts">Uploads</option>
+          <option value="edits">Edits</option>
           <option value="downloads">Downloads</option>
         </select>
-        <select id="trk-user" class="field" onchange="renderTrackerList()">
-          <option value="all">All Viewers</option>
-        </select>
       </div>
-      <input id="trk-search" class="field" placeholder="Search title, viewer, or device..." oninput="renderTrackerList()">
 
-      <div id="trk-list" style="margin-top:8px;"></div>
+      <div class="filter-grid">
+        <select id="trk-user" class="field" onchange="onTrackerUserDropdownChange()">
+          <option value="all">User: All Users</option>
+        </select>
+        <input id="trk-search" class="field" style="margin:0;padding:9px 10px;font-size:12.5px;" placeholder="Search activity..." oninput="renderTrackerList()">
+      </div>
+
+      <div id="trk-list" style="margin-top:10px;"></div>
     </div>
   </div>
 
@@ -219,6 +281,15 @@ const FIREBASE_CONFIG = {
 const DB_PATH = "gmh_live_stream_state";
 const PENDING_PATH = "gmh_pending";
 const ACTIVITY_DB_PATH = "gmh_user_activity_v1";
+const USERS_DB_PATH = "gmh_users_v1";
+const USER_PROFILE_KEY = "gmh_viewer_profile_v1";
+
+const COPYRIGHT_KEYWORDS = [
+  "avengers", "the nun", "black panther", "spider-man", "spiderman", "batman",
+  "superman", "fast & furious", "fast and furious", "john wick", "stranger things",
+  "money heist", "wednesday", "avatar", "oppenheimer", "barbie", "deadpool",
+  "dune", "frozen", "lion king", "star wars", "harry potter", "netflix", "warner bros"
+];
 
 const DEFAULT_MOVIES = [
   { id: "m1", title: "Nandi Hills Hustle", meta: "Crime &bull; Drama &bull; 2024", language: "English / Swahili", rail: "kenyan", color: "c1" },
@@ -228,7 +299,13 @@ const DEFAULT_MOVIES = [
   { id: "m5", title: "Shamba Secrets", meta: "Mystery &bull; 2024", language: "Swahili", rail: "trending", color: "c2" }
 ];
 
+const SEED_USERS = [
+  { id: "u_james", name: "James", handle: "@james", device: "Android", joined: "2026-12-01", role: "Creator" },
+  { id: "u_samg47", name: "Samg47", handle: "@samg47", device: "Android", joined: "2026-12-10", role: "Viewer" }
+];
+
 let dbInstance = null;
+let spotlightHandle = "";
 let stateData = {
   heroMovieId: "m1",
   heroTitle: "Nandi Hills Hustle",
@@ -237,7 +314,26 @@ let stateData = {
 };
 
 let pendingMap = {};
-let activityData = { logins: [], posts: [], watches: [], downloads: [] };
+let usersList = SEED_USERS.slice();
+let activityData = { logins: [], posts: [], watches: [], downloads: [], edits: [] };
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function normalizeHandle(raw, fallbackName) {
+  const clean = String(raw || fallbackName || "viewer").trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+  return "@" + (clean || "viewer");
+}
+
+function detectCopyrightMatch(title) {
+  const lower = String(title || "").toLowerCase();
+  return COPYRIGHT_KEYWORDS.find(kw => lower.includes(kw)) || "";
+}
 
 function showNotice(msg) {
   const el = document.getElementById("admin-notice");
@@ -245,16 +341,21 @@ function showNotice(msg) {
   el.textContent = msg;
   el.style.display = "block";
   clearTimeout(window.__admTimer);
-  window.__admTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+  window.__admTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
 }
 
 function switchScreen(screenName, btnEl) {
   document.querySelectorAll(".scr-tab").forEach(t => t.classList.remove("on"));
   if (btnEl) btnEl.classList.add("on");
+  else {
+    const tab = document.getElementById("tab-" + screenName);
+    if (tab) tab.classList.add("on");
+  }
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("on"));
   const target = document.getElementById("screen-" + screenName);
   if (target) target.classList.add("on");
   if (screenName === "review") renderReviewList();
+  if (screenName === "users") renderUsersList();
   if (screenName === "tracker") renderTrackerList();
   if (screenName === "hero") syncHeroPreview();
 }
@@ -274,13 +375,88 @@ function normalizeMovies(raw) {
   return DEFAULT_MOVIES.slice();
 }
 
-function persistState(msg) {
+function logAdminEdit(detailText, actorHandle) {
+  const nowStr = new Date().toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  const entry = {
+    id: "ed_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+    userName: "Admin",
+    userHandle: actorHandle || "@admin",
+    device: "Admin Panel",
+    detail: detailText,
+    time: nowStr,
+    ts: Date.now()
+  };
+  if (!Array.isArray(activityData.edits)) activityData.edits = [];
+  activityData.edits.unshift(entry);
+  if (activityData.edits.length > 60) activityData.edits = activityData.edits.slice(0, 60);
+  try { localStorage.setItem(ACTIVITY_DB_PATH, JSON.stringify(activityData)); } catch (e) {}
+  if (dbInstance) dbInstance.ref(ACTIVITY_DB_PATH).set(activityData).catch(() => {});
+}
+
+function persistState(msg, editNote) {
   try { localStorage.setItem(DB_PATH, JSON.stringify(stateData)); } catch (e) {}
   if (dbInstance) {
     dbInstance.ref(DB_PATH).set(stateData).catch(() => {});
   }
+  if (editNote) logAdminEdit(editNote);
   renderAdminUI();
   if (msg) showNotice(msg);
+}
+
+function persistUsers(msg, editNote) {
+  try { localStorage.setItem(USERS_DB_PATH, JSON.stringify(usersList)); } catch (e) {}
+  if (dbInstance) {
+    dbInstance.ref(USERS_DB_PATH).set(usersList).catch(() => {});
+  }
+  if (editNote) logAdminEdit(editNote);
+  renderAdminUI();
+  renderUsersList();
+  if (msg) showNotice(msg);
+}
+
+function mergeKnownUsersFromActivity() {
+  const map = new Map();
+  SEED_USERS.forEach(u => map.set(u.handle.toLowerCase(), Object.assign({}, u)));
+  usersList.forEach(u => {
+    if (!u) return;
+    const h = normalizeHandle(u.handle, u.name);
+    map.set(h.toLowerCase(), Object.assign({}, u, { handle: h }));
+  });
+
+  try {
+    const prof = JSON.parse(localStorage.getItem(USER_PROFILE_KEY));
+    if (prof && prof.name) {
+      const h = normalizeHandle(prof.handle, prof.name);
+      if (!map.has(h.toLowerCase())) {
+        map.set(h.toLowerCase(), {
+          id: prof.userId || ("u_" + h.slice(1)),
+          name: prof.name,
+          handle: h,
+          device: prof.device || "Android",
+          joined: (prof.lastLoginAt || new Date().toISOString()).slice(0, 10),
+          role: "Viewer"
+        });
+      }
+    }
+  } catch (e) {}
+
+  const allEv = getAllEvents();
+  allEv.forEach(ev => {
+    const h = normalizeHandle(ev.userHandle, ev.userName);
+    if (h === "@admin") return;
+    if (!map.has(h.toLowerCase())) {
+      map.set(h.toLowerCase(), {
+        id: "u_" + h.slice(1),
+        name: ev.userName || h.slice(1),
+        handle: h,
+        device: ev.device || "Android",
+        joined: new Date(ev.ts || Date.now()).toISOString().slice(0, 10),
+        role: "Viewer"
+      });
+    }
+  });
+
+  usersList = Array.from(map.values());
 }
 
 function getPendingArray() {
@@ -310,30 +486,57 @@ function renderReviewList() {
     const cardImg = item.cardImageUrl || item.cardImage || item.image || "";
     const mbText = item.videoBytes ? " &bull; " + (item.videoBytes / (1024 * 1024)).toFixed(1) + " MB" : "";
     const posterHtml = cardImg
-      ? `<img src="${cardImg}" alt="${item.title}"><span>${item.title}</span>`
-      : `<span>${item.title}</span>`;
+      ? `<img src="${escapeHtml(cardImg)}" alt="${escapeHtml(item.title)}"><span>${escapeHtml(item.title)}</span>`
+      : `<span>${escapeHtml(item.title)}</span>`;
+    const creatorName = item.creator || "Creator";
+    const creatorHandle = normalizeHandle(item.creatorHandle || item.handle, creatorName);
+    const matchedKw = detectCopyrightMatch(item.title);
+    const isFlagged = Boolean(matchedKw || item.copyrightFlag);
+    const ownsYes = item.ownsMovie === true || item.rightsConfirmed === true;
+    const defaultReason = item.rejectReason || (matchedKw ? `Copyright - ${item.title} is studio/copyrighted content` : "");
 
     return `
-      <div class="review-card">
+      <div class="review-card ${isFlagged ? "flagged" : ""}">
         <div class="rev-top">
           <div class="rev-poster">${posterHtml}</div>
           <div style="flex:1;min-width:0;">
-            <b style="font-size:15px;">${item.title}</b><br>
-            <small style="color:#8e94a8;font-size:11.5px;">By ${item.creator || "Creator"} &bull; ${item.meta || "Drama &bull; 2026"}${mbText}</small><br>
+            <b style="font-size:15px;">${escapeHtml(item.title)}</b><br>
+            <small style="color:#8e94a8;font-size:11.5px;">By ${escapeHtml(creatorName)} <span class="user-handle" onclick="openUserActivitySpotlight('${escapeHtml(creatorHandle)}')">${escapeHtml(creatorHandle)}</span> &bull; ${escapeHtml(item.meta || "Drama &bull; 2026")}${mbText}</small><br>
             <span class="badge pending">PENDING</span>
             <span class="badge rail">${item.rail === "trending" ? "Trending Now in Kenya" : "Kenyan Movies"}</span>
+            ${isFlagged ? `<span class="badge risk">Possible Copyright</span>` : ""}
             ${cardImg ? `<span class="badge ${item.cardApproved ? "approved" : ""}">${item.cardApproved ? "Card Approved" : "Card Ready"}</span>` : ""}
           </div>
         </div>
-        ${vidSrc ? `<video src="${vidSrc}" controls playsinline></video>` : `<small style="color:#fca5a5;display:block;margin-top:6px;">No video URL attached</small>`}
+        ${isFlagged ? `<div class="copyright-alert">Copyright Shield Warning: Possible Copyright ("${escapeHtml(matchedKw || item.title)}"). Only YOUR OWN movies are allowed—no Hollywood or Netflix.</div>` : ""}
+        ${vidSrc ? `<video src="${escapeHtml(vidSrc)}" controls playsinline></video>` : `<small style="color:#fca5a5;display:block;margin-top:6px;">No video URL attached</small>`}
+        <label class="own-check">
+          <input id="own-chk-${item._key}" type="checkbox" ${ownsYes ? "checked" : ""}>
+          <span>"I own this movie" — ${ownsYes ? "YES (Creator confirmed)" : "Confirm ownership before approving"}</span>
+        </label>
+        <input id="rej-reason-${item._key}" class="reason-inp" type="text" value="${escapeHtml(defaultReason)}" placeholder="Rejection reason (e.g., Rejected because: Copyright - The Nun is Warner Bros)">
+        <div class="preset-row">
+          <span class="preset-chip" onclick="setRejectPreset('${item._key}', 'Rejected because: Copyright - The Nun is Warner Bros')">Copyright: The Nun / Warner Bros</span>
+          <span class="preset-chip" onclick="setRejectPreset('${item._key}', 'Rejected because: Studio / Netflix / Hollywood piracy')">No Hollywood / Netflix</span>
+          <span class="preset-chip" onclick="setRejectPreset('${item._key}', 'Rejected because: Missing proof of ownership')">Missing Rights</span>
+        </div>
         <div class="review-actions">
           ${cardImg ? `<button type="button" class="btn btn-card btn-sm ${item.cardApproved ? "done" : ""}" onclick="approveReviewCard('${item._key}')">${item.cardApproved ? "Card Approved" : "Approve Card"}</button>` : ""}
-          <button type="button" class="btn btn-approve btn-sm" onclick="approveReviewItem('${item._key}')">Approve &amp; Go Live</button>
-          <button type="button" class="btn btn-danger btn-sm" onclick="rejectReviewItem('${item._key}')">Reject</button>
+          <button type="button" class="btn btn-approve btn-sm" onclick="approveReviewItem('${item._key}')">Approve</button>
+          <button type="button" class="btn btn-warn btn-sm" onclick="rejectReviewItem('${item._key}')">Reject</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="deleteReviewItem('${item._key}')">Delete</button>
         </div>
       </div>
     `;
   }).join("");
+}
+
+function setRejectPreset(key, text) {
+  const inp = document.getElementById("rej-reason-" + key);
+  if (inp) {
+    inp.value = text;
+    inp.focus();
+  }
 }
 
 async function approveReviewCard(key) {
@@ -385,14 +588,21 @@ async function approveReviewCard(key) {
     await dbInstance.ref(`${PENDING_PATH}/${key}`).update({ cardApproved: true }).catch(() => {});
   }
   if (pendingMap[key]) pendingMap[key].cardApproved = true;
+  logAdminEdit(`Approved card for "${item.title}"`);
   renderAdminUI();
   renderReviewList();
-  showNotice(`Approved movie card for "${item.title}"!`);
+  showNotice(`Approved movie card for "${item.title}".`);
 }
 
 async function approveReviewItem(key) {
   const item = pendingMap[key];
   if (!item) return;
+  const ownChk = document.getElementById("own-chk-" + key);
+  if (ownChk && !ownChk.checked) {
+    showNotice('Check "I own this movie" first before approving.');
+    return;
+  }
+
   const src = item.video || item.videoUrl || "";
   const cardImg = item.cardImageUrl || item.cardImage || item.image || "";
   const movieId = item.id || ("m_" + Date.now());
@@ -429,6 +639,7 @@ async function approveReviewItem(key) {
     await dbInstance.ref(`${PENDING_PATH}/${key}`).remove().catch(() => {});
   }
   delete pendingMap[key];
+  logAdminEdit(`Approved "${item.title}" to go live`);
   renderAdminUI();
   renderReviewList();
   showNotice(`Approved "${item.title}" — now live in GMH!`);
@@ -437,12 +648,85 @@ async function approveReviewItem(key) {
 async function rejectReviewItem(key) {
   const item = pendingMap[key];
   if (!item) return;
+  const reasonInp = document.getElementById("rej-reason-" + key);
+  const reason = (reasonInp && reasonInp.value.trim()) || `Rejected because: Policy / Rights review failed for "${item.title}"`;
+  const creatorHandle = normalizeHandle(item.creatorHandle || item.handle, item.creator);
+
+  if (dbInstance) {
+    await dbInstance.ref(`${PENDING_PATH}/${key}`).update({ status: "REJECTED", rejectReason: reason, reviewedAt: Date.now() }).catch(() => {});
+  }
+  delete pendingMap[key];
+  logAdminEdit(`${reason} (${creatorHandle})`, creatorHandle);
+  renderAdminUI();
+  renderReviewList();
+  showNotice(reason);
+}
+
+async function deleteReviewItem(key) {
+  const item = pendingMap[key];
+  if (!item) return;
   if (dbInstance) {
     await dbInstance.ref(`${PENDING_PATH}/${key}`).remove().catch(() => {});
   }
   delete pendingMap[key];
+  logAdminEdit(`Deleted pending submission "${item.title}"`);
+  renderAdminUI();
   renderReviewList();
-  showNotice(`Rejected "${item.title}".`);
+  showNotice(`Deleted "${item.title}" from queue.`);
+}
+
+function setUserRole(handleKey, newRole) {
+  const target = usersList.find(u => u.handle.toLowerCase() === handleKey.toLowerCase());
+  if (!target) return;
+  target.role = newRole;
+  persistUsers(
+    `${target.handle} is now ${newRole}.`,
+    `Set ${target.handle} (${target.name}) role to ${newRole}`
+  );
+}
+
+function renderUsersList() {
+  mergeKnownUsersFromActivity();
+  const listEl = document.getElementById("adm-users-list");
+  if (!listEl) return;
+  const q = (document.getElementById("usr-search")?.value || "").trim().toLowerCase();
+
+  const filtered = usersList.filter(u => {
+    const hay = ((u.name || "") + " " + (u.handle || "") + " " + (u.device || "") + " " + (u.role || "")).toLowerCase();
+    return !q || hay.includes(q);
+  });
+
+  if (!filtered.length) {
+    listEl.innerHTML = '<small style="color:#888;">No matching users found.</small>';
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(u => {
+    const role = u.role || "Viewer";
+    const roleBadgeClass = role === "Blocked" ? "blocked" : role === "Creator" ? "creator" : "pending";
+    const safeHandle = escapeHtml(u.handle);
+    return `
+      <div class="user-card">
+        <div class="user-top">
+          <div>
+            <b style="font-size:14.5px;">${escapeHtml(u.name || u.handle)}</b>
+            <span class="user-handle" onclick="openUserActivitySpotlight('${safeHandle}')">${safeHandle}</span>
+            <div class="user-meta">Phone: ${escapeHtml(u.device || "Android")} &bull; Joined: ${escapeHtml(u.joined || "2026-12-10")}</div>
+          </div>
+          <span class="badge ${roleBadgeClass}">${escapeHtml(role)}</span>
+        </div>
+        <div class="user-actions">
+          <button type="button" class="btn btn-approve btn-sm" onclick="setUserRole('${safeHandle}', 'Creator')">Make Creator</button>
+          <button type="button" class="btn btn-dark btn-sm" onclick="setUserRole('${safeHandle}', 'Viewer')">Make Viewer</button>
+          ${role === "Blocked"
+            ? `<button type="button" class="btn btn-card btn-sm" onclick="setUserRole('${safeHandle}', 'Viewer')">Unblock</button>`
+            : `<button type="button" class="btn btn-danger btn-sm" onclick="setUserRole('${safeHandle}', 'Blocked')">Block User</button>`
+          }
+          <button type="button" class="btn btn-dark btn-sm" onclick="openUserActivitySpotlight('${safeHandle}')">Activity</button>
+        </div>
+      </div>
+    `;
+  }).join("");
 }
 
 function saveHeroSettings() {
@@ -450,7 +734,7 @@ function saveHeroSettings() {
   const m = document.getElementById("adm-hero-meta")?.value.trim();
   if (t) stateData.heroTitle = t;
   if (m) stateData.heroMeta = m;
-  persistState("Hero banner updated and synced.");
+  persistState("Hero banner updated and synced.", `Updated Hero banner to "${stateData.heroTitle}"`);
 }
 
 function setHeroFromMovie(id) {
@@ -460,7 +744,21 @@ function setHeroFromMovie(id) {
   stateData.heroTitle = found.title;
   stateData.heroMeta = (found.meta || "Drama &bull; 2025") + " &bull; Kenya";
   if (found.cardImageUrl) stateData.heroCardImageUrl = found.cardImageUrl;
-  persistState('"' + found.title + '" set as Hero banner.');
+  persistState('"' + found.title + '" set as Hero banner.', `Promoted "${found.title}" to Hero`);
+}
+
+function checkAdminTitleShield() {
+  const titleVal = document.getElementById("adm-m-title")?.value || "";
+  const msgEl = document.getElementById("adm-title-shield-msg");
+  if (!msgEl) return;
+  const kw = detectCopyrightMatch(titleVal);
+  if (kw) {
+    msgEl.style.display = "block";
+    msgEl.textContent = `Possible Copyright! "${titleVal.trim()}" matches "${kw}". Only YOUR OWN movies—no Hollywood or Netflix.`;
+  } else {
+    msgEl.style.display = "none";
+    msgEl.textContent = "";
+  }
 }
 
 function addAdminMovie() {
@@ -477,6 +775,13 @@ function addAdminMovie() {
     return;
   }
 
+  const kw = detectCopyrightMatch(title);
+  if (kw) {
+    showNotice(`Blocked by Copyright Shield: Possible Copyright ("${kw}").`);
+    checkAdminTitleShield();
+    return;
+  }
+
   const newMovie = {
     id: "adm_" + Date.now(),
     title,
@@ -490,12 +795,14 @@ function addAdminMovie() {
   stateData.movies = [newMovie].concat(stateData.movies);
   if (titleEl) titleEl.value = "";
   if (metaEl) metaEl.value = "";
-  persistState('Published "' + title + '" to GMH.');
+  checkAdminTitleShield();
+  persistState('Published "' + title + '" to GMH.', `Added movie "${title}" to catalog`);
 }
 
 function removeAdminMovie(id) {
+  const target = stateData.movies.find(m => m.id === id);
   stateData.movies = stateData.movies.filter(m => m.id !== id);
-  persistState("Removed movie from catalog.");
+  persistState("Removed movie from catalog.", `Deleted movie "${(target && target.title) || id}"`);
 }
 
 function publishAllToGMH() {
@@ -503,10 +810,11 @@ function publishAllToGMH() {
   const m = document.getElementById("adm-hero-meta")?.value.trim();
   if (t) stateData.heroTitle = t;
   if (m) stateData.heroMeta = m;
-  persistState("All catalog changes synced to GMH.");
+  persistState("All catalog changes synced to GMH.", "Synced live catalog");
 }
 
 function renderAdminUI() {
+  mergeKnownUsersFromActivity();
   const heroTitleInp = document.getElementById("adm-hero-title");
   const heroMetaInp = document.getElementById("adm-hero-meta");
   if (heroTitleInp && document.activeElement !== heroTitleInp) heroTitleInp.value = stateData.heroTitle || "";
@@ -518,45 +826,59 @@ function renderAdminUI() {
     if (!stateData.movies.length) {
       listEl.innerHTML = '<small style="color:#888">No movies in catalog yet.</small>';
     } else {
-      listEl.innerHTML = stateData.movies.map(m => `
-        <div class="movie-row">
-          <div style="flex:1;min-width:0">
-            <b style="font-size:14px;">${m.title}</b><br>
-            <small style="color:#8e94a8;font-size:11.5px;">${m.meta || ""} &bull; ${m.language || "English / Swahili"}</small><br>
-            <span class="badge rail">${m.rail === "trending" ? "Trending" : "Kenyan Movies"}</span>
-            ${m.cardImageUrl ? `<span class="badge approved">Card Live</span>` : ""}
-            ${m.postedBy ? `<span class="badge">By ${m.postedBy}</span>` : ""}
+      listEl.innerHTML = stateData.movies.map(m => {
+        const flaggedKw = detectCopyrightMatch(m.title);
+        return `
+          <div class="movie-row">
+            <div style="flex:1;min-width:0">
+              <b style="font-size:14px;">${escapeHtml(m.title)}</b><br>
+              <small style="color:#8e94a8;font-size:11.5px;">${escapeHtml(m.meta || "")} &bull; ${escapeHtml(m.language || "English / Swahili")}</small><br>
+              <span class="badge rail">${m.rail === "trending" ? "Trending" : "Kenyan Movies"}</span>
+              ${flaggedKw ? `<span class="badge risk">Possible Copyright</span>` : ""}
+              ${m.cardImageUrl ? `<span class="badge approved">Card Live</span>` : ""}
+              ${m.postedBy ? `<span class="badge">By ${escapeHtml(m.postedBy)}</span>` : ""}
+            </div>
+            <button type="button" class="btn btn-dark btn-sm" onclick="setHeroFromMovie('${escapeHtml(m.id)}')">Hero</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeAdminMovie('${escapeHtml(m.id)}')">Delete</button>
           </div>
-          <button type="button" class="btn btn-dark btn-sm" onclick="setHeroFromMovie('${m.id}')">Hero</button>
-          <button type="button" class="btn btn-danger btn-sm" onclick="removeAdminMovie('${m.id}')">Delete</button>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
   }
 
   const pendingCount = getPendingArray().length;
   const kenyanCount = stateData.movies.filter(m => m.rail !== "trending").length;
   const trendingCount = stateData.movies.filter(m => m.rail === "trending").length;
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const watchesToday = (Array.isArray(activityData.watches) ? activityData.watches : [])
+    .filter(w => (w.ts || 0) >= startOfToday).length;
 
+  const statUsers = document.getElementById("stat-users");
   const statMovies = document.getElementById("stat-movies");
   const statPending = document.getElementById("stat-pending");
+  const statWatchesToday = document.getElementById("stat-watches-today");
   const statKenyan = document.getElementById("stat-kenyan");
   const statTrending = document.getElementById("stat-trending");
   const tabPending = document.getElementById("tab-pending-count");
+
+  if (statUsers) statUsers.textContent = String(usersList.length);
   if (statMovies) statMovies.textContent = String(stateData.movies.length);
   if (statPending) statPending.textContent = String(pendingCount);
   if (tabPending) tabPending.textContent = String(pendingCount);
+  if (statWatchesToday) statWatchesToday.textContent = String(watchesToday);
   if (statKenyan) statKenyan.textContent = String(kenyanCount);
   if (statTrending) statTrending.textContent = String(trendingCount);
 }
 
 function getAllEvents() {
-  const categories = ["logins", "posts", "watches", "downloads"];
+  const categories = ["logins", "posts", "watches", "downloads", "edits"];
   const all = [];
   categories.forEach(cat => {
     const arr = Array.isArray(activityData[cat]) ? activityData[cat] : [];
     arr.forEach(ev => {
-      all.push(Object.assign({}, ev, { category: cat }));
+      const handle = normalizeHandle(ev.userHandle, ev.userName);
+      all.push(Object.assign({}, ev, { category: cat, userHandle: handle }));
     });
   });
   return all.sort((a, b) => (b.ts || 0) - (a.ts || 0));
@@ -565,31 +887,86 @@ function getAllEvents() {
 function populateViewerFilter(allEvents) {
   const sel = document.getElementById("trk-user");
   if (!sel) return;
-  const current = sel.value || "all";
-  const names = Array.from(new Set(allEvents.map(e => e.userName).filter(Boolean)));
-  sel.innerHTML = '<option value="all">All Viewers</option>' +
-    names.map(n => `<option value="${n.replace(/"/g, "&quot;")}">${n}</option>`).join("");
-  if (Array.from(sel.options).some(o => o.value === current)) {
-    sel.value = current;
+  const current = spotlightHandle || sel.value || "all";
+  const handles = Array.from(new Set([
+    ...usersList.map(u => u.handle),
+    ...allEvents.map(e => e.userHandle)
+  ].filter(Boolean)));
+
+  sel.innerHTML = '<option value="all">User: All Users</option>' +
+    handles.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join("");
+  if (Array.from(sel.options).some(o => o.value.toLowerCase() === current.toLowerCase())) {
+    const matchOpt = Array.from(sel.options).find(o => o.value.toLowerCase() === current.toLowerCase());
+    if (matchOpt) sel.value = matchOpt.value;
   }
+}
+
+function openUserActivitySpotlight(handle) {
+  spotlightHandle = normalizeHandle(handle);
+  const banner = document.getElementById("trk-spotlight");
+  const bannerHandle = document.getElementById("trk-spotlight-handle");
+  if (banner) banner.classList.add("on");
+  if (bannerHandle) bannerHandle.textContent = spotlightHandle;
+  switchScreen("tracker", document.getElementById("tab-tracker"));
+  renderTrackerList();
+}
+
+function clearUserSpotlight() {
+  spotlightHandle = "";
+  const banner = document.getElementById("trk-spotlight");
+  const sel = document.getElementById("trk-user");
+  if (banner) banner.classList.remove("on");
+  if (sel) sel.value = "all";
+  renderTrackerList();
+}
+
+function onTrackerUserDropdownChange() {
+  const sel = document.getElementById("trk-user");
+  const val = (sel && sel.value) || "all";
+  spotlightHandle = val === "all" ? "" : normalizeHandle(val);
+  const banner = document.getElementById("trk-spotlight");
+  const bannerHandle = document.getElementById("trk-spotlight-handle");
+  if (spotlightHandle) {
+    if (banner) banner.classList.add("on");
+    if (bannerHandle) bannerHandle.textContent = spotlightHandle;
+  } else if (banner) {
+    banner.classList.remove("on");
+  }
+  renderTrackerList();
+}
+
+function isWithinRange(ts, rangeVal) {
+  if (rangeVal === "all") return true;
+  const eventTs = ts || Date.now();
+  const now = new Date();
+  if (rangeVal === "today") {
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    return eventTs >= startOfToday;
+  }
+  if (rangeVal === "week") {
+    return eventTs >= (Date.now() - 7 * 24 * 60 * 60 * 1000);
+  }
+  return true;
 }
 
 function renderTrackerList() {
   const allEvents = getAllEvents();
   populateViewerFilter(allEvents);
 
+  const rangeFilter = document.getElementById("trk-range")?.value || "all";
   const typeFilter = document.getElementById("trk-type")?.value || "all";
-  const userFilter = document.getElementById("trk-user")?.value || "all";
+  const activeUser = spotlightHandle || (document.getElementById("trk-user")?.value || "all");
   const searchQ = (document.getElementById("trk-search")?.value || "").trim().toLowerCase();
   const listEl = document.getElementById("trk-list");
   if (!listEl) return;
 
   const filtered = allEvents.filter(ev => {
+    const matchesRange = isWithinRange(ev.ts, rangeFilter);
     const matchesType = typeFilter === "all" || ev.category === typeFilter;
-    const matchesUser = userFilter === "all" || ev.userName === userFilter;
-    const hay = ((ev.userName || "") + " " + (ev.detail || "") + " " + (ev.device || "")).toLowerCase();
+    const matchesUser = activeUser === "all" || ev.userHandle.toLowerCase() === activeUser.toLowerCase();
+    const hay = ((ev.userName || "") + " " + (ev.userHandle || "") + " " + (ev.detail || "") + " " + (ev.device || "")).toLowerCase();
     const matchesSearch = !searchQ || hay.includes(searchQ);
-    return matchesType && matchesUser && matchesSearch;
+    return matchesRange && matchesType && matchesUser && matchesSearch;
   });
 
   if (!filtered.length) {
@@ -598,29 +975,31 @@ function renderTrackerList() {
   }
 
   const labelMap = {
-    logins: "Login / Session",
-    posts: "Movie Post",
+    logins: "Login",
+    posts: "Upload",
     watches: "Watch",
-    downloads: "Download"
+    downloads: "Download",
+    edits: "Edit"
   };
 
-  listEl.innerHTML = filtered.slice(0, 60).map(ev => `
+  listEl.innerHTML = filtered.slice(0, 80).map(ev => `
     <div class="evt-item">
       <div style="flex:1;min-width:0">
-        <span class="evt-tag evt-${ev.category}">${labelMap[ev.category] || ev.category}</span><br>
-        <b style="font-size:13px;">${ev.userName || "Viewer"}</b>
-        <span style="font-size:12.5px;color:#d1d5db;"> &mdash; ${ev.detail || ""}</span>
+        <span class="evt-tag evt-${escapeHtml(ev.category)}">${labelMap[ev.category] || ev.category}</span>
+        <span class="user-handle" style="margin-left:6px;" onclick="openUserActivitySpotlight('${escapeHtml(ev.userHandle)}')">${escapeHtml(ev.userHandle)}</span><br>
+        <b style="font-size:13px;">${escapeHtml(ev.userName || "Viewer")}</b>
+        <span style="font-size:12.5px;color:#d1d5db;"> &mdash; ${escapeHtml(ev.detail || "")}</span>
       </div>
       <div class="evt-meta">
-        <div>${ev.time || ""}</div>
-        <div>${ev.device || ""}</div>
+        <div>${escapeHtml(ev.time || "")}</div>
+        <div>${escapeHtml(ev.device || "")}</div>
       </div>
     </div>
   `).join("");
 }
 
 function clearActivityLog() {
-  activityData = { logins: [], posts: [], watches: [], downloads: [] };
+  activityData = { logins: [], posts: [], watches: [], downloads: [], edits: [] };
   try { localStorage.setItem(ACTIVITY_DB_PATH, JSON.stringify(activityData)); } catch (e) {}
   if (dbInstance) {
     dbInstance.ref(ACTIVITY_DB_PATH).set(activityData).catch(() => {});
@@ -638,6 +1017,10 @@ function clearActivityLog() {
         movies: normalizeMovies(cachedState.movies)
       });
     }
+    const cachedUsers = JSON.parse(localStorage.getItem(USERS_DB_PATH));
+    if (Array.isArray(cachedUsers) && cachedUsers.length) {
+      usersList = cachedUsers;
+    }
     const cachedAct = JSON.parse(localStorage.getItem(ACTIVITY_DB_PATH));
     if (cachedAct && typeof cachedAct === "object") {
       activityData = Object.assign({}, activityData, cachedAct);
@@ -646,6 +1029,7 @@ function clearActivityLog() {
 
   renderAdminUI();
   renderReviewList();
+  renderUsersList();
   renderTrackerList();
 
   if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith("YOUR_")) return;
@@ -664,6 +1048,16 @@ function clearActivityLog() {
       }
     });
 
+    dbInstance.ref(USERS_DB_PATH).on("value", snap => {
+      const val = snap.val();
+      if (Array.isArray(val) && val.length) {
+        usersList = val;
+        try { localStorage.setItem(USERS_DB_PATH, JSON.stringify(usersList)); } catch (e) {}
+        renderAdminUI();
+        renderUsersList();
+      }
+    });
+
     dbInstance.ref(PENDING_PATH).on("value", snap => {
       pendingMap = snap.val() || {};
       renderAdminUI();
@@ -677,7 +1071,8 @@ function clearActivityLog() {
           logins: Array.isArray(val.logins) ? val.logins : [],
           posts: Array.isArray(val.posts) ? val.posts : [],
           watches: Array.isArray(val.watches) ? val.watches : [],
-          downloads: Array.isArray(val.downloads) ? val.downloads : []
+          downloads: Array.isArray(val.downloads) ? val.downloads : [],
+          edits: Array.isArray(val.edits) ? val.edits : []
         };
         try { localStorage.setItem(ACTIVITY_DB_PATH, JSON.stringify(activityData)); } catch (e) {}
         renderAdminUI();
