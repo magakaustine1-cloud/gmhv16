@@ -31,6 +31,8 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border-radius:10px;font-weight:bold;font-size:13.5px;border:none;cursor:pointer;color:#fff}
 .btn-grad{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316)}
 .btn-dark{background:#181e30;border:1px solid #303954}
+.btn-card{background:#1d4ed8;border:1px solid #3b82f6;color:#fff}
+.btn-card.done{background:#166534;border-color:#22c55e}
 .btn-approve{background:#15803d;border:1px solid #22c55e;color:#fff}
 .btn-danger{background:#2a1419;border:1px solid #5c232f;color:#fca5a5}
 .btn-sm{padding:7px 11px;font-size:11.5px;border-radius:8px}
@@ -48,12 +50,17 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
 .hero-preview span{color:#b4b8c8;font-size:12px;display:block;margin-top:4px}
 
 .movie-row{display:flex;gap:10px;align-items:center;background:#151a29;border:1px solid #252c42;border-radius:12px;padding:10px;margin-bottom:9px}
+.rev-top{display:flex;gap:12px;align-items:flex-start}
+.rev-poster{width:64px;height:82px;border-radius:9px;display:flex;align-items:flex-end;padding:5px;font-size:9px;font-weight:900;text-align:center;flex-shrink:0;overflow:hidden;position:relative;color:#fff;background:#1e3a8a}
+.rev-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:9px}
+.rev-poster span{position:relative;z-index:1;text-shadow:0 1px 4px rgba(0,0,0,0.95);width:100%}
 .review-card{background:#151a29;border:1px solid #252c42;border-radius:12px;padding:12px;margin-bottom:10px}
 .review-card video{width:100%;max-height:210px;border-radius:10px;background:#000;margin-top:8px}
 .review-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .badge{display:inline-block;font-size:10px;font-weight:bold;padding:3px 7px;border-radius:6px;background:#1e263d;color:#60a5fa;margin-top:4px;margin-right:4px}
 .badge.rail{color:#f97316}
 .badge.pending{background:rgba(249,115,22,0.18);color:#fdba74}
+.badge.approved{background:rgba(74,222,128,0.16);color:#4ade80}
 
 .filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .filter-bar select,.filter-bar input{flex:1;min-width:130px;margin:0;padding:9px 11px;font-size:13px}
@@ -109,7 +116,7 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
   <div id="screen-review" class="screen">
     <div class="box">
       <h3>Creator Review Queue</h3>
-      <span class="sub-hint">Preview submissions from creator.html. Approve to publish live or Reject to remove.</span>
+      <span class="sub-hint">Preview submissions from creator.html. Approve the movie card or approve the full movie to go live.</span>
       <div id="adm-review-list"><small style="color:#888;">Checking pending submissions...</small></div>
     </div>
   </div>
@@ -300,15 +307,27 @@ function renderReviewList() {
 
   listEl.innerHTML = items.map(item => {
     const vidSrc = item.video || item.videoUrl || "";
+    const cardImg = item.cardImageUrl || item.cardImage || item.image || "";
     const mbText = item.videoBytes ? " &bull; " + (item.videoBytes / (1024 * 1024)).toFixed(1) + " MB" : "";
+    const posterHtml = cardImg
+      ? `<img src="${cardImg}" alt="${item.title}"><span>${item.title}</span>`
+      : `<span>${item.title}</span>`;
+
     return `
       <div class="review-card">
-        <b style="font-size:15px;">${item.title}</b><br>
-        <small style="color:#8e94a8;font-size:11.5px;">By ${item.creator || "Creator"} &bull; ${item.meta || "Drama &bull; 2026"}${mbText}</small><br>
-        <span class="badge pending">PENDING</span>
-        <span class="badge rail">${item.rail === "trending" ? "Trending Now in Kenya" : "Kenyan Movies"}</span>
+        <div class="rev-top">
+          <div class="rev-poster">${posterHtml}</div>
+          <div style="flex:1;min-width:0;">
+            <b style="font-size:15px;">${item.title}</b><br>
+            <small style="color:#8e94a8;font-size:11.5px;">By ${item.creator || "Creator"} &bull; ${item.meta || "Drama &bull; 2026"}${mbText}</small><br>
+            <span class="badge pending">PENDING</span>
+            <span class="badge rail">${item.rail === "trending" ? "Trending Now in Kenya" : "Kenyan Movies"}</span>
+            ${cardImg ? `<span class="badge ${item.cardApproved ? "approved" : ""}">${item.cardApproved ? "Card Approved" : "Card Ready"}</span>` : ""}
+          </div>
+        </div>
         ${vidSrc ? `<video src="${vidSrc}" controls playsinline></video>` : `<small style="color:#fca5a5;display:block;margin-top:6px;">No video URL attached</small>`}
         <div class="review-actions">
+          ${cardImg ? `<button type="button" class="btn btn-card btn-sm ${item.cardApproved ? "done" : ""}" onclick="approveReviewCard('${item._key}')">${item.cardApproved ? "Card Approved" : "Approve Card"}</button>` : ""}
           <button type="button" class="btn btn-approve btn-sm" onclick="approveReviewItem('${item._key}')">Approve &amp; Go Live</button>
           <button type="button" class="btn btn-danger btn-sm" onclick="rejectReviewItem('${item._key}')">Reject</button>
         </div>
@@ -317,24 +336,92 @@ function renderReviewList() {
   }).join("");
 }
 
+async function approveReviewCard(key) {
+  const item = pendingMap[key];
+  if (!item) return;
+  const cardImg = item.cardImageUrl || item.cardImage || item.image || "";
+  if (!cardImg) {
+    showNotice("No movie card image on this submission.");
+    return;
+  }
+
+  const movies = normalizeMovies(stateData.movies).slice();
+  const idx = movies.findIndex(
+    m => (item.id && m.id === item.id) || (m.title && m.title.toLowerCase() === String(item.title || "").toLowerCase())
+  );
+
+  if (idx >= 0) {
+    movies[idx] = Object.assign({}, movies[idx], {
+      cardImageUrl: cardImg,
+      cardPublicId: item.cardPublicId || movies[idx].cardPublicId || "",
+      cardImageName: item.cardImageName || movies[idx].cardImageName || ""
+    });
+  } else {
+    movies.unshift({
+      id: item.id || ("m_" + Date.now()),
+      title: item.title,
+      meta: item.meta || "Drama &bull; 2026",
+      language: item.language || "English / Swahili",
+      rail: item.rail === "trending" ? "trending" : "kenyan",
+      color: item.color || (item.rail === "trending" ? "c5" : "c1"),
+      cardImageUrl: cardImg,
+      cardPublicId: item.cardPublicId || "",
+      cardImageName: item.cardImageName || "",
+      video: item.video || item.videoUrl || "",
+      videoUrl: item.videoUrl || item.video || "",
+      postedBy: item.creator || "Creator",
+      fileType: item.fileType || "video/mp4"
+    });
+  }
+
+  stateData.movies = movies;
+  if (stateData.heroMovieId === item.id || stateData.heroTitle === item.title) {
+    stateData.heroCardImageUrl = cardImg;
+  }
+
+  try { localStorage.setItem(DB_PATH, JSON.stringify(stateData)); } catch (e) {}
+  if (dbInstance) {
+    await dbInstance.ref(DB_PATH).set(stateData).catch(() => {});
+    await dbInstance.ref(`${PENDING_PATH}/${key}`).update({ cardApproved: true }).catch(() => {});
+  }
+  if (pendingMap[key]) pendingMap[key].cardApproved = true;
+  renderAdminUI();
+  renderReviewList();
+  showNotice(`Approved movie card for "${item.title}"!`);
+}
+
 async function approveReviewItem(key) {
   const item = pendingMap[key];
   if (!item) return;
   const src = item.video || item.videoUrl || "";
+  const cardImg = item.cardImageUrl || item.cardImage || item.image || "";
+  const movieId = item.id || ("m_" + Date.now());
   const liveMovie = {
-    id: "m_" + Date.now(),
+    id: movieId,
     title: item.title,
     meta: item.meta || "Drama &bull; 2026",
     language: item.language || "English / Swahili",
     rail: item.rail === "trending" ? "trending" : "kenyan",
     color: item.color || (item.rail === "trending" ? "c5" : "c1"),
+    cardImageUrl: cardImg,
+    cardPublicId: item.cardPublicId || "",
+    cardImageName: item.cardImageName || "",
     video: src,
     videoUrl: src,
     postedBy: item.creator || "Creator",
     fileType: item.fileType || "video/mp4"
   };
 
-  stateData.movies = [liveMovie].concat(stateData.movies || []);
+  const existing = normalizeMovies(stateData.movies);
+  const idx = existing.findIndex(
+    m => (m.id && m.id === movieId) || (m.title && m.title.toLowerCase() === String(item.title || "").toLowerCase())
+  );
+  if (idx >= 0) {
+    existing[idx] = Object.assign({}, existing[idx], liveMovie);
+    stateData.movies = existing;
+  } else {
+    stateData.movies = [liveMovie].concat(existing);
+  }
   try { localStorage.setItem(DB_PATH, JSON.stringify(stateData)); } catch (e) {}
 
   if (dbInstance) {
@@ -372,6 +459,7 @@ function setHeroFromMovie(id) {
   stateData.heroMovieId = found.id;
   stateData.heroTitle = found.title;
   stateData.heroMeta = (found.meta || "Drama &bull; 2025") + " &bull; Kenya";
+  if (found.cardImageUrl) stateData.heroCardImageUrl = found.cardImageUrl;
   persistState('"' + found.title + '" set as Hero banner.');
 }
 
@@ -436,6 +524,7 @@ function renderAdminUI() {
             <b style="font-size:14px;">${m.title}</b><br>
             <small style="color:#8e94a8;font-size:11.5px;">${m.meta || ""} &bull; ${m.language || "English / Swahili"}</small><br>
             <span class="badge rail">${m.rail === "trending" ? "Trending" : "Kenyan Movies"}</span>
+            ${m.cardImageUrl ? `<span class="badge approved">Card Live</span>` : ""}
             ${m.postedBy ? `<span class="badge">By ${m.postedBy}</span>` : ""}
           </div>
           <button type="button" class="btn btn-dark btn-sm" onclick="setHeroFromMovie('${m.id}')">Hero</button>
