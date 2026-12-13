@@ -93,6 +93,7 @@ h3{font-size:18px}
 
 .video-player-wrap{width:100%;height:34vh;min-height:210px;max-height:300px;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
 .video-player-wrap video{width:100%;height:100%;max-height:none;object-fit:cover;display:block;transition:filter 0.15s ease}
+.video-player-wrap iframe{width:100%;height:100%;border:0;display:none;background:#000}
 
 .player-stage{position:relative;border-radius:0;overflow:hidden;background:#000;border:none;border-bottom:1px solid #1e2230;display:flex;flex-direction:column}
 .player-stage:fullscreen,
@@ -107,6 +108,7 @@ h3{font-size:18px}
 #watch-view.pseudo-full .player-head,
 #watch-view.pseudo-full .player-line,
 #watch-view.pseudo-full .movie-detail-card,
+#watch-view.pseudo-full .episodes-switcher-card,
 #watch-view.pseudo-full .player-footer,
 #watch-view.pseudo-full .watch-feed-section{display:none}
 #watch-view.pseudo-full .player-stage{flex:1;border:none;border-radius:0;display:flex;flex-direction:column;justify-content:space-between}
@@ -114,6 +116,7 @@ h3{font-size:18px}
 #watch-view.pseudo-full .player-stage video{flex:1;max-height:none;height:100%;width:100%;min-height:0;object-fit:contain}
 
 .gmh-controls{background:#0d0f16;border-top:1px solid #1e2230;padding:10px 12px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.gmh-controls.embed-mode{display:none}
 .gmh-seek-row{display:flex;align-items:center;gap:8px;font-size:11px;color:#b4b8c8}
 .gmh-seek{flex:1;accent-color:#f97316;height:5px;cursor:pointer}
 .gmh-sliders-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#151928;border:1px solid #252c42;border-radius:10px;padding:8px 10px}
@@ -144,6 +147,16 @@ h3{font-size:18px}
 .movie-detail-actions{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
 .movie-mini-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:8px;background:#181d2e;border:1px solid #2f3650;color:#fff;font-size:11.5px;font-weight:bold;cursor:pointer}
 .movie-mini-btn.active{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);border:none}
+
+/* SERIES EPISODE SWITCHER */
+.episodes-switcher-card{display:none;margin:10px 12px 0;background:#111420;border:1px solid #252b40;border-radius:14px;padding:12px}
+.episodes-switcher-card.on{display:block}
+.episodes-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.episodes-head b{font-size:14px;color:#fff}
+.episodes-head small{font-size:11px;color:#9da0b0}
+.episodes-list{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.ep-pill{padding:8px 12px;border-radius:10px;background:#181d2e;border:1px solid #2e3650;color:#cbd5e1;font-size:12px;font-weight:bold;cursor:pointer;flex-shrink:0;white-space:nowrap}
+.ep-pill.on{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;border:none}
 
 .player-footer{margin:10px 12px 0;background:#111420;border:1px solid #222738;border-radius:10px;padding:10px 12px;color:#b4b8c8;font-size:12px}
 
@@ -225,8 +238,9 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
         <div class="player-line"></div>
         <div class="video-player-wrap">
           <video id="player-video" autoplay playsinline></video>
+          <iframe id="player-iframe" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
-        <div class="gmh-controls">
+        <div id="gmh-controls" class="gmh-controls">
           <div class="gmh-seek-row">
             <span id="gmh-time-cur">0:00</span>
             <input id="gmh-seek" class="gmh-seek" type="range" min="0" max="100" value="0" step="0.1" oninput="seekVideo(this.value)">
@@ -290,11 +304,20 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
         </div>
       </div>
 
+      <!-- SERIES EPISODE SWITCHER -->
+      <div id="episodes-switcher-card" class="episodes-switcher-card">
+        <div class="episodes-head">
+          <b>Episodes</b>
+          <small id="episodes-count-label">0 episodes</small>
+        </div>
+        <div id="episodes-list" class="episodes-list"></div>
+      </div>
+
       <div class="player-footer">
         <small id="player-status"></small>
       </div>
 
-      <!-- DOWNWARD SCROLLABLE POST CARDS LIST -->
+      <!-- DOWNWARD SCROLLABLE POST CARDS UNDER PLAYER -->
       <div class="watch-feed-section">
         <div class="watch-feed-heading">
           <h3>More Movies</h3>
@@ -659,6 +682,8 @@ const PLAYBACK_SPEEDS = [1, 1.25, 1.5];
 let currentHeroMovieId = "";
 let activeObjectUrl = "";
 let activeCardMovie = null;
+let activeEpisodes = [];
+let activeEpisodeIndex = 0;
 let activePlayingMovieKey = "";
 let cardImageUrlMap = {};
 let activeSearchGenre = "All";
@@ -711,6 +736,70 @@ const DEFAULT_MOVIES = [
 ];
 
 let liveCatalog = DEFAULT_MOVIES.slice();
+
+function isDirectVideoSource(url) {
+  const clean = String(url || "").trim();
+  if (!clean) return false;
+  if (clean.startsWith("blob:")) return true;
+  return /\.(mp4|webm|ogg|mov|m3u8)(\?|#|$)/i.test(clean);
+}
+
+function getMovieEpisodes(movie) {
+  if (!movie || !Array.isArray(movie.episodes)) return [];
+  return movie.episodes
+    .filter(ep => ep && (ep.embedUrl || ep.videoUrl || ep.url))
+    .map((ep, idx) => ({
+      ep: Number(ep.ep) || (idx + 1),
+      title: String(ep.title || `Episode ${idx + 1}`),
+      embedUrl: String(ep.embedUrl || ep.videoUrl || ep.url || "")
+    }));
+}
+
+function renderEpisodeSwitcher(movie, selectedIdx) {
+  const cardEl = document.getElementById("episodes-switcher-card");
+  const listEl = document.getElementById("episodes-list");
+  const countEl = document.getElementById("episodes-count-label");
+  if (!cardEl || !listEl) return;
+
+  const episodes = getMovieEpisodes(movie);
+  activeEpisodes = episodes;
+  activeEpisodeIndex = Math.max(0, Math.min(selectedIdx || 0, Math.max(0, episodes.length - 1)));
+
+  if (!episodes.length) {
+    cardEl.classList.remove("on");
+    listEl.innerHTML = "";
+    return;
+  }
+
+  cardEl.classList.add("on");
+  if (countEl) {
+    countEl.textContent = episodes.length + (episodes.length === 1 ? " episode" : " episodes");
+  }
+
+  listEl.innerHTML = episodes.map((ep, idx) => {
+    const isCurrent = idx === activeEpisodeIndex;
+    const label = `Ep ${ep.ep}: ${ep.title}`;
+    return `<button type="button" class="ep-pill ${isCurrent ? "on" : ""}" onclick="selectSeriesEpisode(${idx})">${escapeHtml(label)}</button>`;
+  }).join("");
+}
+
+function selectSeriesEpisode(idx) {
+  if (!activeEpisodes.length || idx < 0 || idx >= activeEpisodes.length) return;
+  activeEpisodeIndex = idx;
+  const ep = activeEpisodes[idx];
+  const vidEl = document.getElementById("player-video");
+  const iframeEl = document.getElementById("player-iframe");
+  const statusEl = document.getElementById("player-status");
+  const playBtn = document.getElementById("gmh-play-btn");
+  const titleEl = document.getElementById("player-title");
+
+  if (titleEl && activeCardMovie) {
+    titleEl.textContent = `${activeCardMovie.title} — Ep ${ep.ep}: ${ep.title}`;
+  }
+
+  renderEpisodeSwitcher(Object.assign({}, activeCardMovie || {}, { episodes: activeEpisodes }), idx);
+  attachStreamSource(vidEl, iframeEl, statusEl, playBtn, ep.embedUrl, `Ep ${ep.ep} (${ep.title})`);
+}
 
 function loadTmdbCache() {
   try {
@@ -1834,7 +1923,10 @@ function renderWatchMoreMovies(currentMovie) {
     const isPlaying = (activeId && m.id === activeId) || (!activeId && m.title.toLowerCase() === activeTitle);
     const safeColor = ["c1","c2","c3","c4","c5","c6","c7","c8"].includes(m.color) ? m.color : "c1";
     const escapedTitle = String(m.title).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-    const railLabel = m.rail === "trending" ? "Trending" : "Kenyan Movies";
+    const epCount = getMovieEpisodes(m).length;
+    const railLabel = m.type === "series" || epCount > 0
+      ? `Series (${epCount || 1} Ep)`
+      : (m.rail === "trending" ? "Trending" : "Kenyan Movies");
     return `
       <div class="watch-post-card ${isPlaying ? "now-playing" : ""}" onclick="openVideoById('${escapeHtml(m.id || "")}','${escapedTitle}')">
         <div class="watch-post-poster ${safeColor}">${renderPosterContent(m, idx > 2)}</div>
@@ -1983,8 +2075,8 @@ async function downloadMovieFileToDevice(movie) {
 
   const localEntry = targetId && vMap[targetId];
   const hostedUrl = (localEntry && localEntry.url) || movie.videoUrl || movie.video || "";
-  if (!hostedUrl) {
-    if (statusEl) statusEl.textContent = 'Added "' + movie.title + '" to Downloads list (no video file/URL attached).';
+  if (!hostedUrl || !isDirectVideoSource(hostedUrl)) {
+    if (statusEl) statusEl.textContent = 'Saved "' + movie.title + '" to Downloads list.';
     return;
   }
 
@@ -2057,25 +2149,48 @@ function saveLocalVideoMap(map) {
   } catch (e) {}
 }
 
-function attachStreamSource(vidEl, statusEl, playBtn, srcUrl, labelText) {
-  if (activeObjectUrl && activeObjectUrl !== srcUrl) {
-    URL.revokeObjectURL(activeObjectUrl);
-    activeObjectUrl = "";
+function attachStreamSource(vidEl, iframeEl, statusEl, playBtn, srcUrl, labelText) {
+  const controlsEl = document.getElementById("gmh-controls");
+  if (!srcUrl) {
+    if (iframeEl) { iframeEl.removeAttribute("src"); iframeEl.style.display = "none"; }
+    if (vidEl) { vidEl.pause(); vidEl.removeAttribute("src"); vidEl.load(); vidEl.style.display = "block"; }
+    if (controlsEl) controlsEl.classList.remove("embed-mode");
+    return;
   }
-  if (srcUrl && srcUrl.startsWith("blob:")) {
-    activeObjectUrl = srcUrl;
-  }
-  vidEl.src = srcUrl;
-  vidEl.load();
-  applyPlaybackSpeed();
-  applySoundAndLight();
-  statusEl.textContent = "Playing: " + labelText;
-  const playPromise = vidEl.play();
-  if (playPromise && playPromise.catch) {
-    playPromise.catch(() => {
-      if (playBtn) playBtn.textContent = "Play";
-      statusEl.textContent = "Ready: " + labelText + " — tap Play to start.";
-    });
+
+  if (isDirectVideoSource(srcUrl)) {
+    if (iframeEl) { iframeEl.removeAttribute("src"); iframeEl.style.display = "none"; }
+    if (controlsEl) controlsEl.classList.remove("embed-mode");
+    if (activeObjectUrl && activeObjectUrl !== srcUrl) {
+      URL.revokeObjectURL(activeObjectUrl);
+      activeObjectUrl = "";
+    }
+    if (srcUrl.startsWith("blob:")) {
+      activeObjectUrl = srcUrl;
+    }
+    if (vidEl) {
+      vidEl.style.display = "block";
+      vidEl.src = srcUrl;
+      vidEl.load();
+      applyPlaybackSpeed();
+      applySoundAndLight();
+      const playPromise = vidEl.play();
+      if (playPromise && playPromise.catch) {
+        playPromise.catch(() => {
+          if (playBtn) playBtn.textContent = "Play";
+          if (statusEl) statusEl.textContent = "Ready: " + labelText + " — tap Play to start.";
+        });
+      }
+    }
+    if (statusEl) statusEl.textContent = "Playing: " + labelText;
+  } else {
+    if (vidEl) { vidEl.pause(); vidEl.removeAttribute("src"); vidEl.load(); vidEl.style.display = "none"; }
+    if (controlsEl) controlsEl.classList.add("embed-mode");
+    if (iframeEl) {
+      iframeEl.style.display = "block";
+      iframeEl.src = srcUrl;
+    }
+    if (statusEl) statusEl.textContent = "Streaming embed: " + labelText;
   }
 }
 
@@ -2094,12 +2209,14 @@ async function openVideoById(id, fallbackTitle, extraOverrides) {
   lastTrackedWatchTitle = "";
 
   renderMovieDetailCard(movie);
+  renderEpisodeSwitcher(movie, 0);
   renderWatchMoreMovies(movie);
   logUserEvent("watches", 'Opened stream for "' + movie.title + '"', { movieTitle: movie.title });
 
   const watchView = document.getElementById("watch-view");
   const titleEl = document.getElementById("player-title");
   const vidEl = document.getElementById("player-video");
+  const iframeEl = document.getElementById("player-iframe");
   const statusEl = document.getElementById("player-status");
   const seekEl = document.getElementById("gmh-seek");
   const curEl = document.getElementById("gmh-time-cur");
@@ -2118,7 +2235,12 @@ async function openVideoById(id, fallbackTitle, extraOverrides) {
   if (playBtn) playBtn.textContent = "Play";
   if (fullBtn) fullBtn.textContent = "Full";
 
-  if (titleEl) titleEl.textContent = movie.title;
+  const episodes = getMovieEpisodes(movie);
+  if (titleEl) {
+    titleEl.textContent = episodes.length
+      ? `${movie.title} — Ep ${episodes[0].ep}: ${episodes[0].title}`
+      : movie.title;
+  }
   if (watchView) watchView.classList.remove("pseudo-full");
   document.body.classList.add("watch-active");
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2162,26 +2284,28 @@ async function openVideoById(id, fallbackTitle, extraOverrides) {
 
   if (dbRecord && dbRecord.blob) {
     const freshUrl = URL.createObjectURL(dbRecord.blob);
-    attachStreamSource(vidEl, statusEl, playBtn, freshUrl, dbRecord.name || movie.title);
+    attachStreamSource(vidEl, iframeEl, statusEl, playBtn, freshUrl, dbRecord.name || movie.title);
     return;
   }
 
   const vidEntry = (targetId && vMap[targetId]) || (targetId === currentHeroMovieId ? vMap.hero : null);
   if (vidEntry && vidEntry.url) {
-    attachStreamSource(vidEl, statusEl, playBtn, vidEntry.url, vidEntry.name || movie.title);
+    attachStreamSource(vidEl, iframeEl, statusEl, playBtn, vidEntry.url, vidEntry.name || movie.title);
     return;
   }
 
-  const hostedUrl = movie.videoUrl || movie.video;
+  const firstEpUrl = episodes.length ? episodes[0].embedUrl : "";
+  const hostedUrl = firstEpUrl || movie.videoUrl || movie.video;
   if (hostedUrl) {
-    attachStreamSource(vidEl, statusEl, playBtn, hostedUrl, movie.videoName || movie.title);
+    const label = episodes.length ? `Ep ${episodes[0].ep} (${episodes[0].title})` : (movie.videoName || movie.title);
+    attachStreamSource(vidEl, iframeEl, statusEl, playBtn, hostedUrl, label);
     return;
   }
 
-  vidEl.removeAttribute("src");
+  attachStreamSource(vidEl, iframeEl, statusEl, playBtn, "", "");
   statusEl.textContent = movie.videoName
     ? 'Gallery file "' + movie.videoName + '" has no cloud URL yet—enable Firebase Storage rules or play on the device that posted it.'
-    : "No gallery video attached to this title yet.";
+    : "No gallery video or embed link attached to this title yet.";
 }
 
 function openVideoByTitle(title) {
@@ -2198,6 +2322,9 @@ function playHeroVideo() {
 function closePlayer() {
   const watchView = document.getElementById("watch-view");
   const vidEl = document.getElementById("player-video");
+  const iframeEl = document.getElementById("player-iframe");
+  const controlsEl = document.getElementById("gmh-controls");
+  const epCard = document.getElementById("episodes-switcher-card");
   const fullBtn = document.getElementById("gmh-full-btn");
   if (vidEl) {
     recordPlaybackPosition(vidEl.currentTime, vidEl.duration);
@@ -2211,7 +2338,16 @@ function closePlayer() {
     vidEl.pause();
     vidEl.removeAttribute("src");
     vidEl.load();
+    vidEl.style.display = "block";
   }
+  if (iframeEl) {
+    iframeEl.removeAttribute("src");
+    iframeEl.style.display = "none";
+  }
+  if (controlsEl) controlsEl.classList.remove("embed-mode");
+  if (epCard) epCard.classList.remove("on");
+  activeEpisodes = [];
+  activeEpisodeIndex = 0;
   activePlayingMovieKey = "";
   if (activeObjectUrl) {
     URL.revokeObjectURL(activeObjectUrl);
