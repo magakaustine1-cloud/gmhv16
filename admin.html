@@ -69,6 +69,13 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
 .review-card{background:#151a29;border:1px solid #252c42;border-radius:12px;padding:12px;margin-bottom:11px}
 .review-card.flagged{border-color:rgba(248,113,113,0.65);background:#1b1318}
 .review-card video{width:100%;max-height:210px;border-radius:10px;background:#000;margin-top:8px}
+.rev-embed-frame{width:100%;height:210px;border-radius:10px;border:1px solid #2c3552;background:#000;margin-top:8px;display:block}
+.ep-editor-box{margin-top:10px;padding:10px;border-radius:10px;background:#0e121d;border:1px solid #252d46}
+.ep-editor-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;font-weight:bold;color:#f97316}
+.ep-edit-row{background:#151a29;border:1px solid #262e47;border-radius:9px;padding:8px;margin-bottom:8px}
+.ep-edit-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:11px;font-weight:bold;color:#93c5fd}
+.ep-edit-inp{width:100%;padding:8px 10px;border-radius:8px;border:1px solid #303956;background:#0c101a;color:#fff;font-size:12px;margin-bottom:6px;outline:none}
+.ep-edit-inp:last-child{margin-bottom:0}
 .copyright-alert{margin-top:8px;padding:8px 10px;border-radius:9px;background:rgba(239,68,68,0.16);border:1px solid rgba(248,113,113,0.45);color:#fca5a5;font-size:11.5px;font-weight:bold}
 .own-check{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12px;color:#e2e8f0;font-weight:bold;cursor:pointer}
 .own-check input{width:16px;height:16px;accent-color:#22c55e}
@@ -84,6 +91,7 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
 .badge.blocked{background:rgba(248,113,113,0.18);color:#fca5a5}
 .badge.creator{background:rgba(168,85,247,0.2);color:#d8b4fe}
 .badge.risk{background:rgba(239,68,68,0.22);color:#fca5a5}
+.badge.series{background:rgba(59,130,246,0.2);color:#93c5fd}
 
 .filter-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .filter-grid select{margin:0;padding:9px 10px;font-size:12.5px}
@@ -152,7 +160,7 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
   <div id="screen-review" class="screen">
     <div class="box">
       <h3>Movie Review Queue</h3>
-      <span class="sub-hint">Verify ownership, check Copyright Shield flags, and approve, reject, or delete submissions.</span>
+      <span class="sub-hint">Verify ownership, edit series episode titles/links or preview embeds, then approve, reject, or delete.</span>
       <div id="adm-review-list"><small style="color:#888;">Checking pending submissions...</small></div>
     </div>
   </div>
@@ -314,6 +322,7 @@ let stateData = {
 };
 
 let pendingMap = {};
+let draftEpisodesByKey = {};
 let usersList = SEED_USERS.slice();
 let activityData = { logins: [], posts: [], watches: [], downloads: [], edits: [] };
 
@@ -333,6 +342,163 @@ function normalizeHandle(raw, fallbackName) {
 function detectCopyrightMatch(title) {
   const lower = String(title || "").toLowerCase();
   return COPYRIGHT_KEYWORDS.find(kw => lower.includes(kw)) || "";
+}
+
+function normalizeEpisodes(rawEpisodes) {
+  if (!Array.isArray(rawEpisodes)) return [];
+  return rawEpisodes
+    .filter(ep => ep && (ep.embedUrl || ep.videoUrl || ep.url || ep.title))
+    .map((ep, idx) => ({
+      ep: Number(ep.ep) || (idx + 1),
+      title: String(ep.title || `Episode ${idx + 1}`),
+      embedUrl: String(ep.embedUrl || ep.videoUrl || ep.url || "")
+    }));
+}
+
+function isDirectVideoSource(url) {
+  const clean = String(url || "").trim();
+  if (!clean) return false;
+  if (clean.startsWith("blob:")) return true;
+  return /\.(mp4|webm|ogg|mov|m3u8)(\?|#|$)/i.test(clean);
+}
+
+function buildPreviewPlayerMarkup(key, vidSrc) {
+  const clean = String(vidSrc || "").trim();
+  if (!clean) {
+    return `<small id="rev-empty-${escapeHtml(key)}" style="color:#fca5a5;display:block;margin-top:6px;">No video or embed URL attached yet</small>`;
+  }
+  if (isDirectVideoSource(clean)) {
+    return `<video id="rev-media-${escapeHtml(key)}" src="${escapeHtml(clean)}" controls playsinline></video>`;
+  }
+  return `<iframe id="rev-media-${escapeHtml(key)}" class="rev-embed-frame" src="${escapeHtml(clean)}" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+}
+
+function collectEditedEpisodesFromDom(key, fallbackItem) {
+  const container = document.getElementById("ep-rows-" + key);
+  if (!container) {
+    return normalizeEpisodes(fallbackItem && fallbackItem.episodes).filter(e => e.embedUrl);
+  }
+  const rows = Array.from(container.querySelectorAll(".ep-edit-row"));
+  return rows
+    .map((row, idx) => {
+      const titleInp = row.querySelector(".ep-edit-title");
+      const urlInp = row.querySelector(".ep-edit-url");
+      return {
+        ep: idx + 1,
+        title: ((titleInp && titleInp.value) || "").trim() || `Episode ${idx + 1}`,
+        embedUrl: ((urlInp && urlInp.value) || "").trim()
+      };
+    })
+    .filter(ep => ep.embedUrl);
+}
+
+function syncDraftEpisodesFromDom(key, fallbackItem) {
+  const container = document.getElementById("ep-rows-" + key);
+  if (!container) return;
+  const rows = Array.from(container.querySelectorAll(".ep-edit-row"));
+  draftEpisodesByKey[key] = rows.map((row, idx) => {
+    const titleInp = row.querySelector(".ep-edit-title");
+    const urlInp = row.querySelector(".ep-edit-url");
+    return {
+      ep: idx + 1,
+      title: (titleInp && titleInp.value) || `Episode ${idx + 1}`,
+      embedUrl: (urlInp && urlInp.value) || ""
+    };
+  });
+  const firstUrl = (draftEpisodesByKey[key][0] && draftEpisodesByKey[key][0].embedUrl) || (fallbackItem && (fallbackItem.video || fallbackItem.videoUrl)) || "";
+  const wrap = document.getElementById("rev-media-wrap-" + key);
+  if (wrap) {
+    wrap.innerHTML = buildPreviewPlayerMarkup(key, firstUrl);
+  }
+}
+
+function addPendingEpisodeRow(key) {
+  const item = pendingMap[key];
+  if (!item) return;
+  const currentList = draftEpisodesByKey[key] || normalizeEpisodes(item.episodes);
+  const nextList = currentList.map((ep, idx) => ({
+    ep: idx + 1,
+    title: ep.title || `Episode ${idx + 1}`,
+    embedUrl: ep.embedUrl || ""
+  }));
+  nextList.push({
+    ep: nextList.length + 1,
+    title: `Episode ${nextList.length + 1}`,
+    embedUrl: ""
+  });
+  draftEpisodesByKey[key] = nextList;
+  renderReviewList();
+}
+
+function removePendingEpisodeRow(key, index) {
+  const item = pendingMap[key];
+  if (!item) return;
+  const currentList = draftEpisodesByKey[key] || normalizeEpisodes(item.episodes);
+  const filtered = currentList
+    .filter((_, idx) => idx !== index)
+    .map((ep, idx) => ({
+      ep: idx + 1,
+      title: ep.title || `Episode ${idx + 1}`,
+      embedUrl: ep.embedUrl || ""
+    }));
+  draftEpisodesByKey[key] = filtered;
+  renderReviewList();
+}
+
+function previewEpisodeInReview(key, index) {
+  const container = document.getElementById("ep-rows-" + key);
+  const wrap = document.getElementById("rev-media-wrap-" + key);
+  if (!container || !wrap) return;
+  const rows = Array.from(container.querySelectorAll(".ep-edit-row"));
+  const targetRow = rows[index];
+  if (!targetRow) return;
+  const urlVal = ((targetRow.querySelector(".ep-edit-url") && targetRow.querySelector(".ep-edit-url").value) || "").trim();
+  if (!urlVal) {
+    showNotice("Enter an embed or stream URL for that episode first.");
+    return;
+  }
+  wrap.innerHTML = buildPreviewPlayerMarkup(key, urlVal);
+  showNotice(`Previewing Episode ${index + 1}.`);
+}
+
+function renderReviewMediaPreview(item) {
+  const key = item._key;
+  const baseEpisodes = draftEpisodesByKey[key]
+    ? draftEpisodesByKey[key]
+    : normalizeEpisodes(item.episodes);
+  const isSeries = item.type === "series" || baseEpisodes.length > 0 || Boolean(draftEpisodesByKey[key]);
+  const firstEpUrl = baseEpisodes.length ? baseEpisodes[0].embedUrl : "";
+  const vidSrc = item.video || item.videoUrl || firstEpUrl || "";
+
+  let editorHtml = "";
+  if (isSeries) {
+    const listToRender = baseEpisodes.length ? baseEpisodes : [{ ep: 1, title: "Episode 1", embedUrl: vidSrc || "" }];
+    const rowsHtml = listToRender.map((ep, idx) => `
+      <div class="ep-edit-row">
+        <div class="ep-edit-top">
+          <span>Episode ${idx + 1}</span>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="btn btn-dark btn-sm" onclick="previewEpisodeInReview('${escapeHtml(key)}', ${idx})">Preview</button>
+            ${listToRender.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" onclick="removePendingEpisodeRow('${escapeHtml(key)}', ${idx})">Remove</button>` : ""}
+          </div>
+        </div>
+        <input class="ep-edit-inp ep-edit-title" value="${escapeHtml(ep.title || `Episode ${idx + 1}`)}" placeholder="Episode ${idx + 1} Title" oninput="syncDraftEpisodesFromDom('${escapeHtml(key)}')">
+        <input class="ep-edit-inp ep-edit-url" value="${escapeHtml(ep.embedUrl || "")}" placeholder="https://.../embed/... or stream link" oninput="syncDraftEpisodesFromDom('${escapeHtml(key)}')">
+      </div>
+    `).join("");
+
+    editorHtml = `
+      <div class="ep-editor-box">
+        <div class="ep-editor-head">
+          <span>Edit Series Episodes (${listToRender.length})</span>
+          <button type="button" class="btn btn-card btn-sm" onclick="addPendingEpisodeRow('${escapeHtml(key)}')">+ Add Episode</button>
+        </div>
+        <div id="ep-rows-${escapeHtml(key)}">${rowsHtml}</div>
+      </div>
+    `;
+  }
+
+  return `<div id="rev-media-wrap-${escapeHtml(key)}">${buildPreviewPlayerMarkup(key, vidSrc)}</div>` + editorHtml;
 }
 
 function showNotice(msg) {
@@ -482,9 +648,10 @@ function renderReviewList() {
   }
 
   listEl.innerHTML = items.map(item => {
-    const vidSrc = item.video || item.videoUrl || "";
     const cardImg = item.cardImageUrl || item.cardImage || item.image || "";
     const mbText = item.videoBytes ? " &bull; " + (item.videoBytes / (1024 * 1024)).toFixed(1) + " MB" : "";
+    const episodes = draftEpisodesByKey[item._key] || normalizeEpisodes(item.episodes);
+    const isSeries = item.type === "series" || episodes.length > 0 || Boolean(draftEpisodesByKey[item._key]);
     const posterHtml = cardImg
       ? `<img src="${escapeHtml(cardImg)}" alt="${escapeHtml(item.title)}"><span>${escapeHtml(item.title)}</span>`
       : `<span>${escapeHtml(item.title)}</span>`;
@@ -503,13 +670,14 @@ function renderReviewList() {
             <b style="font-size:15px;">${escapeHtml(item.title)}</b><br>
             <small style="color:#8e94a8;font-size:11.5px;">By ${escapeHtml(creatorName)} <span class="user-handle" onclick="openUserActivitySpotlight('${escapeHtml(creatorHandle)}')">${escapeHtml(creatorHandle)}</span> &bull; ${escapeHtml(item.meta || "Drama &bull; 2026")}${mbText}</small><br>
             <span class="badge pending">PENDING</span>
+            ${isSeries ? `<span class="badge series">SERIES (${episodes.length || 1} EP)</span>` : `<span class="badge">MOVIE</span>`}
             <span class="badge rail">${item.rail === "trending" ? "Trending Now in Kenya" : "Kenyan Movies"}</span>
             ${isFlagged ? `<span class="badge risk">Possible Copyright</span>` : ""}
             ${cardImg ? `<span class="badge ${item.cardApproved ? "approved" : ""}">${item.cardApproved ? "Card Approved" : "Card Ready"}</span>` : ""}
           </div>
         </div>
         ${isFlagged ? `<div class="copyright-alert">Copyright Shield Warning: Possible Copyright ("${escapeHtml(matchedKw || item.title)}"). Only YOUR OWN movies are allowed—no Hollywood or Netflix.</div>` : ""}
-        ${vidSrc ? `<video src="${escapeHtml(vidSrc)}" controls playsinline></video>` : `<small style="color:#fca5a5;display:block;margin-top:6px;">No video URL attached</small>`}
+        ${renderReviewMediaPreview(item)}
         <label class="own-check">
           <input id="own-chk-${item._key}" type="checkbox" ${ownsYes ? "checked" : ""}>
           <span>"I own this movie" — ${ownsYes ? "YES (Creator confirmed)" : "Confirm ownership before approving"}</span>
@@ -548,6 +716,10 @@ async function approveReviewCard(key) {
     return;
   }
 
+  const episodes = collectEditedEpisodesFromDom(key, item);
+  const itemType = item.type === "series" || episodes.length > 0 ? "series" : "movie";
+  const primaryVid = (episodes[0] && episodes[0].embedUrl) || item.video || item.videoUrl || "";
+
   const movies = normalizeMovies(stateData.movies).slice();
   const idx = movies.findIndex(
     m => (item.id && m.id === item.id) || (m.title && m.title.toLowerCase() === String(item.title || "").toLowerCase())
@@ -557,7 +729,9 @@ async function approveReviewCard(key) {
     movies[idx] = Object.assign({}, movies[idx], {
       cardImageUrl: cardImg,
       cardPublicId: item.cardPublicId || movies[idx].cardPublicId || "",
-      cardImageName: item.cardImageName || movies[idx].cardImageName || ""
+      cardImageName: item.cardImageName || movies[idx].cardImageName || "",
+      type: itemType,
+      episodes: itemType === "series" ? episodes : []
     });
   } else {
     movies.unshift({
@@ -565,13 +739,15 @@ async function approveReviewCard(key) {
       title: item.title,
       meta: item.meta || "Drama &bull; 2026",
       language: item.language || "English / Swahili",
+      type: itemType,
       rail: item.rail === "trending" ? "trending" : "kenyan",
       color: item.color || (item.rail === "trending" ? "c5" : "c1"),
       cardImageUrl: cardImg,
       cardPublicId: item.cardPublicId || "",
       cardImageName: item.cardImageName || "",
-      video: item.video || item.videoUrl || "",
-      videoUrl: item.videoUrl || item.video || "",
+      video: primaryVid,
+      videoUrl: primaryVid,
+      episodes: itemType === "series" ? episodes : [],
       postedBy: item.creator || "Creator",
       fileType: item.fileType || "video/mp4"
     });
@@ -603,7 +779,9 @@ async function approveReviewItem(key) {
     return;
   }
 
-  const src = item.video || item.videoUrl || "";
+  const episodes = collectEditedEpisodesFromDom(key, item);
+  const itemType = item.type === "series" || episodes.length > 0 ? "series" : "movie";
+  const src = (episodes[0] && episodes[0].embedUrl) || item.video || item.videoUrl || "";
   const cardImg = item.cardImageUrl || item.cardImage || item.image || "";
   const movieId = item.id || ("m_" + Date.now());
   const liveMovie = {
@@ -611,6 +789,7 @@ async function approveReviewItem(key) {
     title: item.title,
     meta: item.meta || "Drama &bull; 2026",
     language: item.language || "English / Swahili",
+    type: itemType,
     rail: item.rail === "trending" ? "trending" : "kenyan",
     color: item.color || (item.rail === "trending" ? "c5" : "c1"),
     cardImageUrl: cardImg,
@@ -618,6 +797,7 @@ async function approveReviewItem(key) {
     cardImageName: item.cardImageName || "",
     video: src,
     videoUrl: src,
+    episodes: itemType === "series" ? episodes : [],
     postedBy: item.creator || "Creator",
     fileType: item.fileType || "video/mp4"
   };
@@ -639,10 +819,12 @@ async function approveReviewItem(key) {
     await dbInstance.ref(`${PENDING_PATH}/${key}`).remove().catch(() => {});
   }
   delete pendingMap[key];
-  logAdminEdit(`Approved "${item.title}" to go live`);
+  delete draftEpisodesByKey[key];
+  const epNote = itemType === "series" ? ` (${episodes.length || 1} episodes)` : "";
+  logAdminEdit(`Approved "${item.title}"${epNote} to go live`);
   renderAdminUI();
   renderReviewList();
-  showNotice(`Approved "${item.title}" — now live in GMH!`);
+  showNotice(`Approved "${item.title}"${epNote} — now live in GMH!`);
 }
 
 async function rejectReviewItem(key) {
@@ -656,6 +838,7 @@ async function rejectReviewItem(key) {
     await dbInstance.ref(`${PENDING_PATH}/${key}`).update({ status: "REJECTED", rejectReason: reason, reviewedAt: Date.now() }).catch(() => {});
   }
   delete pendingMap[key];
+  delete draftEpisodesByKey[key];
   logAdminEdit(`${reason} (${creatorHandle})`, creatorHandle);
   renderAdminUI();
   renderReviewList();
@@ -669,6 +852,7 @@ async function deleteReviewItem(key) {
     await dbInstance.ref(`${PENDING_PATH}/${key}`).remove().catch(() => {});
   }
   delete pendingMap[key];
+  delete draftEpisodesByKey[key];
   logAdminEdit(`Deleted pending submission "${item.title}"`);
   renderAdminUI();
   renderReviewList();
@@ -787,6 +971,7 @@ function addAdminMovie() {
     title,
     meta: metaEl?.value.trim() || "Drama &bull; 2026",
     language: langEl?.value.trim() || "English / Swahili",
+    type: "movie",
     rail: railEl?.value || "kenyan",
     color: colorEl?.value || "c1",
     postedBy: "Admin"
@@ -828,12 +1013,15 @@ function renderAdminUI() {
     } else {
       listEl.innerHTML = stateData.movies.map(m => {
         const flaggedKw = detectCopyrightMatch(m.title);
+        const epCount = Array.isArray(m.episodes) ? m.episodes.length : 0;
+        const isSeries = m.type === "series" || epCount > 0;
         return `
           <div class="movie-row">
             <div style="flex:1;min-width:0">
               <b style="font-size:14px;">${escapeHtml(m.title)}</b><br>
               <small style="color:#8e94a8;font-size:11.5px;">${escapeHtml(m.meta || "")} &bull; ${escapeHtml(m.language || "English / Swahili")}</small><br>
               <span class="badge rail">${m.rail === "trending" ? "Trending" : "Kenyan Movies"}</span>
+              ${isSeries ? `<span class="badge series">Series (${epCount || 1} Ep)</span>` : ""}
               ${flaggedKw ? `<span class="badge risk">Possible Copyright</span>` : ""}
               ${m.cardImageUrl ? `<span class="badge approved">Card Live</span>` : ""}
               ${m.postedBy ? `<span class="badge">By ${escapeHtml(m.postedBy)}</span>` : ""}
