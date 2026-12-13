@@ -12,16 +12,19 @@ body{background:#000;color:#fff;padding:16px;padding-bottom:60px;max-width:560px
 .line{height:2px;background:linear-gradient(90deg,#3b82f6,#f97316);margin:8px 0 14px;border-radius:10px}
 .box{background:#111;border:1px solid #242838;border-radius:14px;padding:14px;margin-bottom:14px}
 h2{font-size:19px;margin-bottom:4px}
-.hint{display:block;color:#9da0b0;font-size:12px;margin-bottom:10px}
+.hint{display:block;color:#9da0b0;font-size:12px;margin-bottom:10px;line-height:1.4}
 label{display:block;font-size:12px;color:#aaa;font-weight:bold;margin-top:8px}
 input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #333;background:#161924;color:#fff;margin:5px 0 10px;font-size:14px;outline:none}
-.card-pick-box{background:#151823;border:1px dashed #3b425c;border-radius:12px;padding:11px;margin:5px 0 10px}
-.pick-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:9px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;font-size:12px;font-weight:bold;border:none;cursor:pointer}
-.card-preview{width:96px;height:122px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid #333;display:none}
+.type-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 12px}
+.type-btn{padding:10px;border-radius:10px;border:1px solid #2e354e;background:#161924;color:#cbd5e1;font-weight:bold;font-size:13px;cursor:pointer}
+.type-btn.on{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;border:none}
+.ep-card{background:#151823;border:1px solid #293047;border-radius:11px;padding:10px;margin-bottom:10px}
+.ep-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;font-weight:bold;color:#f97316}
+.ep-card input.field{margin:4px 0 8px;padding:9px 10px;font-size:13px}
+.add-ep-btn{width:100%;padding:10px;border-radius:10px;border:1px dashed #3b82f6;background:#131829;color:#93c5fd;font-weight:bold;font-size:13px;cursor:pointer;margin-bottom:10px}
+.rm-ep-btn{padding:4px 8px;border-radius:7px;border:1px solid #5c232f;background:#2a1419;color:#fca5a5;font-size:11px;font-weight:bold;cursor:pointer}
 .btn{width:100%;padding:13px 16px;border-radius:10px;border:none;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);color:#fff;font-weight:bold;font-size:15px;cursor:pointer;margin-top:6px}
 .btn:disabled{opacity:0.55;cursor:not-allowed}
-.prog-wrap{display:none;background:#181d2e;border-radius:999px;height:8px;overflow:hidden;margin-top:10px}
-.prog-bar{height:100%;width:0%;background:linear-gradient(90deg,#3b82f6,#f97316);transition:width 0.2s}
 .msg{display:none;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:bold;margin-bottom:12px}
 .msg.ok{display:block;background:rgba(74,222,128,0.14);border:1px solid rgba(74,222,128,0.4);color:#4ade80}
 .msg.err{display:block;background:rgba(248,113,113,0.14);border:1px solid rgba(248,113,113,0.4);color:#fca5a5}
@@ -35,17 +38,37 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
   <div id="status-msg" class="msg"></div>
 
   <div class="box">
-    <h2>Send Movie for Review</h2>
-    <small class="hint">Pick a movie card image and video from your gallery. Both upload to Cloudinary and wait for review.</small>
+    <h2>Send Movie or Series for Review</h2>
+    <small class="hint">Upload video(s) to your host first, copy the embed/stream link(s), and paste them below for admin review.</small>
 
     <label>Your Name (Creator)</label>
     <input id="c-creator" class="field" placeholder="E.g., Brian">
 
-    <label>Movie Title</label>
+    <label>Title</label>
     <input id="c-title" class="field" placeholder="E.g., Kisumu Sunset">
 
     <label>Genre &amp; Year</label>
     <input id="c-meta" class="field" placeholder="Drama • 2026">
+
+    <label>Spoken Language</label>
+    <input id="c-lang" class="field" value="English / Swahili">
+
+    <label>Format</label>
+    <div class="type-switch">
+      <button type="button" id="btn-type-movie" class="type-btn on" onclick="setFormatType('movie')">Single Movie</button>
+      <button type="button" id="btn-type-series" class="type-btn" onclick="setFormatType('series')">Series (Episodes)</button>
+    </div>
+
+    <div id="movie-link-wrap">
+      <label>Video Embed / Stream Link</label>
+      <input id="c-video-url" class="field" type="url" placeholder="https://.../embed/... or direct video URL">
+    </div>
+
+    <div id="series-episodes-wrap" style="display:none;">
+      <label>Episodes</label>
+      <div id="episodes-container"></div>
+      <button type="button" class="add-ep-btn" onclick="addEpisodeRow()">+ Add Another Episode</button>
+    </div>
 
     <label>Target Rail When Approved</label>
     <select id="c-rail" class="field">
@@ -53,15 +76,10 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
       <option value="trending">Trending Now in Kenya</option>
     </select>
 
-    <label>Movie Card Image (From Gallery)</label>
-    <div class="card-pick-box">
-      <button type="button" id="c-card-btn" class="pick-btn" onclick="pickCardImage()">Gallery: Pick Movie Card Image</button>
-      <input id="c-card-file" type="file" accept="image/*" style="display:none;">
-      <small id="c-card-info" class="hint" style="margin:8px 0 0;">No card image picked yet (poster color fallback).</small>
-      <img id="c-card-preview" class="card-preview" alt="Movie card preview">
-    </div>
+    <label>Poster / Card Image Link (Optional)</label>
+    <input id="c-card-url" class="field" type="url" placeholder="https://... (leave blank to use TMDb or Poster Color)">
 
-    <label>Poster Color (Fallback if No Card Image)</label>
+    <label>Poster Color (Fallback)</label>
     <select id="c-color" class="field">
       <option value="c1">Deep Blue</option>
       <option value="c2">Forest Green</option>
@@ -73,12 +91,7 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
       <option value="c8">Burnt Orange</option>
     </select>
 
-    <label>Pick Video from Gallery</label>
-    <input id="c-file" class="field" type="file" accept="video/*">
-    <small id="c-file-info" class="hint">No video selected yet.</small>
-
     <button type="button" id="c-send-btn" class="btn" onclick="submitForReview()">Send for Review</button>
-    <div id="prog-wrap" class="prog-wrap"><div id="prog-bar" class="prog-bar"></div></div>
     <a class="back" href="index.html">Back to GMH App</a>
   </div>
 
@@ -95,59 +108,44 @@ const FIREBASE_CONFIG = {
   appId: "1:774198981307:web:7d1c8e9b7267c38fc6ef9e"
 };
 
-const CLOUDINARY_CONFIG = {
-  cloudName: "fquf1khz",
-  preset: "gmh_unsigned"
-};
-
 const PENDING_PATH = "gmh_pending";
-const STATS_PATH = "gmh_cloudinary_stats";
 let db = null;
-let selectedCardFile = null;
-let selectedCardPreviewUrl = "";
+let currentFormatType = "movie";
+let episodeCounter = 0;
 
 (function initDb() {
   try {
     if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
     db = firebase.database();
   } catch (e) {}
+  addEpisodeRow();
 })();
 
-function pickCardImage() {
-  const input = document.getElementById("c-card-file");
-  if (!input) return;
-  input.click();
+function setFormatType(type) {
+  currentFormatType = type === "series" ? "series" : "movie";
+  document.getElementById("btn-type-movie").classList.toggle("on", currentFormatType === "movie");
+  document.getElementById("btn-type-series").classList.toggle("on", currentFormatType === "series");
+  document.getElementById("movie-link-wrap").style.display = currentFormatType === "movie" ? "block" : "none";
+  document.getElementById("series-episodes-wrap").style.display = currentFormatType === "series" ? "block" : "none";
 }
 
-document.getElementById("c-card-file").addEventListener("change", function() {
-  const f = this.files && this.files[0];
-  const info = document.getElementById("c-card-info");
-  const prev = document.getElementById("c-card-preview");
-  if (!f) {
-    selectedCardFile = null;
-    info.textContent = "No card image picked yet (poster color fallback).";
-    prev.style.display = "none";
-    prev.removeAttribute("src");
-    return;
-  }
-  selectedCardFile = f;
-  if (selectedCardPreviewUrl) URL.revokeObjectURL(selectedCardPreviewUrl);
-  selectedCardPreviewUrl = URL.createObjectURL(f);
-  info.textContent = `Selected card image: ${f.name}`;
-  prev.src = selectedCardPreviewUrl;
-  prev.style.display = "block";
-});
-
-document.getElementById("c-file").addEventListener("change", function() {
-  const f = this.files && this.files[0];
-  const info = document.getElementById("c-file-info");
-  if (!f) {
-    info.textContent = "No video selected yet.";
-    return;
-  }
-  const mb = (f.size / (1024 * 1024)).toFixed(1);
-  info.textContent = `Selected: ${f.name} (${mb} MB)`;
-});
+function addEpisodeRow() {
+  episodeCounter += 1;
+  const idx = episodeCounter;
+  const container = document.getElementById("episodes-container");
+  const card = document.createElement("div");
+  card.className = "ep-card";
+  card.dataset.epRow = String(idx);
+  card.innerHTML = `
+    <div class="ep-top">
+      <span>Episode ${idx}</span>
+      ${idx > 1 ? `<button type="button" class="rm-ep-btn" onclick="this.closest('.ep-card').remove()">Remove</button>` : ""}
+    </div>
+    <input class="field ep-title" placeholder="Episode ${idx} Title (e.g., Pilot)">
+    <input class="field ep-url" type="url" placeholder="Episode ${idx} Embed / Stream Link (https://...)">
+  `;
+  container.appendChild(card);
+}
 
 function showMsg(text, isErr) {
   const el = document.getElementById("status-msg");
@@ -155,152 +153,93 @@ function showMsg(text, isErr) {
   el.className = "msg " + (isErr ? "err" : "ok");
 }
 
-function parseCloudinaryError(xhr, fallbackText) {
+function isValidHttpUrl(str) {
   try {
-    const body = JSON.parse(xhr.responseText || "{}");
-    if (body && body.error && body.error.message) {
-      return body.error.message;
-    }
-  } catch (e) {}
-  return fallbackText;
-}
-
-function uploadImageToCloudinary(file) {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/image/upload`;
-    const form = new FormData();
-    form.append("file", file);
-    form.append("upload_preset", CLOUDINARY_CONFIG.preset);
-
-    xhr.onload = function() {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        try {
-          const parsed = JSON.parse(xhr.responseText);
-          if (parsed && parsed.secure_url) return resolve(parsed);
-          reject(new Error("Missing image URL from Cloudinary."));
-        } catch (e) {
-          reject(new Error("Invalid Cloudinary image response."));
-        }
-      } else {
-        reject(new Error(parseCloudinaryError(xhr, "Cloudinary image upload failed (" + xhr.status + ").")));
-      }
-    };
-    xhr.onerror = function() { reject(new Error("Network error during image upload.")); };
-    xhr.open("POST", url);
-    xhr.send(form);
-  });
-}
-
-function uploadToCloudinary(file, onProgress) {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/video/upload`;
-    const form = new FormData();
-    form.append("file", file);
-    form.append("upload_preset", CLOUDINARY_CONFIG.preset);
-
-    xhr.upload.onprogress = function(ev) {
-      if (ev.lengthComputable && onProgress) {
-        onProgress(Math.round((ev.loaded / ev.total) * 100));
-      }
-    };
-    xhr.onload = function() {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        try {
-          resolve(JSON.parse(xhr.responseText));
-        } catch (e) {
-          reject(new Error("Invalid Cloudinary response."));
-        }
-      } else {
-        reject(new Error(parseCloudinaryError(xhr, "Cloudinary upload failed (" + xhr.status + ").")));
-      }
-    };
-    xhr.onerror = function() { reject(new Error("Network error during upload.")); };
-    xhr.open("POST", url);
-    xhr.send(form);
-  });
+    const u = new URL(str);
+    return u.protocol === "https:" || u.protocol === "http:";
+  } catch (e) {
+    return false;
+  }
 }
 
 async function submitForReview() {
   const creator = document.getElementById("c-creator").value.trim() || "Friend";
   const title = document.getElementById("c-title").value.trim();
   const meta = document.getElementById("c-meta").value.trim() || "Drama • 2026";
+  const language = document.getElementById("c-lang").value.trim() || "English / Swahili";
   const rail = document.getElementById("c-rail").value;
   const color = document.getElementById("c-color").value;
-  const fileInput = document.getElementById("c-file");
-  const file = fileInput && fileInput.files && fileInput.files[0];
-  const cardInput = document.getElementById("c-card-file");
-  const cardFile = selectedCardFile || (cardInput && cardInput.files && cardInput.files[0]) || null;
+  const cardImageUrl = document.getElementById("c-card-url").value.trim();
   const btn = document.getElementById("c-send-btn");
-  const progWrap = document.getElementById("prog-wrap");
-  const progBar = document.getElementById("prog-bar");
 
-  if (!title) return showMsg("Please enter a movie title.", true);
-  if (!file) return showMsg("Please pick a video from your gallery.", true);
+  if (!title) return showMsg("Please enter a title.", true);
   if (!db) return showMsg("Database not ready. Check connection and refresh.", true);
+  if (cardImageUrl && !isValidHttpUrl(cardImageUrl)) {
+    return showMsg("Card image link must start with https:// or http://.", true);
+  }
+
+  let primaryVideoUrl = "";
+  let episodes = [];
+
+  if (currentFormatType === "movie") {
+    primaryVideoUrl = document.getElementById("c-video-url").value.trim();
+    if (!isValidHttpUrl(primaryVideoUrl)) {
+      return showMsg("Please enter a valid video embed or stream link (https://...).", true);
+    }
+  } else {
+    const rows = Array.from(document.querySelectorAll("#episodes-container .ep-card"));
+    rows.forEach((row, index) => {
+      const epTitle = (row.querySelector(".ep-title")?.value || "").trim() || `Episode ${index + 1}`;
+      const epUrl = (row.querySelector(".ep-url")?.value || "").trim();
+      if (epUrl) {
+        episodes.push({ ep: index + 1, title: epTitle, embedUrl: epUrl });
+      }
+    });
+    if (!episodes.length) {
+      return showMsg("Add at least one episode with a valid link.", true);
+    }
+    const invalidEp = episodes.find(e => !isValidHttpUrl(e.embedUrl));
+    if (invalidEp) {
+      return showMsg(`Episode ${invalidEp.ep} has an invalid link. Use https://...`, true);
+    }
+    primaryVideoUrl = episodes[0].embedUrl;
+  }
 
   btn.disabled = true;
-  btn.textContent = "Uploading...";
-  progWrap.style.display = "block";
-  progBar.style.width = "0%";
+  btn.textContent = "Sending...";
 
   try {
-    let cardImageUrl = "";
-    let cardPublicId = "";
-    if (cardFile) {
-      try {
-        const cardRes = await uploadImageToCloudinary(cardFile);
-        cardImageUrl = cardRes.secure_url || "";
-        cardPublicId = cardRes.public_id || "";
-      } catch (imgErr) {
-        const errMsg = imgErr && imgErr.message ? imgErr.message : "Image upload failed";
-        alert("Image upload failed: " + errMsg);
-        throw new Error("Image upload failed: " + errMsg);
-      }
-    }
-
-    const cloudRes = await uploadToCloudinary(file, pct => {
-      progBar.style.width = pct + "%";
-    });
-
     const id = "rev_" + Date.now();
     const item = {
       id,
       title,
       meta,
+      language,
+      type: currentFormatType,
       rail,
       color,
       cardImageUrl,
-      cardPublicId,
-      cardImageName: cardFile ? cardFile.name : "",
       creator,
       status: "PENDING",
-      video: cloudRes.secure_url,
-      videoUrl: cloudRes.secure_url,
-      publicId: cloudRes.public_id || "",
-      videoCloud: CLOUDINARY_CONFIG.cloudName,
-      videoBytes: file.size || 0,
-      fileType: file.type || "video/mp4",
+      video: primaryVideoUrl,
+      videoUrl: primaryVideoUrl,
+      episodes: currentFormatType === "series" ? episodes : [],
       submittedAt: Date.now()
     };
 
     await db.ref(`${PENDING_PATH}/${id}`).set(item);
-    await db.ref(`${STATS_PATH}/${CLOUDINARY_CONFIG.cloudName}/bytes`).transaction(cur => (cur || 0) + (file.size || 0));
 
     document.getElementById("c-title").value = "";
     document.getElementById("c-meta").value = "";
-    fileInput.value = "";
-    document.getElementById("c-file-info").textContent = "No video selected yet.";
-    selectedCardFile = null;
-    if (cardInput) cardInput.value = "";
-    document.getElementById("c-card-info").textContent = "No card image picked yet (poster color fallback).";
-    const prev = document.getElementById("c-card-preview");
-    prev.style.display = "none";
-    prev.removeAttribute("src");
+    document.getElementById("c-video-url").value = "";
+    document.getElementById("c-card-url").value = "";
+    document.getElementById("episodes-container").innerHTML = "";
+    episodeCounter = 0;
+    addEpisodeRow();
+
     showMsg(`Sent "${title}" for review!`, false);
   } catch (err) {
-    showMsg(err.message || "Could not upload video.", true);
+    showMsg(err.message || "Could not submit.", true);
   } finally {
     btn.disabled = false;
     btn.textContent = "Send for Review";
