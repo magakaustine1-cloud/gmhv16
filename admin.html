@@ -8,6 +8,13 @@
 body{background:#090b10;color:#fff;padding:16px 16px 92px}
 a{color:inherit;text-decoration:none}
 
+.lock-overlay{position:fixed;inset:0;z-index:20000;background:#090b10;display:flex;align-items:center;justify-content:center;padding:20px}
+.lock-box{width:100%;max-width:380px;background:#111521;border:1px solid #2b334d;border-radius:16px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,0.65)}
+.lock-box .logo{text-align:center;margin-bottom:14px}
+.lock-box h2{font-size:18px;margin-bottom:4px;text-align:center}
+.lock-box small{display:block;text-align:center;color:#9da0b0;font-size:12px;margin-bottom:14px}
+.lock-err{display:none;background:rgba(248,113,113,0.14);border:1px solid rgba(248,113,113,0.45);color:#fca5a5;padding:8px 10px;border-radius:9px;font-size:12px;font-weight:bold;margin-bottom:10px;text-align:center}
+
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
 .logo{font-size:28px;font-weight:900;line-height:1}
 .logo b{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
@@ -30,7 +37,8 @@ a{color:inherit;text-decoration:none}
 .sub-hint{font-size:12px;color:#8e94a8;display:block;margin-bottom:10px}
 
 label{display:block;font-size:12px;color:#b4b8c8;font-weight:bold;margin-top:8px}
-input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #2e364f;background:#161b2b;color:#fff;margin:5px 0 10px;font-size:13.5px;outline:none}
+input.field,select.field,textarea.field{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #2e364f;background:#161b2b;color:#fff;margin:5px 0 10px;font-size:13.5px;outline:none}
+textarea.field{min-height:68px;resize:vertical}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:10px 15px;border-radius:10px;font-weight:bold;font-size:13px;border:none;cursor:pointer;color:#fff}
 .btn-grad{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316)}
@@ -55,12 +63,18 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
 .hero-preview b{font-size:18px;display:block}
 .hero-preview span{color:#b4b8c8;font-size:12px;display:block;margin-top:4px}
 
-.hero-slot-card{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#151a29;border:1px solid #252c42;border-radius:10px;padding:10px 12px;margin-bottom:8px}
-.hero-slot-card.picked{border-color:#3b82f6;background:#151d33}
-.hero-slot-card input[type="checkbox"]{width:18px;height:18px;accent-color:#f97316;cursor:pointer}
+.hero-slot-grid{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0 12px}
+.hero-slot-card{background:#151a29;border:1px solid #252c42;border-radius:11px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hero-slot-card b{font-size:13.5px;display:block}
+.hero-slot-card small{font-size:11.5px;color:#9da0b0}
 
 .movie-row,.user-card{background:#151a29;border:1px solid #252c42;border-radius:12px;padding:11px;margin-bottom:10px}
-.movie-row{display:flex;gap:10px;align-items:center}
+.movie-row{display:flex;gap:10px;align-items:flex-start;flex-direction:column}
+.movie-row-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%}
+.movie-edit-panel{display:none;width:100%;margin-top:10px;padding-top:10px;border-top:1px solid #262e47}
+.movie-edit-panel.open{display:block}
+.edit-two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
 .user-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .user-handle{color:#60a5fa;font-size:12px;font-weight:bold;cursor:pointer;text-decoration:underline}
 .user-meta{color:#8e94a8;font-size:11.5px;margin-top:3px;line-height:1.4}
@@ -74,6 +88,8 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
 .review-card.flagged{border-color:rgba(248,113,113,0.65);background:#1b1318}
 .review-card video{width:100%;max-height:210px;border-radius:10px;background:#000;margin-top:8px}
 .rev-embed-frame{width:100%;height:210px;border-radius:10px;border:1px solid #2c3552;background:#000;margin-top:8px;display:block}
+.rev-mod-box{margin-top:10px;padding:10px;border-radius:10px;background:#0e121d;border:1px solid #252d46}
+.rev-mod-title{font-size:11.5px;font-weight:bold;color:#93c5fd;margin-bottom:6px;display:block}
 .ep-editor-box{margin-top:10px;padding:10px;border-radius:10px;background:#0e121d;border:1px solid #252d46}
 .ep-editor-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;font-weight:bold;color:#f97316}
 .ep-edit-row{background:#151a29;border:1px solid #262e47;border-radius:9px;padding:8px;margin-bottom:8px}
@@ -113,6 +129,22 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
 </style>
 </head>
 <body>
+
+  <!-- ADMIN PASSWORD GATE (22010) -->
+  <div id="admin-lock-screen" class="lock-overlay">
+    <div class="lock-box">
+      <div class="logo"><b>GMH</b><small>ADMIN GATE</small></div>
+      <h2>Enter Admin Password</h2>
+      <small>Protected access for GMH catalog, heroes &amp; moderation</small>
+      <div id="admin-lock-err" class="lock-err">Incorrect password. Try again.</div>
+      <label>Password</label>
+      <input id="admin-pass-input" class="field" type="password" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')unlockAdminPanel()">
+      <button type="button" class="btn btn-grad" style="width:100%;margin-top:4px;" onclick="unlockAdminPanel()">Unlock Admin Panel</button>
+      <div style="text-align:center;margin-top:12px;">
+        <a href="index.html" style="font-size:12px;color:#9da0b0;text-decoration:underline;">&larr; Back to GMH App</a>
+      </div>
+    </div>
+  </div>
 
   <div class="topbar">
     <a href="index.html" class="back-btn">&larr; GMH App</a>
@@ -164,7 +196,7 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
   <div id="screen-review" class="screen">
     <div class="box">
       <h3>Movie Review Queue</h3>
-      <span class="sub-hint">Verify ownership, edit series episode titles/links or preview embeds, then approve, reject, or delete.</span>
+      <span class="sub-hint">Approve or edit category/rail, edit post details or series episodes, verify ownership, then approve, reject, or delete.</span>
       <div id="adm-review-list"><small style="color:#888;">Checking pending submissions...</small></div>
     </div>
   </div>
@@ -189,14 +221,20 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
       <div id="adm-title-shield-msg" class="copyright-alert" style="display:none;margin-top:0;margin-bottom:8px;"></div>
 
       <label>Genre &amp; Year</label>
-      <input id="adm-m-meta" class="field" placeholder="Action &bull; 2026">
+      <input id="adm-m-meta" class="field" placeholder="Action • 2026">
+
+      <label>Category (10+ Categories)</label>
+      <select id="adm-m-category" class="field"></select>
+
       <label>Spoken Language</label>
       <input id="adm-m-lang" class="field" value="English / Swahili">
+
       <label>Home Rail</label>
       <select id="adm-m-rail" class="field">
         <option value="kenyan">Kenyan Movies</option>
         <option value="trending">Trending Now in Kenya</option>
       </select>
+
       <label>Poster Color</label>
       <select id="adm-m-color" class="field">
         <option value="c1">Deep Blue</option>
@@ -213,39 +251,29 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
 
     <div class="box">
       <h3>Current Catalog</h3>
-      <span class="sub-hint">Promote any movie to Hero or remove it from the catalog.</span>
+      <span class="sub-hint">Edit any post (title, meta, category, language, rail, link), promote to Hero, or delete.</span>
       <div id="adm-movie-list"></div>
     </div>
   </div>
 
-  <!-- SCREEN 5: HERO -->
+  <!-- SCREEN 5: HERO (4 ROTATING HEROES EVERY 5 MINUTES) -->
   <div id="screen-hero" class="screen">
     <div class="box">
-      <h3>4-Hero Rotation (Every 5 Minutes)</h3>
-      <span class="sub-hint">Choose up to 4 movies to rotate automatically on GMH Home every 5 minutes.</span>
+      <h3>4 Rotating Hero Banners (Every 5 Minutes)</h3>
+      <span class="sub-hint">Choose up to 4 movies in the rotation. GMH Home cycles through them automatically every 5 minutes.</span>
       <div class="hero-preview">
-        <small id="hero-rotation-status">Active Spotlight &bull; Rotates every 5:00</small>
+        <small>Slot 1 Active Preview</small>
         <b id="hero-prev-title">Nandi Hills Hustle</b>
-        <span id="hero-prev-meta">Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya</span>
+        <span id="hero-prev-meta">Crime • Drama • 2024 • 1h 52m • Kenya</span>
       </div>
 
-      <label>Select Up To 4 Heroes (<span id="hero-picked-count">0</span>/4 selected)</label>
-      <div id="hero-four-picker"></div>
+      <div id="hero-slots-editor" class="hero-slot-grid"></div>
 
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-        <button type="button" class="btn btn-grad" onclick="saveFourHeroes()">Save 4 Heroes</button>
-        <button type="button" class="btn btn-dark" onclick="rotateHeroNow()">Switch Hero Now</button>
-      </div>
-    </div>
-
-    <div class="box">
-      <h3>Custom Hero Banner Override</h3>
-      <span class="sub-hint">Optional custom title or metadata for the current hero banner.</span>
-      <label>Hero Title</label>
+      <label>Slot 1 Custom Title Override (Optional)</label>
       <input id="adm-hero-title" class="field" placeholder="Nandi Hills Hustle" oninput="syncHeroPreview()">
-      <label>Hero Metadata</label>
-      <input id="adm-hero-meta" class="field" placeholder="Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya" oninput="syncHeroPreview()">
-      <button type="button" class="btn btn-dark" onclick="saveHeroSettings()">Save Custom Text</button>
+      <label>Slot 1 Custom Metadata Override (Optional)</label>
+      <input id="adm-hero-meta" class="field" placeholder="Crime • Drama • 2024 • 1h 52m • Kenya" oninput="syncHeroPreview()">
+      <button type="button" class="btn btn-grad" onclick="saveHeroSettings()">Save 4 Hero Banners</button>
     </div>
   </div>
 
@@ -293,6 +321,9 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
+const ADMIN_PASSCODE = "22010";
+const ADMIN_AUTH_KEY = "gmh_admin_unlocked_v1";
+
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyAPr5ltkRoJTmTgTyZD2koRqfvTeLViszU",
   authDomain: "gmh-in-africa.firebaseapp.com",
@@ -308,7 +339,12 @@ const PENDING_PATH = "gmh_pending";
 const ACTIVITY_DB_PATH = "gmh_user_activity_v1";
 const USERS_DB_PATH = "gmh_users_v1";
 const USER_PROFILE_KEY = "gmh_viewer_profile_v1";
-const HERO_INTERVAL_MS = 5 * 60 * 1000;
+
+const MOVIE_CATEGORIES = [
+  "Crime", "Drama", "Action", "Thriller", "Romance",
+  "Comedy", "Adventure", "Mystery", "Horror", "Sci-Fi",
+  "Animation", "Documentary"
+];
 
 const COPYRIGHT_KEYWORDS = [
   "avengers", "the nun", "black panther", "spider-man", "spiderman", "batman",
@@ -318,11 +354,11 @@ const COPYRIGHT_KEYWORDS = [
 ];
 
 const DEFAULT_MOVIES = [
-  { id: "m1", title: "Nandi Hills Hustle", meta: "Crime &bull; Drama &bull; 2024", language: "English / Swahili", rail: "kenyan", color: "c1" },
-  { id: "m2", title: "Nairobi Nights", meta: "Crime &bull; Thriller &bull; 2024", language: "Swahili / Sheng", rail: "kenyan", color: "c1" },
-  { id: "m3", title: "Safari Dreams", meta: "Adventure &bull; 2023", language: "English", rail: "kenyan", color: "c7" },
-  { id: "m4", title: "Maasai Warrior", meta: "Action &bull; 2023", language: "Maa / Swahili", rail: "trending", color: "c5" },
-  { id: "m5", title: "Shamba Secrets", meta: "Mystery &bull; 2024", language: "Swahili", rail: "trending", color: "c2" }
+  { id: "m1", title: "Nandi Hills Hustle", meta: "Crime • Drama • 2024", category: "Crime", language: "English / Swahili", rail: "kenyan", color: "c1" },
+  { id: "m2", title: "Nairobi Nights", meta: "Crime • Thriller • 2024", category: "Thriller", language: "Swahili / Sheng", rail: "kenyan", color: "c1" },
+  { id: "m3", title: "Safari Dreams", meta: "Adventure • 2023", category: "Adventure", language: "English", rail: "kenyan", color: "c7" },
+  { id: "m4", title: "Maasai Warrior", meta: "Action • 2023", category: "Action", language: "Maa / Swahili", rail: "trending", color: "c5" },
+  { id: "m5", title: "Shamba Secrets", meta: "Mystery • 2024", category: "Mystery", language: "Swahili", rail: "trending", color: "c2" }
 ];
 
 const SEED_USERS = [
@@ -332,12 +368,12 @@ const SEED_USERS = [
 
 let dbInstance = null;
 let spotlightHandle = "";
+let editingMovieId = "";
 let stateData = {
   heroMovieId: "m1",
   heroTitle: "Nandi Hills Hustle",
-  heroMeta: "Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya",
-  heroIds: ["m1", "m2", "m4", "m5"],
-  heroRotationStartedAt: Date.now(),
+  heroMeta: "Crime • Drama • 2024 • 1h 52m • Kenya",
+  heroSlots: ["m1", "m2", "m4", "m5"],
   movies: DEFAULT_MOVIES.slice()
 };
 
@@ -345,6 +381,37 @@ let pendingMap = {};
 let draftEpisodesByKey = {};
 let usersList = SEED_USERS.slice();
 let activityData = { logins: [], posts: [], watches: [], downloads: [], edits: [] };
+
+function unlockAdminPanel() {
+  const inp = document.getElementById("admin-pass-input");
+  const err = document.getElementById("admin-lock-err");
+  const val = (inp && inp.value || "").trim();
+  if (val === ADMIN_PASSCODE) {
+    try { sessionStorage.setItem(ADMIN_AUTH_KEY, "1"); } catch (e) {}
+    const lockEl = document.getElementById("admin-lock-screen");
+    if (lockEl) lockEl.style.display = "none";
+    if (err) err.style.display = "none";
+  } else {
+    if (err) err.style.display = "block";
+    if (inp) { inp.value = ""; inp.focus(); }
+  }
+}
+
+(function checkAdminSession() {
+  try {
+    if (sessionStorage.getItem(ADMIN_AUTH_KEY) === "1") {
+      const lockEl = document.getElementById("admin-lock-screen");
+      if (lockEl) lockEl.style.display = "none";
+    }
+  } catch (e) {}
+})();
+
+function populateCategorySelect(selectEl, selectedVal) {
+  if (!selectEl) return;
+  selectEl.innerHTML = MOVIE_CATEGORIES.map(cat =>
+    `<option value="${escapeHtml(cat)}" ${cat === selectedVal ? "selected" : ""}>${escapeHtml(cat)}</option>`
+  ).join("");
+}
 
 function escapeHtml(str) {
   return String(str || "")
@@ -543,27 +610,41 @@ function switchScreen(screenName, btnEl) {
   if (screenName === "review") renderReviewList();
   if (screenName === "users") renderUsersList();
   if (screenName === "tracker") renderTrackerList();
-  if (screenName === "hero") {
-    renderHeroFourPicker();
-    syncHeroPreview();
-  }
+  if (screenName === "hero") { renderHeroSlotsEditor(); syncHeroPreview(); }
+  if (screenName === "movies") { populateCategorySelect(document.getElementById("adm-m-category"), "Crime"); }
 }
 
-function getSelectedHeroIds() {
-  const raw = Array.isArray(stateData.heroIds) ? stateData.heroIds : [];
-  const valid = raw.filter(id => stateData.movies.some(m => m.id === id)).slice(0, 4);
-  if (valid.length) return valid;
-  return stateData.movies.slice(0, Math.min(4, stateData.movies.length)).map(m => m.id);
-}
+function renderHeroSlotsEditor() {
+  const wrap = document.getElementById("hero-slots-editor");
+  if (!wrap) return;
+  const slots = Array.isArray(stateData.heroSlots) && stateData.heroSlots.length
+    ? stateData.heroSlots.slice(0, 4)
+    : ["m1", "m2", "m4", "m5"];
+  while (slots.length < 4) slots.push(stateData.movies[slots.length]?.id || "m1");
 
-function getCurrentRotatedHeroMovie() {
-  const ids = getSelectedHeroIds();
-  const pool = ids.map(id => stateData.movies.find(m => m.id === id)).filter(Boolean);
-  if (!pool.length) return stateData.movies[0] || DEFAULT_MOVIES[0];
-  const startedAt = Number(stateData.heroRotationStartedAt) || Date.now();
-  const elapsed = Math.max(0, Date.now() - startedAt);
-  const idx = Math.floor(elapsed / HERO_INTERVAL_MS) % pool.length;
-  return pool[idx];
+  const optionsHtml = stateData.movies.map(m =>
+    `<option value="${escapeHtml(m.id)}">${escapeHtml(m.title)}</option>`
+  ).join("");
+
+  wrap.innerHTML = [0, 1, 2, 3].map(idx => {
+    const chosen = slots[idx] || "";
+    return `
+      <div class="hero-slot-card">
+        <div style="flex:1;min-width:0;">
+          <b>Hero Slot ${idx + 1}</b>
+          <small>Rotates every 5 minutes</small>
+        </div>
+        <select id="hero-slot-sel-${idx}" class="field" style="width:58%;margin:0;padding:8px 10px;font-size:12.5px;" onchange="syncHeroPreview()">
+          ${optionsHtml}
+        </select>
+      </div>
+    `;
+  }).join("");
+
+  [0, 1, 2, 3].forEach(idx => {
+    const sel = document.getElementById("hero-slot-sel-" + idx);
+    if (sel && slots[idx]) sel.value = slots[idx];
+  });
 }
 
 function syncHeroPreview() {
@@ -571,102 +652,15 @@ function syncHeroPreview() {
   const mInp = document.getElementById("adm-hero-meta");
   const prevT = document.getElementById("hero-prev-title");
   const prevM = document.getElementById("hero-prev-meta");
-  const statusEl = document.getElementById("hero-rotation-status");
+  const slot1Id = document.getElementById("hero-slot-sel-0")?.value || stateData.heroMovieId || "m1";
+  const slot1Movie = stateData.movies.find(m => m.id === slot1Id);
 
-  const ids = getSelectedHeroIds();
-  const activeMovie = getCurrentRotatedHeroMovie();
-  const startedAt = Number(stateData.heroRotationStartedAt) || Date.now();
-  const elapsed = Math.max(0, Date.now() - startedAt);
-  const idx = ids.length ? (Math.floor(elapsed / HERO_INTERVAL_MS) % ids.length) : 0;
-  const remMs = HERO_INTERVAL_MS - (elapsed % HERO_INTERVAL_MS);
-  const remMin = Math.floor(remMs / 60000);
-  const remSec = Math.floor((remMs % 60000) / 1000);
-
-  if (statusEl) {
-    statusEl.textContent = `Hero ${idx + 1} of ${ids.length || 1} • Next switch in ${remMin}:${remSec < 10 ? "0" : ""}${remSec}`;
+  if (prevT) {
+    prevT.textContent = (tInp && tInp.value.trim()) || (slot1Movie && slot1Movie.title) || stateData.heroTitle || "Nandi Hills Hustle";
   }
-
-  const displayTitle = (tInp && tInp.value.trim()) || (activeMovie && activeMovie.title) || stateData.heroTitle || "Nandi Hills Hustle";
-  const displayMeta = (mInp && mInp.value.trim()) || (activeMovie && activeMovie.meta) || stateData.heroMeta || "Crime &bull; Drama &bull; 2024 &bull; Kenya";
-  if (prevT) prevT.textContent = displayTitle;
-  if (prevM) prevM.textContent = displayMeta;
-}
-
-function renderHeroFourPicker() {
-  const wrap = document.getElementById("hero-four-picker");
-  const countEl = document.getElementById("hero-picked-count");
-  if (!wrap) return;
-
-  const picked = getSelectedHeroIds();
-  if (countEl) countEl.textContent = String(picked.length);
-
-  wrap.innerHTML = stateData.movies.map(m => {
-    const isChecked = picked.includes(m.id);
-    return `
-      <label class="hero-slot-card ${isChecked ? "picked" : ""}">
-        <div>
-          <b style="font-size:13.5px;">${escapeHtml(m.title)}</b>
-          <div style="font-size:11px;color:#8e94a8;margin-top:2px;">${escapeHtml(m.meta || "")} &bull; ${m.rail === "trending" ? "Trending" : "Kenyan"}</div>
-        </div>
-        <input type="checkbox" class="hero-4-chk" value="${escapeHtml(m.id)}" ${isChecked ? "checked" : ""} onchange="onHeroFourCheckboxChange(this)">
-      </label>
-    `;
-  }).join("");
-}
-
-function onHeroFourCheckboxChange(changedEl) {
-  const checks = Array.from(document.querySelectorAll("#hero-four-picker .hero-4-chk"));
-  const checkedBoxes = checks.filter(c => c.checked);
-  if (checkedBoxes.length > 4) {
-    changedEl.checked = false;
-    showNotice("You can choose up to 4 heroes.");
-    return;
+  if (prevM) {
+    prevM.textContent = (mInp && mInp.value.trim()) || (slot1Movie && slot1Movie.meta) || stateData.heroMeta || "Crime • Drama • 2024 • 1h 52m • Kenya";
   }
-  const countEl = document.getElementById("hero-picked-count");
-  if (countEl) countEl.textContent = String(checkedBoxes.length);
-  checks.forEach(c => {
-    const card = c.closest(".hero-slot-card");
-    if (card) card.classList.toggle("picked", c.checked);
-  });
-}
-
-function saveFourHeroes() {
-  const checkedIds = Array.from(document.querySelectorAll("#hero-four-picker .hero-4-chk:checked"))
-    .map(c => c.value)
-    .slice(0, 4);
-  if (!checkedIds.length) {
-    showNotice("Pick at least 1 hero (up to 4).");
-    return;
-  }
-  stateData.heroIds = checkedIds;
-  stateData.heroRotationStartedAt = Date.now();
-  const firstMovie = stateData.movies.find(m => m.id === checkedIds[0]);
-  if (firstMovie) {
-    stateData.heroMovieId = firstMovie.id;
-    stateData.heroTitle = firstMovie.title;
-    stateData.heroMeta = (firstMovie.meta || "Drama &bull; 2025") + " &bull; Kenya";
-    if (firstMovie.cardImageUrl) stateData.heroCardImageUrl = firstMovie.cardImageUrl;
-  }
-  persistState(
-    `Saved ${checkedIds.length} heroes. Switching every 5 minutes.`,
-    `Updated 4-hero rotation (${checkedIds.length} selected)`
-  );
-}
-
-function rotateHeroNow() {
-  const ids = getSelectedHeroIds();
-  const pool = ids.map(id => stateData.movies.find(m => m.id === id)).filter(Boolean);
-  if (!pool.length) return;
-  const startedAt = Number(stateData.heroRotationStartedAt) || Date.now();
-  const currentIdx = Math.floor(Math.max(0, Date.now() - startedAt) / HERO_INTERVAL_MS) % pool.length;
-  const nextIdx = (currentIdx + 1) % pool.length;
-  stateData.heroRotationStartedAt = Date.now() - (nextIdx * HERO_INTERVAL_MS);
-  const nextMovie = pool[nextIdx];
-  stateData.heroMovieId = nextMovie.id;
-  stateData.heroTitle = nextMovie.title;
-  stateData.heroMeta = (nextMovie.meta || "Drama &bull; 2025") + " &bull; Kenya";
-  if (nextMovie.cardImageUrl) stateData.heroCardImageUrl = nextMovie.cardImageUrl;
-  persistState(`Switched hero to "${nextMovie.title}".`, `Switched hero to "${nextMovie.title}"`);
 }
 
 function normalizeMovies(raw) {
@@ -783,7 +777,7 @@ function renderReviewList() {
 
   listEl.innerHTML = items.map(item => {
     const cardImg = item.cardImageUrl || item.cardImage || item.image || "";
-    const mbText = item.videoBytes ? " &bull; " + (item.videoBytes / (1024 * 1024)).toFixed(1) + " MB" : "";
+    const mbText = item.videoBytes ? " • " + (item.videoBytes / (1024 * 1024)).toFixed(1) + " MB" : "";
     const episodes = draftEpisodesByKey[item._key] || normalizeEpisodes(item.episodes);
     const isSeries = item.type === "series" || episodes.length > 0 || Boolean(draftEpisodesByKey[item._key]);
     const posterHtml = cardImg
@@ -795,6 +789,12 @@ function renderReviewList() {
     const isFlagged = Boolean(matchedKw || item.copyrightFlag);
     const ownsYes = item.ownsMovie === true || item.rightsConfirmed === true;
     const defaultReason = item.rejectReason || (matchedKw ? `Copyright - ${item.title} is studio/copyrighted content` : "");
+    const chosenCat = item.category || "Drama";
+    const chosenRail = item.rail === "trending" ? "trending" : "kenyan";
+
+    const catOptionsHtml = MOVIE_CATEGORIES.map(c =>
+      `<option value="${escapeHtml(c)}" ${c === chosenCat ? "selected" : ""}>${escapeHtml(c)}</option>`
+    ).join("");
 
     return `
       <div class="review-card ${isFlagged ? "flagged" : ""}">
@@ -802,14 +802,33 @@ function renderReviewList() {
           <div class="rev-poster">${posterHtml}</div>
           <div style="flex:1;min-width:0;">
             <b style="font-size:15px;">${escapeHtml(item.title)}</b><br>
-            <small style="color:#8e94a8;font-size:11.5px;">By ${escapeHtml(creatorName)} <span class="user-handle" onclick="openUserActivitySpotlight('${escapeHtml(creatorHandle)}')">${escapeHtml(creatorHandle)}</span> &bull; ${escapeHtml(item.meta || "Drama &bull; 2026")}${mbText}</small><br>
+            <small style="color:#8e94a8;font-size:11.5px;">By ${escapeHtml(creatorName)} <span class="user-handle" onclick="openUserActivitySpotlight('${escapeHtml(creatorHandle)}')">${escapeHtml(creatorHandle)}</span> • ${escapeHtml(item.meta || "Drama • 2026")}${mbText}</small><br>
             <span class="badge pending">PENDING</span>
+            <span class="badge">${escapeHtml(chosenCat)}</span>
             ${isSeries ? `<span class="badge series">SERIES (${episodes.length || 1} EP)</span>` : `<span class="badge">MOVIE</span>`}
-            <span class="badge rail">${item.rail === "trending" ? "Trending Now in Kenya" : "Kenyan Movies"}</span>
+            <span class="badge rail">${chosenRail === "trending" ? "Trending Now in Kenya" : "Kenyan Movies"}</span>
             ${isFlagged ? `<span class="badge risk">Possible Copyright</span>` : ""}
             ${cardImg ? `<span class="badge ${item.cardApproved ? "approved" : ""}">${item.cardApproved ? "Card Approved" : "Card Ready"}</span>` : ""}
           </div>
         </div>
+
+        <div class="rev-mod-box">
+          <span class="rev-mod-title">Admin Category &amp; Rail Approval</span>
+          <div class="edit-two-col">
+            <div>
+              <label style="margin-top:0;">Approved Category</label>
+              <select id="rev-cat-${item._key}" class="field" style="margin:2px 0 0;padding:8px 10px;font-size:12.5px;">${catOptionsHtml}</select>
+            </div>
+            <div>
+              <label style="margin-top:0;">Approved Rail</label>
+              <select id="rev-rail-${item._key}" class="field" style="margin:2px 0 0;padding:8px 10px;font-size:12.5px;">
+                <option value="kenyan" ${chosenRail === "kenyan" ? "selected" : ""}>Kenyan Movies</option>
+                <option value="trending" ${chosenRail === "trending" ? "selected" : ""}>Trending Now in Kenya</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
         ${isFlagged ? `<div class="copyright-alert">Copyright Shield Warning: Possible Copyright ("${escapeHtml(matchedKw || item.title)}"). Only YOUR OWN movies are allowed—no Hollywood or Netflix.</div>` : ""}
         ${renderReviewMediaPreview(item)}
         <label class="own-check">
@@ -850,6 +869,8 @@ async function approveReviewCard(key) {
     return;
   }
 
+  const chosenCat = document.getElementById("rev-cat-" + key)?.value || item.category || "Drama";
+  const chosenRail = document.getElementById("rev-rail-" + key)?.value || item.rail || "kenyan";
   const episodes = collectEditedEpisodesFromDom(key, item);
   const itemType = item.type === "series" || episodes.length > 0 ? "series" : "movie";
   const primaryVid = (episodes[0] && episodes[0].embedUrl) || item.video || item.videoUrl || "";
@@ -861,6 +882,8 @@ async function approveReviewCard(key) {
 
   if (idx >= 0) {
     movies[idx] = Object.assign({}, movies[idx], {
+      category: chosenCat,
+      rail: chosenRail,
       cardImageUrl: cardImg,
       cardPublicId: item.cardPublicId || movies[idx].cardPublicId || "",
       cardImageName: item.cardImageName || movies[idx].cardImageName || "",
@@ -871,11 +894,12 @@ async function approveReviewCard(key) {
     movies.unshift({
       id: item.id || ("m_" + Date.now()),
       title: item.title,
-      meta: item.meta || "Drama &bull; 2026",
+      meta: item.meta || "Drama • 2026",
+      category: chosenCat,
       language: item.language || "English / Swahili",
       type: itemType,
-      rail: item.rail === "trending" ? "trending" : "kenyan",
-      color: item.color || (item.rail === "trending" ? "c5" : "c1"),
+      rail: chosenRail === "trending" ? "trending" : "kenyan",
+      color: item.color || (chosenRail === "trending" ? "c5" : "c1"),
       cardImageUrl: cardImg,
       cardPublicId: item.cardPublicId || "",
       cardImageName: item.cardImageName || "",
@@ -895,13 +919,17 @@ async function approveReviewCard(key) {
   try { localStorage.setItem(DB_PATH, JSON.stringify(stateData)); } catch (e) {}
   if (dbInstance) {
     await dbInstance.ref(DB_PATH).set(stateData).catch(() => {});
-    await dbInstance.ref(`${PENDING_PATH}/${key}`).update({ cardApproved: true }).catch(() => {});
+    await dbInstance.ref(`${PENDING_PATH}/${key}`).update({ cardApproved: true, category: chosenCat, rail: chosenRail }).catch(() => {});
   }
-  if (pendingMap[key]) pendingMap[key].cardApproved = true;
-  logAdminEdit(`Approved card for "${item.title}"`);
+  if (pendingMap[key]) {
+    pendingMap[key].cardApproved = true;
+    pendingMap[key].category = chosenCat;
+    pendingMap[key].rail = chosenRail;
+  }
+  logAdminEdit(`Approved card & category (${chosenCat}) for "${item.title}"`);
   renderAdminUI();
   renderReviewList();
-  showNotice(`Approved movie card for "${item.title}".`);
+  showNotice(`Approved card for "${item.title}" (${chosenCat}).`);
 }
 
 async function approveReviewItem(key) {
@@ -913,6 +941,8 @@ async function approveReviewItem(key) {
     return;
   }
 
+  const chosenCat = document.getElementById("rev-cat-" + key)?.value || item.category || "Drama";
+  const chosenRail = document.getElementById("rev-rail-" + key)?.value || item.rail || "kenyan";
   const episodes = collectEditedEpisodesFromDom(key, item);
   const itemType = item.type === "series" || episodes.length > 0 ? "series" : "movie";
   const src = (episodes[0] && episodes[0].embedUrl) || item.video || item.videoUrl || "";
@@ -921,11 +951,12 @@ async function approveReviewItem(key) {
   const liveMovie = {
     id: movieId,
     title: item.title,
-    meta: item.meta || "Drama &bull; 2026",
+    meta: item.meta || "Drama • 2026",
+    category: chosenCat,
     language: item.language || "English / Swahili",
     type: itemType,
-    rail: item.rail === "trending" ? "trending" : "kenyan",
-    color: item.color || (item.rail === "trending" ? "c5" : "c1"),
+    rail: chosenRail === "trending" ? "trending" : "kenyan",
+    color: item.color || (chosenRail === "trending" ? "c5" : "c1"),
     cardImageUrl: cardImg,
     cardPublicId: item.cardPublicId || "",
     cardImageName: item.cardImageName || "",
@@ -955,10 +986,10 @@ async function approveReviewItem(key) {
   delete pendingMap[key];
   delete draftEpisodesByKey[key];
   const epNote = itemType === "series" ? ` (${episodes.length || 1} episodes)` : "";
-  logAdminEdit(`Approved "${item.title}"${epNote} to go live`);
+  logAdminEdit(`Approved "${item.title}" [${chosenCat}]${epNote} to go live`);
   renderAdminUI();
   renderReviewList();
-  showNotice(`Approved "${item.title}"${epNote} — now live in GMH!`);
+  showNotice(`Approved "${item.title}" under ${chosenCat} — now live in GMH!`);
 }
 
 async function rejectReviewItem(key) {
@@ -1029,7 +1060,7 @@ function renderUsersList() {
           <div>
             <b style="font-size:14.5px;">${escapeHtml(u.name || u.handle)}</b>
             <span class="user-handle" onclick="openUserActivitySpotlight('${safeHandle}')">${safeHandle}</span>
-            <div class="user-meta">Phone: ${escapeHtml(u.device || "Android")} &bull; Joined: ${escapeHtml(u.joined || "2026-12-10")}</div>
+            <div class="user-meta">Phone: ${escapeHtml(u.device || "Android")} • Joined: ${escapeHtml(u.joined || "2026-12-10")}</div>
           </div>
           <span class="badge ${roleBadgeClass}">${escapeHtml(role)}</span>
         </div>
@@ -1050,23 +1081,77 @@ function renderUsersList() {
 function saveHeroSettings() {
   const t = document.getElementById("adm-hero-title")?.value.trim();
   const m = document.getElementById("adm-hero-meta")?.value.trim();
+  const slots = [0, 1, 2, 3]
+    .map(idx => document.getElementById("hero-slot-sel-" + idx)?.value)
+    .filter(Boolean);
+
+  if (slots.length) {
+    stateData.heroSlots = slots;
+    stateData.heroMovieId = slots[0];
+    const slot1Obj = stateData.movies.find(mv => mv.id === slots[0]);
+    if (slot1Obj && !t) stateData.heroTitle = slot1Obj.title;
+    if (slot1Obj && !m) stateData.heroMeta = (slot1Obj.meta || "Drama • 2025") + " • Kenya";
+    if (slot1Obj && slot1Obj.cardImageUrl) stateData.heroCardImageUrl = slot1Obj.cardImageUrl;
+  }
   if (t) stateData.heroTitle = t;
   if (m) stateData.heroMeta = m;
-  persistState("Hero banner updated and synced.", `Updated Hero banner to "${stateData.heroTitle}"`);
+  persistState("4 rotating Hero banners saved (every 5 minutes).", `Updated 4 Hero slots starting with "${stateData.heroTitle}"`);
 }
 
 function setHeroFromMovie(id) {
   const found = stateData.movies.find(m => m.id === id);
   if (!found) return;
-  const currentIds = getSelectedHeroIds();
-  const nextIds = [found.id].concat(currentIds.filter(x => x !== found.id)).slice(0, 4);
-  stateData.heroIds = nextIds;
-  stateData.heroRotationStartedAt = Date.now();
+  const slots = Array.isArray(stateData.heroSlots) && stateData.heroSlots.length
+    ? stateData.heroSlots.slice(0, 4)
+    : ["m1", "m2", "m4", "m5"];
+  slots[0] = found.id;
+  stateData.heroSlots = slots;
   stateData.heroMovieId = found.id;
   stateData.heroTitle = found.title;
-  stateData.heroMeta = (found.meta || "Drama &bull; 2025") + " &bull; Kenya";
+  stateData.heroMeta = (found.meta || "Drama • 2025") + " • Kenya";
   if (found.cardImageUrl) stateData.heroCardImageUrl = found.cardImageUrl;
-  persistState('"' + found.title + '" added to 4-Hero rotation.', `Promoted "${found.title}" to Hero`);
+  persistState('"' + found.title + '" set as Hero Slot 1.', `Promoted "${found.title}" to Hero Slot 1`);
+}
+
+function toggleEditMovieRow(id) {
+  editingMovieId = editingMovieId === id ? "" : id;
+  renderAdminUI();
+}
+
+function saveEditedMoviePost(id) {
+  const idx = stateData.movies.findIndex(m => m.id === id);
+  if (idx < 0) return;
+  const titleVal = (document.getElementById("edit-m-title-" + id)?.value || "").trim();
+  if (!titleVal) {
+    showNotice("Movie title cannot be empty.");
+    return;
+  }
+  const kw = detectCopyrightMatch(titleVal);
+  if (kw) {
+    showNotice(`Blocked by Copyright Shield: Possible Copyright ("${kw}").`);
+    return;
+  }
+
+  const metaVal = (document.getElementById("edit-m-meta-" + id)?.value || "").trim() || "Drama • 2026";
+  const catVal = document.getElementById("edit-m-cat-" + id)?.value || "Drama";
+  const langVal = (document.getElementById("edit-m-lang-" + id)?.value || "").trim() || "English / Swahili";
+  const railVal = document.getElementById("edit-m-rail-" + id)?.value || "kenyan";
+  const vidVal = (document.getElementById("edit-m-vid-" + id)?.value || "").trim();
+  const cardVal = (document.getElementById("edit-m-card-" + id)?.value || "").trim();
+
+  stateData.movies[idx] = Object.assign({}, stateData.movies[idx], {
+    title: titleVal,
+    meta: metaVal,
+    category: catVal,
+    language: langVal,
+    rail: railVal,
+    video: vidVal || stateData.movies[idx].video || "",
+    videoUrl: vidVal || stateData.movies[idx].videoUrl || "",
+    cardImageUrl: cardVal || stateData.movies[idx].cardImageUrl || ""
+  });
+
+  editingMovieId = "";
+  persistState(`Updated "${titleVal}" in live catalog.`, `Edited post "${titleVal}" [${catVal}]`);
 }
 
 function checkAdminTitleShield() {
@@ -1086,6 +1171,7 @@ function checkAdminTitleShield() {
 function addAdminMovie() {
   const titleEl = document.getElementById("adm-m-title");
   const metaEl = document.getElementById("adm-m-meta");
+  const catEl = document.getElementById("adm-m-category");
   const langEl = document.getElementById("adm-m-lang");
   const railEl = document.getElementById("adm-m-rail");
   const colorEl = document.getElementById("adm-m-color");
@@ -1104,10 +1190,12 @@ function addAdminMovie() {
     return;
   }
 
+  const category = catEl?.value || "Drama";
   const newMovie = {
     id: "adm_" + Date.now(),
     title,
-    meta: metaEl?.value.trim() || "Drama &bull; 2026",
+    meta: metaEl?.value.trim() || "Drama • 2026",
+    category,
     language: langEl?.value.trim() || "English / Swahili",
     type: "movie",
     rail: railEl?.value || "kenyan",
@@ -1119,15 +1207,12 @@ function addAdminMovie() {
   if (titleEl) titleEl.value = "";
   if (metaEl) metaEl.value = "";
   checkAdminTitleShield();
-  persistState('Published "' + title + '" to GMH.', `Added movie "${title}" to catalog`);
+  persistState('Published "' + title + '" to GMH.', `Added movie "${title}" [${category}] to catalog`);
 }
 
 function removeAdminMovie(id) {
   const target = stateData.movies.find(m => m.id === id);
   stateData.movies = stateData.movies.filter(m => m.id !== id);
-  if (Array.isArray(stateData.heroIds)) {
-    stateData.heroIds = stateData.heroIds.filter(x => x !== id);
-  }
   persistState("Removed movie from catalog.", `Deleted movie "${(target && target.title) || id}"`);
 }
 
@@ -1141,11 +1226,13 @@ function publishAllToGMH() {
 
 function renderAdminUI() {
   mergeKnownUsersFromActivity();
+  populateCategorySelect(document.getElementById("adm-m-category"), document.getElementById("adm-m-category")?.value || "Crime");
+  renderHeroSlotsEditor();
+
   const heroTitleInp = document.getElementById("adm-hero-title");
   const heroMetaInp = document.getElementById("adm-hero-meta");
   if (heroTitleInp && document.activeElement !== heroTitleInp) heroTitleInp.value = stateData.heroTitle || "";
   if (heroMetaInp && document.activeElement !== heroMetaInp) heroMetaInp.value = stateData.heroMeta || "";
-  renderHeroFourPicker();
   syncHeroPreview();
 
   const listEl = document.getElementById("adm-movie-list");
@@ -1157,19 +1244,64 @@ function renderAdminUI() {
         const flaggedKw = detectCopyrightMatch(m.title);
         const epCount = Array.isArray(m.episodes) ? m.episodes.length : 0;
         const isSeries = m.type === "series" || epCount > 0;
+        const isEditing = editingMovieId === m.id;
+        const catName = m.category || "Drama";
+        const catOpts = MOVIE_CATEGORIES.map(c =>
+          `<option value="${escapeHtml(c)}" ${c === catName ? "selected" : ""}>${escapeHtml(c)}</option>`
+        ).join("");
+
         return `
           <div class="movie-row">
-            <div style="flex:1;min-width:0">
-              <b style="font-size:14px;">${escapeHtml(m.title)}</b><br>
-              <small style="color:#8e94a8;font-size:11.5px;">${escapeHtml(m.meta || "")} &bull; ${escapeHtml(m.language || "English / Swahili")}</small><br>
-              <span class="badge rail">${m.rail === "trending" ? "Trending" : "Kenyan Movies"}</span>
-              ${isSeries ? `<span class="badge series">Series (${epCount || 1} Ep)</span>` : ""}
-              ${flaggedKw ? `<span class="badge risk">Possible Copyright</span>` : ""}
-              ${m.cardImageUrl ? `<span class="badge approved">Card Live</span>` : ""}
-              ${m.postedBy ? `<span class="badge">By ${escapeHtml(m.postedBy)}</span>` : ""}
+            <div class="movie-row-top">
+              <div style="flex:1;min-width:0">
+                <b style="font-size:14px;">${escapeHtml(m.title)}</b><br>
+                <small style="color:#8e94a8;font-size:11.5px;">${escapeHtml(m.meta || "")} • ${escapeHtml(m.language || "English / Swahili")}</small><br>
+                <span class="badge">${escapeHtml(catName)}</span>
+                <span class="badge rail">${m.rail === "trending" ? "Trending" : "Kenyan Movies"}</span>
+                ${isSeries ? `<span class="badge series">Series (${epCount || 1} Ep)</span>` : ""}
+                ${flaggedKw ? `<span class="badge risk">Possible Copyright</span>` : ""}
+                ${m.cardImageUrl ? `<span class="badge approved">Card Live</span>` : ""}
+                ${m.postedBy ? `<span class="badge">By ${escapeHtml(m.postedBy)}</span>` : ""}
+              </div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+                <button type="button" class="btn btn-card btn-sm" onclick="toggleEditMovieRow('${escapeHtml(m.id)}')">${isEditing ? "Close" : "Edit"}</button>
+                <button type="button" class="btn btn-dark btn-sm" onclick="setHeroFromMovie('${escapeHtml(m.id)}')">Hero</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="removeAdminMovie('${escapeHtml(m.id)}')">Delete</button>
+              </div>
             </div>
-            <button type="button" class="btn btn-dark btn-sm" onclick="setHeroFromMovie('${escapeHtml(m.id)}')">Hero</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="removeAdminMovie('${escapeHtml(m.id)}')">Delete</button>
+
+            <div class="movie-edit-panel ${isEditing ? "open" : ""}">
+              <label style="margin-top:0;">Title</label>
+              <input id="edit-m-title-${escapeHtml(m.id)}" class="field" value="${escapeHtml(m.title)}">
+              <div class="edit-two-col">
+                <div>
+                  <label style="margin-top:0;">Genre &amp; Year</label>
+                  <input id="edit-m-meta-${escapeHtml(m.id)}" class="field" value="${escapeHtml(m.meta || "")}">
+                </div>
+                <div>
+                  <label style="margin-top:0;">Category</label>
+                  <select id="edit-m-cat-${escapeHtml(m.id)}" class="field">${catOpts}</select>
+                </div>
+              </div>
+              <div class="edit-two-col">
+                <div>
+                  <label style="margin-top:0;">Language</label>
+                  <input id="edit-m-lang-${escapeHtml(m.id)}" class="field" value="${escapeHtml(m.language || "English / Swahili")}">
+                </div>
+                <div>
+                  <label style="margin-top:0;">Home Rail</label>
+                  <select id="edit-m-rail-${escapeHtml(m.id)}" class="field">
+                    <option value="kenyan" ${m.rail !== "trending" ? "selected" : ""}>Kenyan Movies</option>
+                    <option value="trending" ${m.rail === "trending" ? "selected" : ""}>Trending Now in Kenya</option>
+                  </select>
+                </div>
+              </div>
+              <label style="margin-top:0;">Stream / Embed Link</label>
+              <input id="edit-m-vid-${escapeHtml(m.id)}" class="field" value="${escapeHtml(m.videoUrl || m.video || "")}" placeholder="https://...">
+              <label style="margin-top:0;">Poster / Card Image URL</label>
+              <input id="edit-m-card-${escapeHtml(m.id)}" class="field" value="${escapeHtml(m.cardImageUrl || "")}" placeholder="https://...">
+              <button type="button" class="btn btn-approve btn-sm" onclick="saveEditedMoviePost('${escapeHtml(m.id)}')">Save Post Changes</button>
+            </div>
           </div>
         `;
       }).join("");
@@ -1318,7 +1450,7 @@ function renderTrackerList() {
         <span class="evt-tag evt-${escapeHtml(ev.category)}">${labelMap[ev.category] || ev.category}</span>
         <span class="user-handle" style="margin-left:6px;" onclick="openUserActivitySpotlight('${escapeHtml(ev.userHandle)}')">${escapeHtml(ev.userHandle)}</span><br>
         <b style="font-size:13px;">${escapeHtml(ev.userName || "Viewer")}</b>
-        <span style="font-size:12.5px;color:#d1d5db;"> &mdash; ${escapeHtml(ev.detail || "")}</span>
+        <span style="font-size:12.5px;color:#d1d5db;"> — ${escapeHtml(ev.detail || "")}</span>
       </div>
       <div class="evt-meta">
         <div>${escapeHtml(ev.time || "")}</div>
@@ -1361,7 +1493,6 @@ function clearActivityLog() {
   renderReviewList();
   renderUsersList();
   renderTrackerList();
-  setInterval(syncHeroPreview, 1000);
 
   if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith("YOUR_")) return;
   try {
@@ -1414,4 +1545,4 @@ function clearActivityLog() {
 })();
 </script>
 </body>
-</html>
+  </html>
