@@ -120,13 +120,14 @@ h3{font-size:18px}
 #watch-view.pseudo-full .player-head,
 #watch-view.pseudo-full .player-line,
 #watch-view.pseudo-full .movie-detail-card,
+#watch-view.pseudo-full .dl-progress-wrap,
 #watch-view.pseudo-full .player-footer,
 #watch-view.pseudo-full .watch-feed-section{display:none}
 #watch-view.pseudo-full .player-stage{flex:1;border:none;border-radius:0;display:flex;flex-direction:column;justify-content:space-between}
 #watch-view.pseudo-full .video-player-wrap{flex:1;width:100%;height:100%;min-height:0;max-height:none}
 #watch-view.pseudo-full .player-stage video{flex:1;max-height:none;height:100%;width:100%;min-height:0;object-fit:contain}
 
-/* FULLSCREEN OVERLAY MATCHING REFERENCE SCREENSHOT */
+/* FULLSCREEN OVERLAY MATCHING SCREENSHOT */
 .fs-overlay{display:none;position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,0.42);flex-direction:column;justify-content:space-between;padding:14px 18px;user-select:none;-webkit-tap-highlight-color:transparent}
 body.fs-mode-active .fs-overlay{display:flex}
 body.fs-mode-active .player-stage .player-head,
@@ -190,6 +191,15 @@ body.fs-locked .fs-lock-badge{display:inline-flex;align-items:center;gap:6px}
 .movie-detail-actions{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
 .movie-mini-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:8px;background:#181d2e;border:1px solid #2f3650;color:#fff;font-size:11.5px;font-weight:bold;cursor:pointer}
 .movie-mini-btn.active{background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);border:none}
+
+/* DOWNLOAD PROGRESS BAR */
+.dl-progress-wrap{display:none;margin:10px 12px 0;background:#111420;border:1px solid #283049;border-radius:12px;padding:10px 12px}
+.dl-progress-wrap.active{display:block}
+.dl-progress-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:bold;color:#fff;margin-bottom:6px}
+.dl-progress-pct{color:#f97316}
+.dl-progress-track{width:100%;height:8px;border-radius:999px;background:#1c2236;overflow:hidden}
+.dl-progress-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f97316);transition:width 0.14s linear}
+.dl-progress-sub{display:flex;justify-content:space-between;font-size:11px;color:#9da0b0;margin-top:6px}
 
 .player-footer{margin:10px 12px 0;background:#111420;border:1px solid #222738;border-radius:10px;padding:10px 12px;color:#b4b8c8;font-size:12px}
 
@@ -291,7 +301,7 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
                 <span>Help</span>
               </button>
               <button type="button" class="fs-icon-btn" onclick="event.stopPropagation();openSettingsFromFullscreen()">
-                <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                 <span>Setting</span>
               </button>
             </div>
@@ -350,7 +360,7 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
 
         <button type="button" id="fs-lock-badge" class="fs-lock-badge" onclick="event.stopPropagation();toggleFsLock(false)">
           <svg class="icon-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <span>Locked • Tap to Unlock</span>
+          <span>Locked &bull; Tap to Unlock</span>
         </button>
         <div id="fs-toast" class="fs-toast"></div>
 
@@ -415,6 +425,21 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
         <div id="card-synopsis-wrap" class="movie-detail-synopsis-wrap" style="display:none;">
           <p id="card-synopsis" class="movie-detail-synopsis"></p>
           <button type="button" id="card-synopsis-toggle" class="synopsis-more-btn" style="display:none;" onclick="toggleSynopsisExpand()">Read more</button>
+        </div>
+      </div>
+
+      <!-- DOWNLOAD PROGRESS BAR -->
+      <div id="dl-progress-wrap" class="dl-progress-wrap" aria-live="polite">
+        <div class="dl-progress-head">
+          <span id="dl-progress-title">Downloading movie...</span>
+          <span id="dl-progress-pct" class="dl-progress-pct">0%</span>
+        </div>
+        <div class="dl-progress-track">
+          <div id="dl-progress-fill" class="dl-progress-fill"></div>
+        </div>
+        <div class="dl-progress-sub">
+          <span id="dl-progress-bytes">0.0 MB</span>
+          <span id="dl-progress-state">Starting stream...</span>
         </div>
       </div>
 
@@ -635,7 +660,7 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
       </a>
       <div class="logo"><b>GMH</b><small>PROFILE</small></div>
       <a href="#settings" class="profile-btn" aria-label="Settings">
-        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </a>
     </div>
     <div class="line"></div>
@@ -677,7 +702,7 @@ body:not(:has(.subpage:target)) .bottom-bar a[href="#home"],
           + Post Movie
         </button>
         <a href="#settings" id="u-settings-jump-btn" class="jump-post-key" style="margin-top:0;">
-          <svg class="icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <svg class="icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           Settings
         </a>
       </div>
@@ -2683,42 +2708,137 @@ function saveBlobAsFile(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
 }
 
+function formatMb(bytes) {
+  return ((Number(bytes) || 0) / 1048576).toFixed(1) + " MB";
+}
+
+function setDownloadBar(visible, opts) {
+  const wrap = document.getElementById("dl-progress-wrap");
+  const titleEl = document.getElementById("dl-progress-title");
+  const pctEl = document.getElementById("dl-progress-pct");
+  const fillEl = document.getElementById("dl-progress-fill");
+  const bytesEl = document.getElementById("dl-progress-bytes");
+  const stateEl = document.getElementById("dl-progress-state");
+  if (!wrap) return;
+
+  if (!visible) {
+    wrap.classList.remove("active");
+    return;
+  }
+
+  wrap.classList.add("active");
+  if (opts.title && titleEl) titleEl.textContent = "Downloading: " + opts.title;
+  const pct = Math.max(0, Math.min(100, Math.round(opts.pct || 0)));
+  if (pctEl) pctEl.textContent = pct + "%";
+  if (fillEl) fillEl.style.width = pct + "%";
+  if (bytesEl && opts.bytesText) bytesEl.textContent = opts.bytesText;
+  if (stateEl && opts.stateText) stateEl.textContent = opts.stateText;
+}
+
 async function downloadMovieFileToDevice(movie) {
   const statusEl = document.getElementById("player-status");
   const targetId = movie.id || "";
   const vMap = loadLocalVideoMap();
+  const filename = sanitizeDownloadFilename(movie.title, movie.fileType);
 
   const dbRecord = targetId ? await getStoredVideoRecord(targetId) : null;
   if (dbRecord && dbRecord.blob) {
+    const size = dbRecord.blob.size || 0;
+    setDownloadBar(true, {
+      title: movie.title,
+      pct: 100,
+      bytesText: formatMb(size) + " / " + formatMb(size),
+      stateText: "Saved from device storage"
+    });
     saveBlobAsFile(dbRecord.blob, sanitizeDownloadFilename(movie.title, dbRecord.blob.type || dbRecord.type));
-    if (statusEl) statusEl.textContent = 'Downloading "' + movie.title + '" to your device...';
+    if (statusEl) statusEl.textContent = 'Downloaded "' + movie.title + '" to your device.';
+    setTimeout(() => setDownloadBar(false, {}), 2600);
     return;
   }
 
   const localEntry = targetId && vMap[targetId];
   const hostedUrl = (localEntry && localEntry.url) || movie.videoUrl || movie.video || "";
   if (!hostedUrl) {
+    setDownloadBar(false, {});
     if (statusEl) statusEl.textContent = 'Added "' + movie.title + '" to Downloads list (no video file/URL attached).';
     return;
   }
 
-  if (statusEl) statusEl.textContent = 'Preparing download for "' + movie.title + '"...';
+  setDownloadBar(true, {
+    title: movie.title,
+    pct: 2,
+    bytesText: "0.0 MB",
+    stateText: "Connecting..."
+  });
+  if (statusEl) statusEl.textContent = 'Downloading "' + movie.title + '"...';
+
   try {
     const resp = await fetch(hostedUrl);
     if (!resp.ok) throw new Error("HTTP " + resp.status);
-    const blob = await resp.blob();
-    saveBlobAsFile(blob, sanitizeDownloadFilename(movie.title, blob.type || movie.fileType));
-    if (statusEl) statusEl.textContent = 'Downloaded "' + movie.title + '" to your device Downloads folder.';
+
+    const totalHeader = Number(resp.headers.get("content-length") || 0);
+    const chunks = [];
+    let loaded = 0;
+
+    if (resp.body && typeof resp.body.getReader === "function") {
+      const reader = resp.body.getReader();
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          chunks.push(value);
+          loaded += value.byteLength;
+          const pct = totalHeader > 0
+            ? (loaded / totalHeader) * 100
+            : Math.min(95, Math.round((loaded / (loaded + 8 * 1048576)) * 100));
+          const bytesText = totalHeader > 0
+            ? formatMb(loaded) + " / " + formatMb(totalHeader)
+            : formatMb(loaded) + " downloaded";
+          setDownloadBar(true, {
+            title: movie.title,
+            pct,
+            bytesText,
+            stateText: "Downloading..."
+          });
+        }
+      }
+    } else {
+      const blob = await resp.blob();
+      loaded = blob.size || 0;
+      chunks.push(blob);
+    }
+
+    const mimeType = (resp.headers.get("content-type") || movie.fileType || "video/mp4").split(";")[0];
+    const finalBlob = new Blob(chunks, { type: mimeType });
+    const finalSize = finalBlob.size || loaded;
+
+    setDownloadBar(true, {
+      title: movie.title,
+      pct: 100,
+      bytesText: formatMb(finalSize) + (totalHeader > 0 ? " / " + formatMb(totalHeader) : ""),
+      stateText: "Complete • Saving file"
+    });
+
+    saveBlobAsFile(finalBlob, sanitizeDownloadFilename(movie.title, finalBlob.type || mimeType));
+    if (statusEl) statusEl.textContent = 'Downloaded "' + movie.title + '" (' + formatMb(finalSize) + ').';
+    setTimeout(() => setDownloadBar(false, {}), 3000);
   } catch (e) {
+    setDownloadBar(true, {
+      title: movie.title,
+      pct: 100,
+      bytesText: "Browser transfer",
+      stateText: "Handed off to browser"
+    });
     const link = document.createElement("a");
     link.href = hostedUrl;
-    link.download = sanitizeDownloadFilename(movie.title, movie.fileType);
+    link.download = filename;
     link.target = "_blank";
     link.rel = "noopener";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     if (statusEl) statusEl.textContent = 'Started browser download for "' + movie.title + '".';
+    setTimeout(() => setDownloadBar(false, {}), 2600);
   }
 }
 
@@ -2808,6 +2928,7 @@ async function openVideoById(id, fallbackTitle, extraOverrides) {
   activePlayingMovieKey = getMovieProgressKey(movie);
   lastTrackedWatchTitle = "";
 
+  setDownloadBar(false, {});
   renderMovieDetailCard(movie);
   renderWatchMoreMovies(movie);
   logUserEvent("watches", 'Opened stream for "' + movie.title + '"', { movieTitle: movie.title });
@@ -2917,6 +3038,7 @@ function closePlayer() {
   const watchView = document.getElementById("watch-view");
   const vidEl = document.getElementById("player-video");
   const fullBtn = document.getElementById("gmh-full-btn");
+  setDownloadBar(false, {});
   if (vidEl) {
     recordPlaybackPosition(vidEl.currentTime, vidEl.duration);
   }
