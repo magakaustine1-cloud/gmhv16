@@ -2245,7 +2245,6 @@ async function openVideoById(id, fallbackTitle, extraOverrides) {
   document.body.classList.add("watch-active");
   window.scrollTo({ top: 0, behavior: "smooth" });
 
-  // Hydrate card image + TMDb rating/synopsis in parallel without blocking video start
   (async () => {
     let needsRefresh = false;
     if (targetId && !getCardImageSrc(movie)) {
@@ -2720,4 +2719,4 @@ function renderLiveState(data) {
 })();
 </script>
 </body>
-  </html>
+      </html>
