@@ -55,6 +55,10 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
 .hero-preview b{font-size:18px;display:block}
 .hero-preview span{color:#b4b8c8;font-size:12px;display:block;margin-top:4px}
 
+.hero-slot-card{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#151a29;border:1px solid #252c42;border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.hero-slot-card.picked{border-color:#3b82f6;background:#151d33}
+.hero-slot-card input[type="checkbox"]{width:18px;height:18px;accent-color:#f97316;cursor:pointer}
+
 .movie-row,.user-card{background:#151a29;border:1px solid #252c42;border-radius:12px;padding:11px;margin-bottom:10px}
 .movie-row{display:flex;gap:10px;align-items:center}
 .user-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
@@ -217,18 +221,31 @@ input.field,select.field{width:100%;padding:11px 12px;border-radius:10px;border:
   <!-- SCREEN 5: HERO -->
   <div id="screen-hero" class="screen">
     <div class="box">
-      <h3>Hero Banner</h3>
-      <span class="sub-hint">Update the main spotlight banner at the top of GMH Home.</span>
+      <h3>4-Hero Rotation (Every 5 Minutes)</h3>
+      <span class="sub-hint">Choose up to 4 movies to rotate automatically on GMH Home every 5 minutes.</span>
       <div class="hero-preview">
-        <small>Active Spotlight</small>
+        <small id="hero-rotation-status">Active Spotlight &bull; Rotates every 5:00</small>
         <b id="hero-prev-title">Nandi Hills Hustle</b>
         <span id="hero-prev-meta">Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya</span>
       </div>
+
+      <label>Select Up To 4 Heroes (<span id="hero-picked-count">0</span>/4 selected)</label>
+      <div id="hero-four-picker"></div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <button type="button" class="btn btn-grad" onclick="saveFourHeroes()">Save 4 Heroes</button>
+        <button type="button" class="btn btn-dark" onclick="rotateHeroNow()">Switch Hero Now</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>Custom Hero Banner Override</h3>
+      <span class="sub-hint">Optional custom title or metadata for the current hero banner.</span>
       <label>Hero Title</label>
       <input id="adm-hero-title" class="field" placeholder="Nandi Hills Hustle" oninput="syncHeroPreview()">
       <label>Hero Metadata</label>
       <input id="adm-hero-meta" class="field" placeholder="Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya" oninput="syncHeroPreview()">
-      <button type="button" class="btn btn-grad" onclick="saveHeroSettings()">Save Hero Banner</button>
+      <button type="button" class="btn btn-dark" onclick="saveHeroSettings()">Save Custom Text</button>
     </div>
   </div>
 
@@ -291,6 +308,7 @@ const PENDING_PATH = "gmh_pending";
 const ACTIVITY_DB_PATH = "gmh_user_activity_v1";
 const USERS_DB_PATH = "gmh_users_v1";
 const USER_PROFILE_KEY = "gmh_viewer_profile_v1";
+const HERO_INTERVAL_MS = 5 * 60 * 1000;
 
 const COPYRIGHT_KEYWORDS = [
   "avengers", "the nun", "black panther", "spider-man", "spiderman", "batman",
@@ -318,6 +336,8 @@ let stateData = {
   heroMovieId: "m1",
   heroTitle: "Nandi Hills Hustle",
   heroMeta: "Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya",
+  heroIds: ["m1", "m2", "m4", "m5"],
+  heroRotationStartedAt: Date.now(),
   movies: DEFAULT_MOVIES.slice()
 };
 
@@ -523,7 +543,27 @@ function switchScreen(screenName, btnEl) {
   if (screenName === "review") renderReviewList();
   if (screenName === "users") renderUsersList();
   if (screenName === "tracker") renderTrackerList();
-  if (screenName === "hero") syncHeroPreview();
+  if (screenName === "hero") {
+    renderHeroFourPicker();
+    syncHeroPreview();
+  }
+}
+
+function getSelectedHeroIds() {
+  const raw = Array.isArray(stateData.heroIds) ? stateData.heroIds : [];
+  const valid = raw.filter(id => stateData.movies.some(m => m.id === id)).slice(0, 4);
+  if (valid.length) return valid;
+  return stateData.movies.slice(0, Math.min(4, stateData.movies.length)).map(m => m.id);
+}
+
+function getCurrentRotatedHeroMovie() {
+  const ids = getSelectedHeroIds();
+  const pool = ids.map(id => stateData.movies.find(m => m.id === id)).filter(Boolean);
+  if (!pool.length) return stateData.movies[0] || DEFAULT_MOVIES[0];
+  const startedAt = Number(stateData.heroRotationStartedAt) || Date.now();
+  const elapsed = Math.max(0, Date.now() - startedAt);
+  const idx = Math.floor(elapsed / HERO_INTERVAL_MS) % pool.length;
+  return pool[idx];
 }
 
 function syncHeroPreview() {
@@ -531,8 +571,102 @@ function syncHeroPreview() {
   const mInp = document.getElementById("adm-hero-meta");
   const prevT = document.getElementById("hero-prev-title");
   const prevM = document.getElementById("hero-prev-meta");
-  if (prevT) prevT.textContent = (tInp && tInp.value.trim()) || stateData.heroTitle || "Nandi Hills Hustle";
-  if (prevM) prevM.textContent = (mInp && mInp.value.trim()) || stateData.heroMeta || "Crime &bull; Drama &bull; 2024 &bull; 1h 52m &bull; Kenya";
+  const statusEl = document.getElementById("hero-rotation-status");
+
+  const ids = getSelectedHeroIds();
+  const activeMovie = getCurrentRotatedHeroMovie();
+  const startedAt = Number(stateData.heroRotationStartedAt) || Date.now();
+  const elapsed = Math.max(0, Date.now() - startedAt);
+  const idx = ids.length ? (Math.floor(elapsed / HERO_INTERVAL_MS) % ids.length) : 0;
+  const remMs = HERO_INTERVAL_MS - (elapsed % HERO_INTERVAL_MS);
+  const remMin = Math.floor(remMs / 60000);
+  const remSec = Math.floor((remMs % 60000) / 1000);
+
+  if (statusEl) {
+    statusEl.textContent = `Hero ${idx + 1} of ${ids.length || 1} • Next switch in ${remMin}:${remSec < 10 ? "0" : ""}${remSec}`;
+  }
+
+  const displayTitle = (tInp && tInp.value.trim()) || (activeMovie && activeMovie.title) || stateData.heroTitle || "Nandi Hills Hustle";
+  const displayMeta = (mInp && mInp.value.trim()) || (activeMovie && activeMovie.meta) || stateData.heroMeta || "Crime &bull; Drama &bull; 2024 &bull; Kenya";
+  if (prevT) prevT.textContent = displayTitle;
+  if (prevM) prevM.textContent = displayMeta;
+}
+
+function renderHeroFourPicker() {
+  const wrap = document.getElementById("hero-four-picker");
+  const countEl = document.getElementById("hero-picked-count");
+  if (!wrap) return;
+
+  const picked = getSelectedHeroIds();
+  if (countEl) countEl.textContent = String(picked.length);
+
+  wrap.innerHTML = stateData.movies.map(m => {
+    const isChecked = picked.includes(m.id);
+    return `
+      <label class="hero-slot-card ${isChecked ? "picked" : ""}">
+        <div>
+          <b style="font-size:13.5px;">${escapeHtml(m.title)}</b>
+          <div style="font-size:11px;color:#8e94a8;margin-top:2px;">${escapeHtml(m.meta || "")} &bull; ${m.rail === "trending" ? "Trending" : "Kenyan"}</div>
+        </div>
+        <input type="checkbox" class="hero-4-chk" value="${escapeHtml(m.id)}" ${isChecked ? "checked" : ""} onchange="onHeroFourCheckboxChange(this)">
+      </label>
+    `;
+  }).join("");
+}
+
+function onHeroFourCheckboxChange(changedEl) {
+  const checks = Array.from(document.querySelectorAll("#hero-four-picker .hero-4-chk"));
+  const checkedBoxes = checks.filter(c => c.checked);
+  if (checkedBoxes.length > 4) {
+    changedEl.checked = false;
+    showNotice("You can choose up to 4 heroes.");
+    return;
+  }
+  const countEl = document.getElementById("hero-picked-count");
+  if (countEl) countEl.textContent = String(checkedBoxes.length);
+  checks.forEach(c => {
+    const card = c.closest(".hero-slot-card");
+    if (card) card.classList.toggle("picked", c.checked);
+  });
+}
+
+function saveFourHeroes() {
+  const checkedIds = Array.from(document.querySelectorAll("#hero-four-picker .hero-4-chk:checked"))
+    .map(c => c.value)
+    .slice(0, 4);
+  if (!checkedIds.length) {
+    showNotice("Pick at least 1 hero (up to 4).");
+    return;
+  }
+  stateData.heroIds = checkedIds;
+  stateData.heroRotationStartedAt = Date.now();
+  const firstMovie = stateData.movies.find(m => m.id === checkedIds[0]);
+  if (firstMovie) {
+    stateData.heroMovieId = firstMovie.id;
+    stateData.heroTitle = firstMovie.title;
+    stateData.heroMeta = (firstMovie.meta || "Drama &bull; 2025") + " &bull; Kenya";
+    if (firstMovie.cardImageUrl) stateData.heroCardImageUrl = firstMovie.cardImageUrl;
+  }
+  persistState(
+    `Saved ${checkedIds.length} heroes. Switching every 5 minutes.`,
+    `Updated 4-hero rotation (${checkedIds.length} selected)`
+  );
+}
+
+function rotateHeroNow() {
+  const ids = getSelectedHeroIds();
+  const pool = ids.map(id => stateData.movies.find(m => m.id === id)).filter(Boolean);
+  if (!pool.length) return;
+  const startedAt = Number(stateData.heroRotationStartedAt) || Date.now();
+  const currentIdx = Math.floor(Math.max(0, Date.now() - startedAt) / HERO_INTERVAL_MS) % pool.length;
+  const nextIdx = (currentIdx + 1) % pool.length;
+  stateData.heroRotationStartedAt = Date.now() - (nextIdx * HERO_INTERVAL_MS);
+  const nextMovie = pool[nextIdx];
+  stateData.heroMovieId = nextMovie.id;
+  stateData.heroTitle = nextMovie.title;
+  stateData.heroMeta = (nextMovie.meta || "Drama &bull; 2025") + " &bull; Kenya";
+  if (nextMovie.cardImageUrl) stateData.heroCardImageUrl = nextMovie.cardImageUrl;
+  persistState(`Switched hero to "${nextMovie.title}".`, `Switched hero to "${nextMovie.title}"`);
 }
 
 function normalizeMovies(raw) {
@@ -924,11 +1058,15 @@ function saveHeroSettings() {
 function setHeroFromMovie(id) {
   const found = stateData.movies.find(m => m.id === id);
   if (!found) return;
+  const currentIds = getSelectedHeroIds();
+  const nextIds = [found.id].concat(currentIds.filter(x => x !== found.id)).slice(0, 4);
+  stateData.heroIds = nextIds;
+  stateData.heroRotationStartedAt = Date.now();
   stateData.heroMovieId = found.id;
   stateData.heroTitle = found.title;
   stateData.heroMeta = (found.meta || "Drama &bull; 2025") + " &bull; Kenya";
   if (found.cardImageUrl) stateData.heroCardImageUrl = found.cardImageUrl;
-  persistState('"' + found.title + '" set as Hero banner.', `Promoted "${found.title}" to Hero`);
+  persistState('"' + found.title + '" added to 4-Hero rotation.', `Promoted "${found.title}" to Hero`);
 }
 
 function checkAdminTitleShield() {
@@ -987,6 +1125,9 @@ function addAdminMovie() {
 function removeAdminMovie(id) {
   const target = stateData.movies.find(m => m.id === id);
   stateData.movies = stateData.movies.filter(m => m.id !== id);
+  if (Array.isArray(stateData.heroIds)) {
+    stateData.heroIds = stateData.heroIds.filter(x => x !== id);
+  }
   persistState("Removed movie from catalog.", `Deleted movie "${(target && target.title) || id}"`);
 }
 
@@ -1004,6 +1145,7 @@ function renderAdminUI() {
   const heroMetaInp = document.getElementById("adm-hero-meta");
   if (heroTitleInp && document.activeElement !== heroTitleInp) heroTitleInp.value = stateData.heroTitle || "";
   if (heroMetaInp && document.activeElement !== heroMetaInp) heroMetaInp.value = stateData.heroMeta || "";
+  renderHeroFourPicker();
   syncHeroPreview();
 
   const listEl = document.getElementById("adm-movie-list");
@@ -1219,6 +1361,7 @@ function clearActivityLog() {
   renderReviewList();
   renderUsersList();
   renderTrackerList();
+  setInterval(syncHeroPreview, 1000);
 
   if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith("YOUR_")) return;
   try {
@@ -1271,4 +1414,4 @@ function clearActivityLog() {
 })();
 </script>
 </body>
-  </html>
+</html>
